@@ -14,6 +14,8 @@ export const config = {
     .map(s => s.trim().replace(/\/+$/, ''))
     .filter(Boolean),
   adminKey: process.env.ADMIN_KEY || '',
+  // Asli website ka address (sitemap ke links isi se bante hain)
+  siteUrl: (process.env.SITE_URL || 'https://www.zayrlaurent.in').replace(/\/+$/, ''),
   databaseUrl: process.env.DATABASE_URL || '',
   cloudinaryUrl: process.env.CLOUDINARY_URL || '',
   cloudinaryFolder: process.env.CLOUDINARY_FOLDER || 'zayr-laurent',

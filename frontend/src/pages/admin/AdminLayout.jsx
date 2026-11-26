@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAdmin } from '../../context/AdminContext.jsx';
 import { LogoMark } from '../../components/Logo.jsx';
 import { Loader } from '../../components/States.jsx';
+import { useSEO } from '../../seo/useSEO.js';
 import '../../styles/admin.css';
 
 const NAV = [
@@ -14,6 +15,7 @@ const NAV = [
 ];
 
 export default function AdminLayout() {
+  useSEO({ title: 'Admin', noindex: true });
   const { status, logout } = useAdmin();
   const [navOpen, setNavOpen] = useState(false);
 

@@ -100,6 +100,17 @@ GitHub par push karte hi Render aur Vercel dono apne aap naya version deploy kar
 **Render free plan:** 15 minute koi na aaye to server so jaata hai; pehli request mein 30–50 second.
 Asli launch par `render.yaml` mein `plan: starter` karein (ya Render dashboard se plan badlein).
 
+## SEO
+
+- **Business ki jaankari ek jagah:** `frontend/src/seo/site.js` (naam, address, phone, email, timings).
+  Home ka "Hamse Milein" section aur Google ka structured data dono yahin se aate hain.
+- Har page ka apna title, description, canonical, Open Graph / Twitter tags — `useSEO()` hook (`frontend/src/seo/useSEO.js`).
+- Structured data (JSON-LD): WebSite + Organization (har page), JewelryStore (Home), Product + Offer + Breadcrumb (product page), Breadcrumb (shop).
+- `www.zayrlaurent.in/sitemap.xml` — backend se banta hai, naya product live hote hi usme aa jaata hai.
+- `robots.txt` — admin, cart, checkout, order, track Google se bahar; un pages par `noindex` bhi.
+- **Share preview:** `frontend/middleware.js` — WhatsApp/Facebook/Google jaise bots ko `/product/...` par
+  product ka naam, photo, price seedha HTML mein milta hai. Aam customers ke liye kuch nahi badalta.
+
 ## Admin panel
 
 - Address: `/admin` · Password: `ADMIN_KEY` (local: `backend/.env`, live: Render → Environment)

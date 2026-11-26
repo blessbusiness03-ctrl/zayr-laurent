@@ -5,8 +5,10 @@ import ProductImage from '../components/ProductImage.jsx';
 import QtyControl from '../components/QtyControl.jsx';
 import OrderSummary from '../components/OrderSummary.jsx';
 import { rupee, estimateTotals } from '../utils/format.js';
+import { useSEO } from '../seo/useSEO.js';
 
 export default function Cart() {
+  useSEO({ title: 'Shopping Cart', noindex: true });
   const { items, subtotal, setQty, remove } = useCart();
   const settings = useSettings();
   const totals = estimateTotals(subtotal, settings);

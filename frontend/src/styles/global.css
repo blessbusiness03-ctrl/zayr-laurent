@@ -29,7 +29,7 @@ hr { border: none; border-top: 1px solid var(--line); margin: 16px 0; }
 .container.narrow { width: min(760px, 100% - 40px); }
 
 h1, h2, h3, h4, h5, h6 { font-family: var(--serif); color: var(--dark); font-weight: 600; line-height: 1.15; }
-h2 { font-size: clamp(2rem, 4vw, 3rem); }
+h2, .page-title { font-size: clamp(2rem, 4vw, 3rem); }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.75rem; color: var(--gold); font-weight: 500; margin-bottom: 12px; }
 
 /* Helpers */

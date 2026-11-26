@@ -3,12 +3,14 @@ import StatusTimeline from '../components/StatusTimeline.jsx';
 import { api } from '../api/client.js';
 import { rupee, formatDate, STATUS_LABELS } from '../utils/format.js';
 import { LAST_ORDER_KEY } from './Checkout.jsx';
+import { useSEO } from '../seo/useSEO.js';
 
 function lastOrder() {
   try { return JSON.parse(localStorage.getItem(LAST_ORDER_KEY)) || {}; } catch { return {}; }
 }
 
 export default function TrackOrder() {
+  useSEO({ title: 'Track Your Order', noindex: true });
   const saved = lastOrder();
   const [id, setId] = useState(saved.id || '');
   const [phone, setPhone] = useState(saved.phone || '');

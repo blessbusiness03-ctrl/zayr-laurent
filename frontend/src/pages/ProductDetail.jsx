@@ -9,6 +9,8 @@ import { useCart, MAX_QTY } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../api/client.js';
 import { rupee, discountPct } from '../utils/format.js';
+import { useSEO, productSchema, breadcrumbSchema } from '../seo/useSEO.js';
+import { SITE } from '../seo/site.js';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -25,6 +27,28 @@ export default function ProductDetail() {
   );
 
   useEffect(() => { setQty(1); setActive(0); }, [slug]);
+
+  // SEO: product ka title, description, share photo aur Google ke liye Product schema
+  useSEO(
+    p
+      ? {
+          title: `${p.name}${p.material ? ` – ${p.material}` : ''}`,
+          description: `${p.description || `${p.name} by ${SITE.name}.`} ${p.purity ? `${p.purity}. ` : ''}Price ${rupee(p.price)}.`,
+          path: `/product/${p.slug}`,
+          image: p.image,
+          type: 'product',
+          product: { price: p.price, availability: p.stock > 0 ? 'in stock' : 'out of stock' },
+          jsonLd: [
+            productSchema(p),
+            breadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: 'Shop', path: '/shop' },
+              { name: p.name, path: `/product/${p.slug}` },
+            ]),
+          ],
+        }
+      : { title: error ? 'Product nahi mila' : 'Product', noindex: Boolean(error), path: `/product/${slug}` }
+  );
 
   if (loading) return <div className="section page-top"><Loader /></div>;
   if (error) return <div className="section page-top container"><ErrorBox error={error} onRetry={reload} /></div>;
@@ -45,7 +69,7 @@ export default function ProductDetail() {
 
         <div className="pdp">
           <div className="gallery">
-            <ProductImage src={(p.images?.length ? p.images : [p.image])[active] || p.image} alt={p.name} className="pdp-img" />
+            <ProductImage src={(p.images?.length ? p.images : [p.image])[active] || p.image} alt={`${p.name}${p.material ? ` – ${p.material}` : ''} | ${SITE.name}`} className="pdp-img" width={1000} priority />
             {p.images?.length > 1 && (
               <div className="gallery-thumbs">
                 {p.images.map((src, i) => (

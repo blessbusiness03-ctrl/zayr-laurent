@@ -7,6 +7,8 @@ import { Loader, ErrorBox } from '../components/States.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../api/client.js';
+import { useSEO, storeSchema } from '../seo/useSEO.js';
+import { SITE } from '../seo/site.js';
 
 const HERO_IMG = 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=900&q=80';
 const ABOUT_IMG = 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&q=80';
@@ -18,6 +20,7 @@ const testimonials = [
 ];
 
 export default function Home() {
+  useSEO({ fullTitle: SITE.defaultTitle, path: '/', jsonLd: [storeSchema()] });
   const categories = useFetch(() => api.categories(), []);
   const products = useFetch(() => api.products({ featured: 1 }), []);
   const bestsellers = (products.data || []).slice(0, 8);
@@ -42,7 +45,7 @@ export default function Home() {
             </div>
           </Reveal>
           <Reveal className="hero-img">
-            <ProductImage src={HERO_IMG} alt="Gold necklace" className="hero-frame" />
+            <ProductImage src={HERO_IMG} alt="Zayr Laurent gold necklace — bridal collection" className="hero-frame" priority />
             <div className="hero-badge"><span>Flat</span><strong>20%</strong><span>Making Charges Off</span></div>
           </Reveal>
         </div>
@@ -166,10 +169,10 @@ function Contact() {
         <Reveal className="contact-info">
           <p className="eyebrow">Sampark Karein</p>
           <h2>Hamse Milein</h2>
-          <p><strong>Address:</strong> 12, Zaveri Bazaar, Mumbai – 400002</p>
-          <p><strong>Phone:</strong> +91 98765 43210</p>
-          <p><strong>Email:</strong> hello@zayrlaurent.com</p>
-          <p><strong>Timings:</strong> Mon–Sun, 11:00 AM – 9:00 PM</p>
+          <p><strong>Address:</strong> {SITE.contact.street}, {SITE.contact.city} – {SITE.contact.postalCode}</p>
+          <p><strong>Phone:</strong> <a href={`tel:${SITE.contact.phone.replace(/\s/g, '')}`}>{SITE.contact.phone}</a></p>
+          <p><strong>Email:</strong> <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a></p>
+          <p><strong>Timings:</strong> {SITE.contact.hoursText}</p>
         </Reveal>
         <Reveal as="form" className="contact-form" onSubmit={submit}>
           <input placeholder="Aapka naam" value={form.name} onChange={set('name')} required />

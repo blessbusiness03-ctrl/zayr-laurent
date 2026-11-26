@@ -7,6 +7,7 @@ import OrderSummary from '../components/OrderSummary.jsx';
 import ProductImage from '../components/ProductImage.jsx';
 import { api } from '../api/client.js';
 import { rupee, estimateTotals } from '../utils/format.js';
+import { useSEO } from '../seo/useSEO.js';
 
 export const LAST_ORDER_KEY = 'zl-last-order';
 
@@ -19,6 +20,7 @@ const STATES = [
 const EMPTY = { name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '' };
 
 export default function Checkout() {
+  useSEO({ title: 'Checkout', noindex: true });
   const { items, subtotal, clear } = useCart();
   const settings = useSettings();
   const toast = useToast();

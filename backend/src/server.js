@@ -11,6 +11,7 @@ import adminRouter from './routes/admin.js';
 import adminProductsRouter from './routes/adminProducts.js';
 import adminCategoriesRouter from './routes/adminCategories.js';
 import uploadsRouter from './routes/uploads.js';
+import seoRouter from './routes/seo.js';
 
 const app = express();
 
@@ -27,6 +28,10 @@ app.use(cors({
 app.use(express.json({ limit: '200kb' }));
 
 app.get('/', (req, res) => res.json({ name: 'Zayr Laurent API', health: '/api/health' }));
+app.use(seoRouter); // /sitemap.xml, /robots.txt
+
+// API ke JSON Google search mein na aayein (par Google page banate waqt inhe padh sakta hai)
+app.use('/api', (req, res, next) => { res.set('X-Robots-Tag', 'noindex'); next(); });
 
 // Health check — Render isse dekhta hai ki server zinda hai
 app.get('/api/health', async (req, res) => {

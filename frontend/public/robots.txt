@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order/
+Disallow: /track
+
+Sitemap: https://www.zayrlaurent.in/sitemap.xml

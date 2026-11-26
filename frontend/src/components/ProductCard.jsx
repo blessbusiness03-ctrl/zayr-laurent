@@ -18,7 +18,7 @@ export default function ProductCard({ product: p, index = 0 }) {
   return (
     <article className="product" style={{ animationDelay: `${index * 0.06}s` }}>
       <Link to={`/product/${p.slug}`} className="product-img">
-        <ProductImage src={p.image} alt={p.name} />
+        <ProductImage src={p.image} alt={p.material ? `${p.name} – ${p.material}` : p.name} width={600} />
         {p.tag && <span className="product-tag">{p.tag}</span>}
         {off > 0 && <span className="product-off">-{off}%</span>}
         {outOfStock && <span className="sold-out">Sold Out</span>}

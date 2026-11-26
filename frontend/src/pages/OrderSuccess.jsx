@@ -5,8 +5,10 @@ import { Loader, ErrorBox } from '../components/States.jsx';
 import { api } from '../api/client.js';
 import { rupee, formatDate } from '../utils/format.js';
 import { LAST_ORDER_KEY } from './Checkout.jsx';
+import { useSEO } from '../seo/useSEO.js';
 
 export default function OrderSuccess() {
+  useSEO({ title: 'Order Confirmed', noindex: true });
   const { id } = useParams();
   const { state } = useLocation();
   const [order, setOrder] = useState(state?.order || null);
