@@ -21,6 +21,8 @@ export function productFromRow(r) {
     stock: r.stock,
     images,
     image: images[0] || '', // cover photo
+    jewelleryType: r.jewellery_type || 'fine',
+    details: r.details && typeof r.details === 'object' ? r.details : {},
     featured: r.featured,
     status: r.status,
     createdAt: iso(r.created_at),

@@ -149,6 +149,7 @@ export const productSchema = p => {
     brand: { '@type': 'Brand', name: SITE.name },
     category: p.category,
     material: p.material || undefined,
+    color: p.details?.colours?.length ? p.details.colours.join(', ') : undefined,
     ...(p.weight ? { weight: { '@type': 'QuantitativeValue', value: parseFloat(p.weight) || undefined, unitCode: 'GRM' } } : {}),
     offers: {
       '@type': 'Offer',

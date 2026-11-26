@@ -29,6 +29,11 @@ CREATE TABLE IF NOT EXISTS products (
   created_at  timestamptz NOT NULL DEFAULT now(),
   updated_at  timestamptz NOT NULL DEFAULT now()
 );
+-- Jewellery ka type: 'fine' (sona/heera) ya 'artificial' (fashion), aur artificial ki details
+-- (plating, stones, colour, size, closure, badges, care ...) — purani tables par bhi safe
+ALTER TABLE products ADD COLUMN IF NOT EXISTS jewellery_type text NOT NULL DEFAULT 'fine';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS details jsonb NOT NULL DEFAULT '{}'::jsonb;
+
 CREATE UNIQUE INDEX IF NOT EXISTS products_slug_unique ON products (slug);
 CREATE UNIQUE INDEX IF NOT EXISTS products_sku_unique ON products (sku) WHERE sku <> '';
 CREATE INDEX IF NOT EXISTS products_category_idx ON products (category);

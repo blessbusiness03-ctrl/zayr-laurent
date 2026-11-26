@@ -12,12 +12,15 @@ import { rupee, discountPct } from '../utils/format.js';
 import { useSEO, productSchema, breadcrumbSchema } from '../seo/useSEO.js';
 import { SITE } from '../seo/site.js';
 import { RichText, stripMarkdown } from '../utils/richText.jsx';
+import { FLAGS, DEFAULT_CARE, typeInfo } from '../utils/jewellery.js';
+import { useSettings } from '../context/SettingsContext.jsx';
 
 export default function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { add } = useCart();
   const toast = useToast();
+  const settings = useSettings();
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
 
@@ -58,6 +61,32 @@ export default function ProductDetail() {
   const max = Math.min(MAX_QTY, p.stock);
   const outOfStock = p.stock < 1;
 
+  // Jewellery details — type ke hisaab se, sirf bhari hui cheezein
+  const isArtificial = p.jewelleryType === 'artificial';
+  const d = p.details || {};
+  const availability = outOfStock ? 'Stock khatam' : p.stock <= 3 ? `Sirf ${p.stock} bache hain` : 'In stock';
+  const specs = (isArtificial
+    ? [
+        ['Type', typeInfo('artificial').customerLabel],
+        ['Finish / Plating', d.plating],
+        ['Base metal', d.baseMetal],
+        ['Stones / Kaam', d.stones?.join(', ')],
+        ['Colour', d.colours?.join(', ')],
+        ['Size', d.size],
+        ['Closure', d.closure],
+        ['Weight', p.weight],
+        ['Set mein', d.setIncludes],
+        ['Availability', availability],
+      ]
+    : [
+        ['Material', p.material],
+        ['Purity', p.purity],
+        ['Weight', p.weight],
+        ['Availability', availability],
+      ]
+  ).filter(([, v]) => v);
+  const flags = isArtificial ? FLAGS.filter(f => d[f.id]) : [];
+
   const addToCart = () => { add(p, qty); toast(`${p.name} cart mein add ho gaya`, 'success'); };
   const buyNow = () => { add(p, qty); navigate('/checkout'); };
 
@@ -93,12 +122,21 @@ export default function ProductDetail() {
 
             {p.description && <RichText className="pdp-desc" text={p.description} />}
 
+            {flags.length > 0 && (
+              <ul className="badges" aria-label="Khoobiyan">
+                {flags.map(f => <li key={f.id} title={f.hint}>✓ {f.label}</li>)}
+              </ul>
+            )}
+
             <dl className="specs">
-              <div><dt>Material</dt><dd>{p.material}</dd></div>
-              <div><dt>Purity</dt><dd>{p.purity}</dd></div>
-              <div><dt>Weight</dt><dd>{p.weight}</dd></div>
-              <div><dt>Availability</dt><dd>{outOfStock ? 'Stock khatam' : p.stock <= 3 ? `Sirf ${p.stock} bache hain` : 'In stock'}</dd></div>
+              {specs.map(([label, value]) => (
+                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              ))}
             </dl>
+
+            {d.occasions?.length > 0 && (
+              <p className="occasions"><span>Kab pehnein:</span> {d.occasions.join(' · ')}</p>
+            )}
 
             {!outOfStock && (
               <div className="pdp-actions">
@@ -109,10 +147,27 @@ export default function ProductDetail() {
             )}
 
             <ul className="assurances">
-              <li>◆ BIS Hallmarked &amp; certified</li>
-              <li>◆ Free insured shipping ₹25,000+ par</li>
-              <li>◆ Lifetime exchange</li>
+              {isArtificial ? (
+                <>
+                  {d.warranty && <li>◆ {d.warranty}</li>}
+                  <li>◆ Cash on Delivery uplabdh</li>
+                  <li>◆ Free shipping {rupee(settings.freeShippingMin)}+ ke order par</li>
+                </>
+              ) : (
+                <>
+                  <li>◆ BIS Hallmarked &amp; certified</li>
+                  <li>◆ Free insured shipping {rupee(settings.freeShippingMin)}+ par</li>
+                  <li>◆ Lifetime exchange</li>
+                </>
+              )}
             </ul>
+
+            {(isArtificial || d.care) && (
+              <details className="care">
+                <summary>Dekhbhaal kaise karein (care tips)</summary>
+                <RichText text={d.care || DEFAULT_CARE} />
+              </details>
+            )}
           </div>
         </div>
 

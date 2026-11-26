@@ -18,7 +18,7 @@ router.get('/', ah(async (req, res) => {
   if (q) {
     const t = add(likeTerm(q));
     where.push(`(lower(name) LIKE ${t} OR lower(material) LIKE ${t} OR lower(description) LIKE ${t}
-                 OR lower(category) LIKE ${t} OR lower(tag) LIKE ${t})`);
+                 OR lower(category) LIKE ${t} OR lower(tag) LIKE ${t} OR lower(details::text) LIKE ${t})`);
   }
 
   // Default: naye products pehle

@@ -28,8 +28,14 @@ async function prepare(value, existingId = null) {
 }
 
 const COLS = ['slug', 'sku', 'name', 'category', 'material', 'purity', 'weight', 'tag', 'description',
-  'price', 'mrp', 'stock', 'images', 'featured', 'status'];
-const colValues = v => COLS.map(c => (c === 'images' ? JSON.stringify(v.images) : v[c]));
+  'price', 'mrp', 'stock', 'images', 'featured', 'status', 'jewellery_type', 'details'];
+// column ka naam → product object ki key (jahan alag ho)
+const KEY = { jewellery_type: 'jewelleryType' };
+const colValues = v => COLS.map(c => {
+  if (c === 'images') return JSON.stringify(v.images || []);
+  if (c === 'details') return JSON.stringify(v.details || {});
+  return v[KEY[c] || c];
+});
 
 // GET /api/admin/products?q=&category=&status=&sort=
 router.get('/', ah(async (req, res) => {

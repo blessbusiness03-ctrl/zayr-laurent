@@ -189,6 +189,16 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; col
 .specs dd { color: var(--dark); font-weight: 400; }
 .pdp-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 26px; }
 .assurances { list-style: none; color: var(--muted); font-size: 0.9rem; display: grid; gap: 6px; }
+.badges { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+.badges li { background: #eef6ef; color: var(--success); border: 1px solid #cfe5d3; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; }
+.occasions { margin: -10px 0 22px; font-size: 0.92rem; color: var(--text); }
+.occasions span { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; margin-right: 6px; }
+.care { margin-top: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+.care summary { cursor: pointer; padding: 14px 18px; font-weight: 500; color: var(--dark); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.care summary::-webkit-details-marker { display: none; }
+.care summary::after { content: '+'; color: var(--gold); font-size: 1.3rem; line-height: 1; }
+.care[open] summary::after { content: '−'; }
+.care .rich-text { padding: 0 18px 14px; font-size: 0.92rem; color: var(--muted); }
 .assurances li::first-letter { color: var(--gold); }
 
 /* Qty */

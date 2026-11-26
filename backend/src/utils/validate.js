@@ -81,6 +81,32 @@ function cleanImages(list, errors, max = MAX_IMAGES) {
   return imgs.slice(0, max);
 }
 
+// ---------- Jewellery details (artificial ke liye) ----------
+export const JEWELLERY_TYPES = ['artificial', 'fine'];
+const DETAIL_TEXT = { baseMetal: 60, plating: 60, size: 80, closure: 60, setIncludes: 160, warranty: 100, care: 1500 };
+const DETAIL_LIST = { stones: 12, colours: 12, occasions: 8 };
+const DETAIL_FLAGS = ['antiTarnish', 'nickelFree', 'hypoallergenic', 'adjustable', 'waterResistant'];
+
+// Sirf jaani-pehchaani keys rakho, lambai seemit karo — baaki sab hata do
+function cleanDetails(d, errors) {
+  if (d === undefined || d === null) return {};
+  if (typeof d !== 'object' || Array.isArray(d)) { errors.push('Jewellery details galat format mein hain'); return {}; }
+  const out = {};
+  for (const [k, max] of Object.entries(DETAIL_TEXT)) {
+    const v = str(d[k]);
+    if (!v) continue;
+    if (v.length > max) errors.push(`Ek detail (${k}) bahut lambi hai — ${max} akshar tak rakhein`);
+    out[k] = v.slice(0, max);
+  }
+  for (const [k, max] of Object.entries(DETAIL_LIST)) {
+    if (!Array.isArray(d[k])) continue;
+    const list = [...new Set(d[k].map(str).filter(Boolean).map(s => s.slice(0, 40)))].slice(0, max);
+    if (list.length) out[k] = list;
+  }
+  for (const k of DETAIL_FLAGS) if (d[k] === true) out[k] = true;
+  return out;
+}
+
 // Pura product (create / full edit)
 export function validateProduct(body = {}) {
   const errors = [];
@@ -100,6 +126,8 @@ export function validateProduct(body = {}) {
     featured: Boolean(body.featured),
     status: str(body.status) || 'active',
     images: cleanImages(body.images, errors),
+    jewelleryType: JEWELLERY_TYPES.includes(str(body.jewelleryType)) ? str(body.jewelleryType) : 'fine',
+    details: cleanDetails(body.details, errors),
   };
 
   if (v.name.length < 2 || v.name.length > 120) errors.push('Product ka naam 2 se 120 akshar ka hona chahiye');

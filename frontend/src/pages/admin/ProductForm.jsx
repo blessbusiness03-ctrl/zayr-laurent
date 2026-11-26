@@ -9,12 +9,19 @@ import ConfirmDialog from '../../components/admin/ConfirmDialog.jsx';
 import Switch from '../../components/admin/Switch.jsx';
 import { rupee, discountPct } from '../../utils/format.js';
 import { countWords, MAX_DESC_WORDS } from '../../utils/richText.jsx';
+import ChipSelect from '../../components/admin/ChipSelect.jsx';
+import {
+  JEWELLERY_TYPES, BASE_METALS, PLATINGS, STONES, COLOURS, CLOSURES, SIZES, OCCASIONS, FLAGS,
+  DEFAULT_CARE, artificialMaterial,
+} from '../../utils/jewellery.js';
 
 const EMPTY = {
   name: '', slug: '', sku: '', category: '', tag: '',
   material: '', purity: '', weight: '', description: '',
   price: '', mrp: '', stock: '1',
   images: [], featured: false, status: 'active',
+  jewelleryType: 'artificial', // naya product: default artificial
+  details: {},
 };
 
 const TAG_SUGGESTIONS = ['New', 'Bestseller', 'Bridal', 'Trending', 'Limited'];
@@ -31,6 +38,8 @@ const toForm = p => ({
   mrp: p.mrp ? String(p.mrp) : '',
   stock: String(p.stock ?? 0),
   images: p.images || [],
+  jewelleryType: p.jewelleryType || 'fine',
+  details: p.details || {},
 });
 
 export default function ProductForm() {
@@ -85,6 +94,11 @@ export default function ProductForm() {
     return next;
   });
   const bind = key => ({ value: form[key], onChange: e => set(key, e.target.value) });
+  // Artificial details (form.details ke andar)
+  const d = form.details || {};
+  const setDetail = (key, value) => setForm(f => ({ ...f, details: { ...f.details, [key]: value } }));
+  const bindDetail = key => ({ value: d[key] || '', onChange: e => setDetail(key, e.target.value) });
+  const isArtificial = form.jewelleryType === 'artificial';
 
   const price = Number(form.price) || 0;
   const mrp = Number(form.mrp) || 0;
@@ -115,6 +129,11 @@ export default function ProductForm() {
       price,
       mrp: form.mrp ? mrp : null,
       stock: Number(form.stock),
+      // Artificial: "material" apne aap bane (jaise "Gold Plated Brass"), purity nahi hoti
+      // Fine: artificial wali details saaf
+      ...(isArtificial
+        ? { material: artificialMaterial(d) || form.material, purity: '' }
+        : { details: {} }),
     };
     setSaving(true);
     try {
@@ -234,19 +253,103 @@ export default function ProductForm() {
 
           <section className="card">
             <h3 className="card-title">Jewellery details</h3>
-            <div className="grid-3">
-              <label>Material
-                <input className="input" list="materials" {...bind('material')} placeholder="22K Gold" />
-              </label>
-              <label>Purity / Certificate
-                <input className="input" list="purities" {...bind('purity')} placeholder="916 BIS Hallmark" />
-              </label>
-              <label>Weight
-                <input className="input" {...bind('weight')} placeholder="14.8 g" />
-              </label>
+
+            <span className="field-label">Ye kis tarah ki jewellery hai? *</span>
+            <div className="type-picker" role="radiogroup" aria-label="Jewellery type">
+              {JEWELLERY_TYPES.map(t => (
+                <button
+                  type="button"
+                  key={t.id}
+                  role="radio"
+                  aria-checked={form.jewelleryType === t.id}
+                  className={`type-card ${form.jewelleryType === t.id ? 'active' : ''}`}
+                  onClick={() => set('jewelleryType', t.id)}
+                >
+                  <span className="type-icon">{t.icon}</span>
+                  <strong>{t.label}</strong>
+                  <small>{t.hint}</small>
+                </button>
+              ))}
             </div>
-            <datalist id="materials">{MATERIAL_SUGGESTIONS.map(m => <option key={m} value={m} />)}</datalist>
-            <datalist id="purities">{PURITY_SUGGESTIONS.map(m => <option key={m} value={m} />)}</datalist>
+
+            {isArtificial ? (
+              <div className="detail-groups">
+                <p className="hint">Jitna bharenge, customer ko utna saaf samajh aayega. Jo na pata ho, khaali chhod dein.</p>
+
+                <div className="grid-3">
+                  <label>Finish / Plating
+                    <input className="input" list="platings" {...bindDetail('plating')} placeholder="Gold Plated" />
+                  </label>
+                  <label>Base metal (andar ki dhaatu)
+                    <input className="input" list="metals" {...bindDetail('baseMetal')} placeholder="Brass" />
+                  </label>
+                  <label>Weight
+                    <input className="input" {...bind('weight')} placeholder="12 g" />
+                  </label>
+                </div>
+
+                <ChipSelect label="Stones / Kaam" options={STONES} value={d.stones || []} onChange={v => setDetail('stones', v)} placeholder="Jaise: Ruby colour stone" />
+                <ChipSelect label="Colour" options={COLOURS} value={d.colours || []} onChange={v => setDetail('colours', v)} placeholder="Jaise: Maroon" />
+
+                <div className="grid-3">
+                  <label>Size / Length
+                    <input className="input" list="sizes" {...bindDetail('size')} placeholder="Adjustable, 6–8 inch" />
+                  </label>
+                  <label>Closure (kaise band hota hai)
+                    <input className="input" list="closures" {...bindDetail('closure')} placeholder="Lobster clasp" />
+                  </label>
+                  <label>Set mein kya milega
+                    <input className="input" {...bindDetail('setIncludes')} placeholder="1 Necklace + 2 Earrings" />
+                  </label>
+                </div>
+
+                <ChipSelect label="Kab pehnein (occasion)" options={OCCASIONS} value={d.occasions || []} onChange={v => setDetail('occasions', v)} max={8} placeholder="Jaise: Haldi" />
+
+                <div>
+                  <span className="field-label">Khoobiyan (customer ko ✓ badge ki tarah dikhengi — sirf sach wali on karein)</span>
+                  <div className="flag-grid">
+                    {FLAGS.map(f => (
+                      <Switch key={f.id} checked={Boolean(d[f.id])} onChange={on => setDetail(f.id, on)}
+                        label={<><b>{f.label}</b> <small className="muted-sm">— {f.hint}</small></>} />
+                    ))}
+                  </div>
+                </div>
+
+                <label>Warranty / Guarantee
+                  <input className="input" {...bindDetail('warranty')} maxLength={100} placeholder="6 mahine plating warranty (na ho to khaali chhod dein)" />
+                </label>
+
+                <label>
+                  <span className="label-row">
+                    Dekhbhaal kaise karein (care tips)
+                    {!d.care && <button type="button" className="tiny-link as-btn" onClick={() => setDetail('care', DEFAULT_CARE)}>+ Taiyaar tips daalein</button>}
+                  </span>
+                  <textarea className="input" rows={4} {...bindDetail('care')} maxLength={1500}
+                    placeholder="Khaali chhodenge to customer ko aam tips dikhenge" />
+                </label>
+
+                <datalist id="platings">{PLATINGS.map(m => <option key={m} value={m} />)}</datalist>
+                <datalist id="metals">{BASE_METALS.map(m => <option key={m} value={m} />)}</datalist>
+                <datalist id="sizes">{SIZES.map(m => <option key={m} value={m} />)}</datalist>
+                <datalist id="closures">{CLOSURES.map(m => <option key={m} value={m} />)}</datalist>
+              </div>
+            ) : (
+              <>
+                <div className="grid-3">
+                  <label>Material
+                    <input className="input" list="materials" {...bind('material')} placeholder="22K Gold" />
+                  </label>
+                  <label>Purity / Certificate
+                    <input className="input" list="purities" {...bind('purity')} placeholder="916 BIS Hallmark" />
+                  </label>
+                  <label>Weight
+                    <input className="input" {...bind('weight')} placeholder="14.8 g" />
+                  </label>
+                </div>
+                <datalist id="materials">{MATERIAL_SUGGESTIONS.map(m => <option key={m} value={m} />)}</datalist>
+                <datalist id="purities">{PURITY_SUGGESTIONS.map(m => <option key={m} value={m} />)}</datalist>
+              </>
+            )}
           </section>
         </div>
 
@@ -300,7 +403,7 @@ export default function ProductForm() {
                 {Number(form.stock) === 0 && form.stock !== '' && <span className="sold-out">Sold Out</span>}
               </div>
               <div className="product-body">
-                <small>{form.material || catName || 'Material'}</small>
+                <small>{(isArtificial ? artificialMaterial(d) : form.material) || catName || 'Material'}</small>
                 <h4>{form.name || 'Product ka naam'}</h4>
                 <div className="price">{price ? rupee(price) : '₹—'}{off > 0 && <del>{rupee(mrp)}</del>}</div>
               </div>

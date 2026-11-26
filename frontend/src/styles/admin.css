@@ -180,6 +180,25 @@ a.kpi:hover { border-color: var(--gold); transform: translateY(-2px); }
 .form-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
 .field-label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
 
+/* Jewellery type chunna */
+.type-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.type-card { text-align: left; background: #fdfaf4; border: 2px solid var(--line); border-radius: 8px; padding: 14px 16px; cursor: pointer; display: grid; gap: 3px; transition: .2s; }
+.type-card:hover { border-color: var(--gold-light); }
+.type-card.active { border-color: var(--gold); background: #fff6e4; box-shadow: 0 0 0 3px rgba(184,137,59,.12); }
+.type-card strong { color: var(--dark); font-weight: 500; font-size: .95rem; }
+.type-card small { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.type-icon { font-size: 1.3rem; }
+.detail-groups { display: grid; gap: 18px; }
+.detail-groups .hint { margin-top: 0; }
+.detail-groups .grid-3 label + label { margin-top: 0; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-add { display: flex; gap: 8px; margin-top: 8px; max-width: 420px; }
+.chip-add .input { padding: 8px 12px; }
+.flag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+.flag-grid .switch + .switch { margin-top: 0; }
+.label-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tiny-link.as-btn { background: none; border: none; cursor: pointer; padding: 0; margin: 0; }
+
 /* Image uploader */
 .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .thumb-card { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--gold-pale); border: 2px solid transparent; }
@@ -231,7 +250,7 @@ a.kpi:hover { border-color: var(--gold); transform: translateY(-2px); }
   .sticky-head { top: 63px; }
 }
 @media (max-width: 640px) {
-  .grid-3, .cat-editor-grid { grid-template-columns: 1fr; }
+  .grid-3, .cat-editor-grid, .type-picker, .flag-grid { grid-template-columns: 1fr; }
   .grid-3 label + label { margin-top: 14px; }
   .page-head h1 { font-size: 1.7rem; }
   .sticky-head { position: static; margin-top: 0; }
