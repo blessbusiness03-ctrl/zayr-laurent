@@ -13,6 +13,8 @@ const CATEGORY_COPY = {
   ring: 'Solitaire, eternity bands aur engagement rings — IGI certified diamonds, 18K gold mein.',
   earring: 'Kundan jhumka, diamond drops aur rozana pehenne layak earrings — hallmarked gold mein.',
   bangle: 'Gold kada, antique aur temple design bangle sets — 22K BIS hallmarked gold.',
+  bracelets: 'Crystal, beads, chain aur charm bracelets — rozana pehenne aur gift karne ke liye stylish designs.',
+  'bralette-body-chains': 'Bralette chains aur body chains — beach, party aur festive look ke liye statement jewellery.',
 };
 
 export default function Shop() {

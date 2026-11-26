@@ -8,6 +8,8 @@ export const seedCategories = [
   { id: 'ring', name: 'Rings', image: IMG('photo-1605100804763-247f67b3557e') },
   { id: 'earring', name: 'Earrings', image: IMG('photo-1535632066927-ab7c9ab60908') },
   { id: 'bangle', name: 'Bangles', image: IMG('photo-1602751584552-8ba73aad10e1') },
+  { id: 'bracelets', name: 'Bracelets', image: '' },
+  { id: 'bralette-body-chains', name: 'Bralette & Body Chains', image: '' },
 ];
 
 export const seedProducts = [
