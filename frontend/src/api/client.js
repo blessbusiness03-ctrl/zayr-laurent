@@ -1,0 +1,77 @@
+// Backend se baat karne ka ek hi jagah. Saari requests /api par jaati hain
+// (development mein Vite proxy inhe localhost:5000 par bhejta hai).
+
+const BASE = import.meta.env.VITE_API_URL || '/api';
+
+async function request(path, { method = 'GET', body, adminKey } = {}) {
+  const headers = {};
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
+  if (adminKey) headers['x-admin-key'] = adminKey;
+
+  let res;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('Server se connect nahi ho paaya. Kya backend chal raha hai?');
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = new Error(data?.error || `Request fail hui (${res.status})`);
+    err.status = res.status;
+    err.errors = data?.errors;
+    throw err;
+  }
+  return data;
+}
+
+const qs = params => {
+  const s = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')).toString();
+  return s ? `?${s}` : '';
+};
+
+const enc = encodeURIComponent;
+
+export const api = {
+  settings: () => request('/settings'),
+  products: (params = {}) => request(`/products${qs(params)}`),
+  categories: () => request('/products/categories'),
+  product: slug => request(`/products/${enc(slug)}`),
+  createOrder: payload => request('/orders', { method: 'POST', body: payload }),
+  trackOrder: (id, phone) => request(`/orders/${enc(id)}${qs({ phone })}`),
+  sendEnquiry: payload => request('/enquiries', { method: 'POST', body: payload }),
+
+  admin: {
+    stats: key => request('/admin/stats', { adminKey: key }),
+
+    orders: (key, params = {}) => request(`/admin/orders${qs(params)}`, { adminKey: key }),
+    updateStatus: (key, id, status, note) =>
+      request(`/admin/orders/${enc(id)}/status`, { method: 'PATCH', body: { status, note }, adminKey: key }),
+
+    products: (key, params = {}) => request(`/admin/products${qs(params)}`, { adminKey: key }),
+    product: (key, id) => request(`/admin/products/${enc(id)}`, { adminKey: key }),
+    createProduct: (key, data) => request('/admin/products', { method: 'POST', body: data, adminKey: key }),
+    saveProduct: (key, id, data) => request(`/admin/products/${enc(id)}`, { method: 'PUT', body: data, adminKey: key }),
+    patchProduct: (key, id, changes) => request(`/admin/products/${enc(id)}`, { method: 'PATCH', body: changes, adminKey: key }),
+    duplicateProduct: (key, id) => request(`/admin/products/${enc(id)}/duplicate`, { method: 'POST', adminKey: key }),
+    deleteProduct: (key, id) => request(`/admin/products/${enc(id)}`, { method: 'DELETE', adminKey: key }),
+
+    categories: key => request('/admin/categories', { adminKey: key }),
+    createCategory: (key, data) => request('/admin/categories', { method: 'POST', body: data, adminKey: key }),
+    saveCategory: (key, id, data) => request(`/admin/categories/${enc(id)}`, { method: 'PUT', body: data, adminKey: key }),
+    deleteCategory: (key, id) => request(`/admin/categories/${enc(id)}`, { method: 'DELETE', adminKey: key }),
+
+    upload: (key, files) => {
+      const form = new FormData();
+      [...files].forEach(f => form.append('images', f));
+      return request('/admin/uploads', { method: 'POST', body: form, adminKey: key });
+    },
+
+    enquiries: key => request('/admin/enquiries', { adminKey: key }),
+  },
+};

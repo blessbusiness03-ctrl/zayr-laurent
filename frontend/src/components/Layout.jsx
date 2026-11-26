@@ -1,0 +1,30 @@
+import { useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import Header from './Header.jsx';
+import Footer from './Footer.jsx';
+import CartDrawer from './CartDrawer.jsx';
+
+export default function Layout() {
+  const { pathname, hash } = useLocation();
+
+  // Naye page par upar se shuru karein (#section link ho to wahan scroll karein)
+  useEffect(() => {
+    if (hash) {
+      const el = document.querySelector(hash);
+      if (el) return el.scrollIntoView({ behavior: 'smooth' });
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return (
+    <>
+      <div className="top-strip">✦ ₹25,000 se upar ke order par Free Shipping &nbsp;|&nbsp; BIS Hallmarked Gold ✦</div>
+      <Header />
+      <main>
+        <Outlet />
+      </main>
+      <Footer />
+      <CartDrawer />
+    </>
+  );
+}

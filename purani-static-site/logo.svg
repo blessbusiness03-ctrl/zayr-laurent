@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100" width="420" height="100">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6c47e"/>
+      <stop offset="0.55" stop-color="#b8893b"/>
+      <stop offset="1" stop-color="#8a6526"/>
+    </linearGradient>
+  </defs>
+  <!-- Monogram -->
+  <g transform="translate(10 10)" fill="none" stroke="url(#gold)" stroke-linecap="square">
+    <polygon points="40,1 79,40 40,79 1,40" stroke-width="1.6"/>
+    <polygon points="40,7 73,40 40,73 7,40" stroke-width="0.8" opacity="0.6"/>
+    <path d="M23 28 H41 L23 52 H41" stroke-width="3.2"/>
+    <path d="M47 28 V52 H58" stroke-width="3.2"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="112" y="56" font-family="'Cormorant Garamond', 'Didot', 'Bodoni MT', Georgia, serif" font-size="38" font-weight="600" letter-spacing="6" fill="#1c1712">ZAYR LAURENT</text>
+  <line x1="114" y1="70" x2="150" y2="70" stroke="url(#gold)" stroke-width="1"/>
+  <text x="160" y="74" font-family="'Jost', 'Segoe UI', Arial, sans-serif" font-size="11" letter-spacing="7" fill="#b8893b">FINE JEWELLERY</text>
+</svg>

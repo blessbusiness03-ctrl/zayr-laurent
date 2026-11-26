@@ -1,0 +1,20 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Secrets — kabhi GitHub par na jaayein
+.env
+.env.*
+!.env.example
+
+# Local data (orders, customer details, uploaded photos)
+backend/data/db.json
+backend/data/*.tmp
+backend/uploads/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

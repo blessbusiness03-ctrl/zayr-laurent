@@ -1,0 +1,39 @@
+import { Link } from 'react-router-dom';
+import ProductImage from './ProductImage.jsx';
+import { useCart } from '../context/CartContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
+import { rupee, discountPct } from '../utils/format.js';
+
+export default function ProductCard({ product: p, index = 0 }) {
+  const { add } = useCart();
+  const toast = useToast();
+  const off = discountPct(p.price, p.mrp);
+  const outOfStock = p.stock < 1;
+
+  const handleAdd = () => {
+    add(p, 1);
+    toast(`${p.name} cart mein add ho gaya`);
+  };
+
+  return (
+    <article className="product" style={{ animationDelay: `${index * 0.06}s` }}>
+      <Link to={`/product/${p.slug}`} className="product-img">
+        <ProductImage src={p.image} alt={p.name} />
+        {p.tag && <span className="product-tag">{p.tag}</span>}
+        {off > 0 && <span className="product-off">-{off}%</span>}
+        {outOfStock && <span className="sold-out">Sold Out</span>}
+      </Link>
+      <div className="product-body">
+        <small>{p.material}</small>
+        <h4><Link to={`/product/${p.slug}`}>{p.name}</Link></h4>
+        <div className="price">
+          {rupee(p.price)}
+          {p.mrp > p.price && <del>{rupee(p.mrp)}</del>}
+        </div>
+        <button className="btn btn-outline add-btn" onClick={handleAdd} disabled={outOfStock}>
+          {outOfStock ? 'Stock Khatam' : 'Add to Cart'}
+        </button>
+      </div>
+    </article>
+  );
+}
