@@ -10,14 +10,14 @@ const router = Router();
 
 async function getProduct(id) {
   const { rows } = await query('SELECT * FROM products WHERE id = $1', [id]);
-  if (!rows[0]) throw new HttpError(404, 'Product nahi mila');
+  if (!rows[0]) throw new HttpError(404, 'Product not found.');
   return productFromRow(rows[0]);
 }
 
 // Validation ke baad: category check aur unique slug
 async function prepare(value, existingId = null) {
   const cat = await query('SELECT 1 FROM categories WHERE id = $1', [value.category]);
-  if (!cat.rowCount) throw new HttpError(400, 'Ye category maujood nahi hai');
+  if (!cat.rowCount) throw new HttpError(400, 'This category does not exist.');
 
   const base = slugify(value.slug || value.name);
   const { rows } = await query(
@@ -139,7 +139,7 @@ router.post('/:id/duplicate', ah(async (req, res) => {
 // Purane orders par asar nahi — order mein product ki copy (naam, price, photo) save hoti hai.
 router.delete('/:id', ah(async (req, res) => {
   const { rowCount } = await query('DELETE FROM products WHERE id = $1', [req.params.id]);
-  if (!rowCount) throw new HttpError(404, 'Product nahi mila');
+  if (!rowCount) throw new HttpError(404, 'Product not found.');
   res.json({ ok: true, id: req.params.id });
 }));
 

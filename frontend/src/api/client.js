@@ -17,12 +17,12 @@ async function request(path, { method = 'GET', body, adminKey } = {}) {
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
-    throw new Error('Server se connect nahi ho paaya. Kya backend chal raha hai?');
+    throw new Error('We could not reach our servers. Please check your connection and try again.');
   }
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const err = new Error(data?.error || `Request fail hui (${res.status})`);
+    const err = new Error(data?.error || `Request failed (${res.status})`);
     err.status = res.status;
     err.errors = data?.errors;
     throw err;

@@ -14,9 +14,9 @@ const HERO_IMG = 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w
 const ABOUT_IMG = 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&q=80';
 
 const testimonials = [
-  { text: 'Meri shaadi ka poora set yahin se liya. Design aur finishing dono laajawaab the!', name: 'Priya Sharma, Mumbai' },
-  { text: 'Engagement ring ekdum perfect thi. Staff ne bahut achhe se guide kiya.', name: 'Rahul Verma, Pune' },
-  { text: 'Purane gehne exchange kiye, rate bilkul transparent mila. Bharosemand jagah.', name: 'Ayesha Khan, Delhi' },
+  { text: 'I chose my entire wedding set here. Both the design and the finishing were simply exquisite!', name: 'Priya Sharma, Mumbai' },
+  { text: 'The engagement ring was absolutely perfect. The team guided us beautifully.', name: 'Rahul Verma, Pune' },
+  { text: 'I exchanged my old jewellery and the rates were completely transparent. A house you can trust.', name: 'Ayesha Khan, Delhi' },
 ];
 
 export default function Home() {
@@ -32,15 +32,15 @@ export default function Home() {
         <div className="container hero-inner">
           <Reveal className="hero-text">
             <p className="eyebrow">New Bridal Collection 2026</p>
-            <h1>Har Pal Ko<br /><em>Chamkaayein</em></h1>
-            <p className="hero-sub">Haath se tarashi gayi gold, diamond aur kundan jewellery — parampara aur aaj ke style ka sundar mel.</p>
+            <h1>Illuminate Every<br /><em>Moment</em></h1>
+            <p className="hero-sub">Hand-crafted gold, diamond and kundan jewellery — a graceful union of heritage and modern style.</p>
             <div className="hero-btns">
               <Link to="/shop" className="btn btn-gold">Shop Now</Link>
-              <a href="#collections" className="btn btn-outline">Collections Dekhein</a>
+              <a href="#collections" className="btn btn-outline">Explore Collections</a>
             </div>
             <div className="hero-stats">
-              <div><strong>25+</strong><span>Saal ka bharosa</span></div>
-              <div><strong>50k+</strong><span>Khush grahak</span></div>
+              <div><strong>25+</strong><span>Years of Trust</span></div>
+              <div><strong>50k+</strong><span>Happy Clients</span></div>
               <div><strong>100%</strong><span>Hallmarked</span></div>
             </div>
           </Reveal>
@@ -55,10 +55,10 @@ export default function Home() {
       <section className="features">
         <div className="container features-grid">
           {[
-            ['BIS Hallmark', 'Shuddh sone ki guarantee'],
+            ['BIS Hallmark', 'Guaranteed pure gold'],
             ['Certified Diamonds', 'IGI / GIA certified'],
-            ['Lifetime Exchange', 'Puraane gehne badlein'],
-            ['Secure Delivery', 'Insured, free shipping'],
+            ['Lifetime Exchange', 'Exchange your old jewellery'],
+            ['Secure Delivery', 'Insured, complimentary shipping'],
           ].map(([t, d]) => (
             <div className="feature" key={t}><span>◆</span><h4>{t}</h4><p>{d}</p></div>
           ))}
@@ -70,7 +70,7 @@ export default function Home() {
         <div className="container">
           <Reveal className="section-head">
             <p className="eyebrow">Shop by Category</p>
-            <h2>Hamari Collections</h2>
+            <h2>Our Collections</h2>
           </Reveal>
           {categories.loading ? <Loader /> : categories.error ? <ErrorBox error={categories.error} onRetry={categories.reload} /> : (
             <div className="collections-grid">
@@ -92,14 +92,14 @@ export default function Home() {
         <div className="container">
           <Reveal className="section-head">
             <p className="eyebrow">Bestsellers</p>
-            <h2>Sabse Pasandida Gehne</h2>
+            <h2>Most Coveted Pieces</h2>
           </Reveal>
           {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> : (
             <div className="products-grid">
               {bestsellers.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
             </div>
           )}
-          <div className="center mt-40"><Link to="/shop" className="btn btn-gold">Saare Products Dekhein</Link></div>
+          <div className="center mt-40"><Link to="/shop" className="btn btn-gold">View All Jewellery</Link></div>
         </div>
       </section>
 
@@ -108,11 +108,11 @@ export default function Home() {
         <div className="container about">
           <Reveal><ProductImage src={ABOUT_IMG} alt="Jewellery craftsmanship" className="about-img" /></Reveal>
           <Reveal className="about-text">
-            <p className="eyebrow">Hamari Kahani</p>
-            <h2>Teen Peedhiyon Ki Kaarigari</h2>
-            <p>Zayr Laurent ki shuruaat 2001 mein ek chhoti si dukaan se hui thi. Aaj hum apne kaarigaron ke haathon se bane har gehne mein wahi pyaar aur imaandari daalte hain.</p>
-            <p>Har piece BIS hallmarked hai aur har diamond certified — taaki aap bina kisi chinta ke apne khaas palon ko yaadgaar bana sakein.</p>
-            <a href="#contact" className="btn btn-gold">Store Visit Karein</a>
+            <p className="eyebrow">Our Story</p>
+            <h2>Three Generations of Craftsmanship</h2>
+            <p>Zayr Laurent began in 2001 as a small atelier. Today, every piece shaped by the hands of our artisans carries the same love and integrity.</p>
+            <p>Every piece is BIS hallmarked and every diamond certified — so you can make your most precious moments unforgettable, with complete peace of mind.</p>
+            <a href="#contact" className="btn btn-gold">Visit Our Store</a>
           </Reveal>
         </div>
       </section>
@@ -121,8 +121,8 @@ export default function Home() {
       <section className="section section-dark">
         <div className="container">
           <Reveal className="section-head">
-            <p className="eyebrow">Grahakon Ki Raay</p>
-            <h2>Unke Shabdon Mein</h2>
+            <p className="eyebrow">Client Stories</p>
+            <h2>In Their Words</h2>
           </Reveal>
           <div className="testimonials">
             {testimonials.map(t => (
@@ -155,7 +155,7 @@ function Contact() {
     try {
       await api.sendEnquiry(form);
       setForm(empty);
-      toast('Appointment request mil gayi. Hum jaldi call karenge!', 'success');
+      toast('Thank you — your appointment request has been received. We will call you shortly.', 'success');
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -167,25 +167,25 @@ function Contact() {
     <section className="section" id="contact">
       <div className="container contact">
         <Reveal className="contact-info">
-          <p className="eyebrow">Sampark Karein</p>
-          <h2>Hamse Milein</h2>
+          <p className="eyebrow">Get in Touch</p>
+          <h2>Visit Us</h2>
           <p><strong>Address:</strong> {SITE.contact.street}, {SITE.contact.city} – {SITE.contact.postalCode}</p>
           <p><strong>Phone:</strong> <a href={`tel:${SITE.contact.phone.replace(/\s/g, '')}`}>{SITE.contact.phone}</a></p>
           <p><strong>Email:</strong> <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a></p>
           <p><strong>Timings:</strong> {SITE.contact.hoursText}</p>
         </Reveal>
         <Reveal as="form" className="contact-form" onSubmit={submit}>
-          <input placeholder="Aapka naam" value={form.name} onChange={set('name')} required />
+          <input placeholder="Full name" value={form.name} onChange={set('name')} required />
           <input type="tel" placeholder="Mobile number" value={form.phone} onChange={set('phone')} required />
           <select value={form.interest} onChange={set('interest')} required>
-            <option value="">Kis cheez mein ruchi hai?</option>
+            <option value="">What are you interested in?</option>
             <option>Bridal Jewellery</option>
             <option>Diamond Jewellery</option>
             <option>Custom Design</option>
             <option>Gold Exchange</option>
           </select>
-          <textarea rows="4" placeholder="Aapka sandesh" value={form.message} onChange={set('message')} />
-          <button className="btn btn-gold" disabled={sending}>{sending ? 'Bhej rahe hain…' : 'Appointment Book Karein'}</button>
+          <textarea rows="4" placeholder="Your message" value={form.message} onChange={set('message')} />
+          <button className="btn btn-gold" disabled={sending}>{sending ? 'Sending…' : 'Book an Appointment'}</button>
         </Reveal>
       </div>
     </section>

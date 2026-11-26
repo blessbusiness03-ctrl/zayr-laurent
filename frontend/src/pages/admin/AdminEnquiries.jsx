@@ -20,10 +20,10 @@ export default function AdminEnquiries() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Enquiries</h1><p className="muted-sm">Home page ke contact / appointment form se aaye sandesh</p></div>
+        <div><h1>Enquiries</h1><p className="muted-sm">Messages received through the home page contact and appointment form</p></div>
         <button className="btn btn-outline btn-sm-pad" onClick={load}>↻ Refresh</button>
       </div>
-      {list.length === 0 ? <div className="card state">Abhi koi enquiry nahi aayi.</div> : (
+      {list.length === 0 ? <div className="card state">No enquiries yet.</div> : (
         <div className="enq-list">
           {list.map(e => (
             <div className="card enq" key={e.id}>

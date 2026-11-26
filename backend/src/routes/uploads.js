@@ -19,29 +19,29 @@ const upload = multer({
 }).array('images', MAX_IMAGES);
 
 const MESSAGES = {
-  LIMIT_FILE_SIZE: `Har photo ${config.maxUploadMb} MB se chhoti honi chahiye`,
-  LIMIT_FILE_COUNT: `Ek baar mein zyada se zyada ${MAX_IMAGES} photos`,
-  LIMIT_UNEXPECTED_FILE: 'Sirf JPG, PNG, WEBP ya AVIF photo upload karein',
+  LIMIT_FILE_SIZE: `Each photo must be under ${config.maxUploadMb} MB.`,
+  LIMIT_FILE_COUNT: `Up to ${MAX_IMAGES} photos at a time.`,
+  LIMIT_UNEXPECTED_FILE: 'Please upload JPG, PNG, WEBP or AVIF images only.',
 };
 
 // POST /api/admin/uploads  (multipart/form-data, field: "images")
 router.post('/', (req, res, next) => {
   if (!cloudinaryReady()) {
-    return res.status(503).json({ error: 'Photo upload band hai: server par CLOUDINARY_URL set karein' });
+    return res.status(503).json({ error: 'Photo uploads are disabled. Set CLOUDINARY_URL on the server.' });
   }
   upload(req, res, async err => {
     if (err instanceof multer.MulterError) {
-      return res.status(400).json({ error: MESSAGES[err.code] || 'Upload fail hua' });
+      return res.status(400).json({ error: MESSAGES[err.code] || 'Upload failed.' });
     }
     if (err) return next(err);
-    if (!req.files?.length) return res.status(400).json({ error: 'Koi photo nahi mili' });
+    if (!req.files?.length) return res.status(400).json({ error: 'No photo received.' });
 
     try {
       const urls = await Promise.all(req.files.map(f => uploadImage(f.buffer)));
       res.status(201).json({ urls });
     } catch (e) {
       console.error('✗ Cloudinary upload fail:', e.message || e);
-      res.status(502).json({ error: 'Photo Cloudinary par upload nahi ho paayi. Thodi der baad koshish karein.' });
+      res.status(502).json({ error: 'The photo could not be uploaded. Please try again shortly.' });
     }
   });
 });

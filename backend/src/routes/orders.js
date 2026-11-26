@@ -36,9 +36,9 @@ router.post('/', ah(async (req, res) => {
 
     const lines = value.items.map(({ productId, qty }) => {
       const p = byId.get(productId);
-      if (!p || p.status !== 'active') throw new HttpError(400, 'Cart mein ek product ab uplabdh nahi hai. Cart refresh karein.');
+      if (!p || p.status !== 'active') throw new HttpError(400, 'An item in your cart is no longer available. Please refresh your cart.');
       if (p.stock < qty) {
-        throw new HttpError(409, p.stock === 0 ? `${p.name} abhi stock mein nahi hai` : `${p.name} ki sirf ${p.stock} quantity bachi hai`);
+        throw new HttpError(409, p.stock === 0 ? `${p.name} is currently out of stock.` : `Only ${p.stock} of ${p.name} remaining.`);
       }
       return {
         productId: p.id, slug: p.slug, name: p.name, image: p.images?.[0] || '', material: p.material,
@@ -51,7 +51,7 @@ router.post('/', ah(async (req, res) => {
     }
 
     const now = new Date().toISOString();
-    const history = [{ status: 'pending', at: now, note: 'Order mil gaya' }];
+    const history = [{ status: 'pending', at: now, note: 'Order received' }];
     // Order ID takra jaaye (bahut kam hota hai) to naya ID lekar dobara
     for (let attempt = 0; attempt < 5; attempt++) {
       const { rows: inserted } = await client.query(
@@ -63,10 +63,10 @@ router.post('/', ah(async (req, res) => {
       );
       if (inserted[0]) return orderFromRow(inserted[0]);
     }
-    throw new Error('Order ID nahi ban paaya');
+    throw new Error('Could not generate a unique order ID');
   });
 
-  console.log(`✓ Naya order ${order.id} — ₹${order.totals.total} — ${order.customer.name}`);
+  console.log(`✓ New order ${order.id} — ₹${order.totals.total} — ${order.customer.name}`);
   res.status(201).json(publicOrder(order));
 }));
 
@@ -78,7 +78,7 @@ router.get('/:id', ah(async (req, res) => {
   const order = rows[0] && orderFromRow(rows[0]);
 
   if (!order || !phone || order.customer.phone !== phone) {
-    return res.status(404).json({ error: 'Is Order ID aur phone number se koi order nahi mila' });
+    return res.status(404).json({ error: 'We could not find an order with this Order ID and mobile number.' });
   }
   res.json(publicOrder(order));
 }));

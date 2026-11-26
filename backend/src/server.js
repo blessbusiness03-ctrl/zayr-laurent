@@ -60,13 +60,13 @@ app.use(errorHandler);
 try {
   await initDb();
 } catch (err) {
-  console.error('✗ Database se connect nahi ho paaya:', err.message);
-  console.error('  DATABASE_URL sahi hai? Neon project chalu hai?');
+  console.error('✗ Could not connect to the database:', err.message);
+  console.error('  Check DATABASE_URL and that the Neon project is running.');
   process.exit(1);
 }
 
 const server = app.listen(config.port, () => {
-  console.log(`✓ Zayr Laurent API chal rahi hai: http://localhost:${config.port}/api`);
+  console.log(`✓ Zayr Laurent API running at http://localhost:${config.port}/api`);
   console.log(`  Allowed frontend: ${config.clientOrigins.join(', ')}`);
 });
 

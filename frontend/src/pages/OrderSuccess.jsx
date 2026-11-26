@@ -20,7 +20,7 @@ export default function OrderSuccess() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(LAST_ORDER_KEY)); } catch { /* ignore */ }
     if (!saved || saved.id !== id) {
-      setError(new Error('Order dekhne ke liye Track Order page par Order ID aur phone daalein.'));
+      setError(new Error('To view your order, please enter your Order ID and mobile number on the Track Order page.'));
       return;
     }
     api.trackOrder(id, saved.phone).then(setOrder).catch(setError);
@@ -34,10 +34,10 @@ export default function OrderSuccess() {
       <div className="container narrow">
         <div className="success-head">
           <div className="success-icon">✓</div>
-          <h2>Shukriya, {order.customer.name}!</h2>
-          <p className="muted">Aapka order mil gaya hai. Hum jaldi hi call karke confirm karenge.</p>
+          <h2>Thank you, {order.customer.name}</h2>
+          <p className="muted">Your order has been received. We'll call you shortly to confirm.</p>
           <div className="order-id">Order ID: <strong>{order.id}</strong></div>
-          <p className="muted-sm">Ise sambhal kar rakhein — order track karne ke liye kaam aayega.</p>
+          <p className="muted-sm">Please keep this safe — you will need it to track your order.</p>
         </div>
 
         <div className="panel">
@@ -59,7 +59,7 @@ export default function OrderSuccess() {
         </div>
 
         <div className="center mt-40">
-          <Link to="/shop" className="btn btn-gold">Shopping Jaari Rakhein</Link>
+          <Link to="/shop" className="btn btn-gold">Continue Shopping</Link>
         </div>
       </div>
     </section>

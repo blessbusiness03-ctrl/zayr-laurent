@@ -17,9 +17,9 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <section className="section page-top container center">
-        <h2>Aapka cart khaali hai</h2>
-        <p className="muted mt-20 mb-20">Hamari collection mein kuch khaas zaroor milega.</p>
-        <Link to="/shop" className="btn btn-gold">Shopping Shuru Karein</Link>
+        <h2>Your cart is empty</h2>
+        <p className="muted mt-20 mb-20">Discover something special in our collection.</p>
+        <Link to="/shop" className="btn btn-gold">Start Shopping</Link>
       </section>
     );
   }
@@ -31,7 +31,7 @@ export default function Cart() {
         <div className="checkout-grid">
           <div className="panel">
             {toFree > 0 && (
-              <p className="notice">Sirf <strong>{rupee(toFree)}</strong> aur ka saamaan jodein aur paayein <strong>Free Shipping</strong>.</p>
+              <p className="notice">Add just <strong>{rupee(toFree)}</strong> more to enjoy <strong>Complimentary Shipping</strong>.</p>
             )}
             {items.map(i => (
               <div className="line" key={i.id}>
@@ -43,14 +43,14 @@ export default function Cart() {
                 </div>
                 <div className="line-price">
                   <strong>{rupee(i.price * i.qty)}</strong>
-                  <button className="remove" onClick={() => remove(i.id)}>Hatayein</button>
+                  <button className="remove" onClick={() => remove(i.id)}>Remove</button>
                 </div>
               </div>
             ))}
           </div>
           <OrderSummary totals={totals}>
-            <Link to="/checkout" className="btn btn-gold btn-block mt-20">Checkout Karein</Link>
-            <Link to="/shop" className="btn-link">← Shopping jaari rakhein</Link>
+            <Link to="/checkout" className="btn btn-gold btn-block mt-20">Proceed to Checkout</Link>
+            <Link to="/shop" className="btn-link">← Continue Shopping</Link>
           </OrderSummary>
         </div>
       </div>

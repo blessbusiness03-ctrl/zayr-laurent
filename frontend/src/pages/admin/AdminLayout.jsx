@@ -19,7 +19,7 @@ export default function AdminLayout() {
   const { status, logout } = useAdmin();
   const [navOpen, setNavOpen] = useState(false);
 
-  if (status === 'checking') return <div className="admin-shell center-screen"><Loader text="Login check ho raha hai…" /></div>;
+  if (status === 'checking') return <div className="admin-shell center-screen"><Loader text="Verifying your session…" /></div>;
   if (status !== 'in') return <AdminLogin />;
 
   return (
@@ -37,8 +37,8 @@ export default function AdminLayout() {
           ))}
         </nav>
         <div className="admin-side-foot">
-          <a href="/" target="_blank" rel="noreferrer">↗ Store dekhein</a>
-          <button onClick={logout}>⎋ Logout</button>
+          <a href="/" target="_blank" rel="noreferrer">↗ View Store</a>
+          <button onClick={logout}>⎋ Log Out</button>
         </div>
       </aside>
       {navOpen && <div className="admin-scrim" onClick={() => setNavOpen(false)} />}
@@ -47,7 +47,7 @@ export default function AdminLayout() {
         <header className="admin-topbar">
           <button className="admin-burger" onClick={() => setNavOpen(true)} aria-label="Menu">☰</button>
           <span className="admin-topbar-title">Admin Panel</span>
-          <Link to="/admin/products/new" className="btn btn-gold btn-sm-pad">+ Naya Product</Link>
+          <Link to="/admin/products/new" className="btn btn-gold btn-sm-pad">+ New Product</Link>
         </header>
         <div className="admin-content">
           <Outlet />
@@ -75,12 +75,12 @@ function AdminLogin() {
     <div className="admin-shell center-screen">
       <form className="admin-login-card" onSubmit={submit}>
         <LogoMark className="login-mark" />
-        <h2>Admin Login</h2>
-        <p className="muted-sm">backend/.env file mein <code>ADMIN_KEY=</code> ke aage wali value daalein.</p>
+        <h2>Admin Sign In</h2>
+        <p className="muted-sm">Enter the value set for <code>ADMIN_KEY=</code> in your backend/.env file.</p>
         {error && <div className="alert">{error}</div>}
         <input className="input" type="password" value={key} onChange={e => setKey(e.target.value)} placeholder="Admin key" autoFocus required />
-        <button className="btn btn-gold btn-block" disabled={busy}>{busy ? 'Check ho raha hai…' : 'Login'}</button>
-        <Link to="/" className="btn-link">← Store par wapas</Link>
+        <button className="btn btn-gold btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign In'}</button>
+        <Link to="/" className="btn-link">← Back to Store</Link>
       </form>
     </div>
   );

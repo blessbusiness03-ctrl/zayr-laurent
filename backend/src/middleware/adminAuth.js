@@ -28,18 +28,18 @@ setInterval(() => {
 // Admin routes: header "x-admin-key" mein sahi key honi chahiye
 export function adminAuth(req, res, next) {
   if (!adminConfigured()) {
-    return res.status(503).json({ error: 'Admin panel band hai: server par ADMIN_KEY set karein' });
+    return res.status(503).json({ error: 'The admin panel is disabled. Set ADMIN_KEY on the server.' });
   }
   const ip = req.ip;
   if (isBlocked(ip)) {
-    return res.status(429).json({ error: 'Bahut zyada galat koshish. 15 minute baad dobara try karein.' });
+    return res.status(429).json({ error: 'Too many incorrect attempts. Please try again in 15 minutes.' });
   }
 
   const given = Buffer.from(String(req.get('x-admin-key') || ''));
   const expected = Buffer.from(config.adminKey);
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
     recordFail(ip);
-    return res.status(401).json({ error: 'Admin key galat hai' });
+    return res.status(401).json({ error: 'Incorrect admin key.' });
   }
   fails.delete(ip);
   next();

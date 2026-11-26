@@ -12,7 +12,7 @@ export default function ProductCard({ product: p, index = 0 }) {
 
   const handleAdd = () => {
     add(p, 1);
-    toast(`${p.name} cart mein add ho gaya`);
+    toast(`${p.name} has been added to your cart`);
   };
 
   return (
@@ -31,7 +31,7 @@ export default function ProductCard({ product: p, index = 0 }) {
           {p.mrp > p.price && <del>{rupee(p.mrp)}</del>}
         </div>
         <button className="btn btn-outline add-btn" onClick={handleAdd} disabled={outOfStock}>
-          {outOfStock ? 'Stock Khatam' : 'Add to Cart'}
+          {outOfStock ? 'Sold Out' : 'Add to Cart'}
         </button>
       </div>
     </article>

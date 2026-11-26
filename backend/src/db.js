@@ -12,7 +12,7 @@ const { Pool, types } = pg;
 types.setTypeParser(20, v => Number(v));
 
 if (!config.databaseUrl) {
-  console.error('✗ DATABASE_URL set nahi hai. backend/.env (ya Render ke Environment) mein Neon ka connection string daalein.');
+  console.error('✗ DATABASE_URL is not set. Add the Neon connection string to backend/.env (or Render → Environment).');
   process.exit(1);
 }
 
@@ -71,7 +71,7 @@ export async function initDb({ seed = true } = {}) {
   const { rows } = await query('SELECT (SELECT count(*) FROM categories) AS cats, (SELECT count(*) FROM products) AS prods');
   if (rows[0].cats === 0 && rows[0].prods === 0) {
     await tx(insertSeed);
-    console.log('✓ Database khaali thi — sample categories aur products daal diye');
+    console.log('✓ Empty database — sample categories and products added');
   }
-  console.log('✓ Neon database se connect ho gaya');
+  console.log('✓ Connected to the Neon database');
 }

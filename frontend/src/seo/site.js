@@ -11,7 +11,7 @@ export const SITE = {
   legalName: 'Zayr Laurent Fine Jewellery',
   defaultTitle: 'Zayr Laurent | Gold, Diamond & Bridal Jewellery Online in India',
   description:
-    'Zayr Laurent ki haath se bani BIS hallmarked gold, certified diamond aur kundan jewellery — necklaces, rings, earrings aur bangles. Bridal collection, lifetime exchange, ₹25,000+ par free insured shipping.',
+    'Handcrafted BIS hallmarked gold, certified diamond and kundan jewellery by Zayr Laurent — necklaces, rings, earrings and bangles. Bridal collection, lifetime exchange and complimentary insured shipping on orders above ₹25,000.',
   // Share preview (WhatsApp/Facebook) ki default photo — 1200×630
   defaultImage: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=1200&h=630&fit=crop&q=80',
   logo: '/logo.svg',

@@ -51,7 +51,7 @@ export default function ProductDetail() {
             ]),
           ],
         }
-      : { title: error ? 'Product nahi mila' : 'Product', noindex: Boolean(error), path: `/product/${slug}` }
+      : { title: error ? 'Product not found' : 'Product', noindex: Boolean(error), path: `/product/${slug}` }
   );
 
   if (loading) return <div className="section page-top"><Loader /></div>;
@@ -64,18 +64,18 @@ export default function ProductDetail() {
   // Jewellery details — type ke hisaab se, sirf bhari hui cheezein
   const isArtificial = p.jewelleryType === 'artificial';
   const d = p.details || {};
-  const availability = outOfStock ? 'Stock khatam' : p.stock <= 3 ? `Sirf ${p.stock} bache hain` : 'In stock';
+  const availability = outOfStock ? 'Sold out' : p.stock <= 3 ? `Only ${p.stock} left` : 'In stock';
   const specs = (isArtificial
     ? [
         ['Type', typeInfo('artificial').customerLabel],
         ['Finish / Plating', d.plating],
-        ['Base material', d.baseMetal],
-        ['Stones / Kaam', d.stones?.join(', ')],
+        ['Base Material', d.baseMetal],
+        ['Stones', d.stones?.join(', ')],
         ['Colour', d.colours?.join(', ')],
         ['Size', d.size],
         ['Closure', d.closure],
         ['Weight', p.weight],
-        ['Set mein', d.setIncludes],
+        ['Includes', d.setIncludes],
         ['Availability', availability],
       ]
     : [
@@ -87,7 +87,7 @@ export default function ProductDetail() {
   ).filter(([, v]) => v);
   const flags = isArtificial ? FLAGS.filter(f => d[f.id]) : [];
 
-  const addToCart = () => { add(p, qty); toast(`${p.name} cart mein add ho gaya`, 'success'); };
+  const addToCart = () => { add(p, qty); toast(`${p.name} has been added to your cart`, 'success'); };
   const buyNow = () => { add(p, qty); navigate('/checkout'); };
 
   return (
@@ -118,12 +118,12 @@ export default function ProductDetail() {
               {rupee(p.price)}
               {p.mrp > p.price && <><del>{rupee(p.mrp)}</del><span className="off">{off}% OFF</span></>}
             </div>
-            <p className="muted-sm">GST alag se. Price mein making charges shaamil hain.</p>
+            <p className="muted-sm">GST extra. Price includes making charges.</p>
 
             {p.description && <RichText className="pdp-desc" text={p.description} />}
 
             {flags.length > 0 && (
-              <ul className="badges" aria-label="Khoobiyan">
+              <ul className="badges" aria-label="Features">
                 {flags.map(f => <li key={f.id} title={f.hint}>✓ {f.label}</li>)}
               </ul>
             )}
@@ -135,7 +135,7 @@ export default function ProductDetail() {
             </dl>
 
             {d.occasions?.length > 0 && (
-              <p className="occasions"><span>Kab pehnein:</span> {d.occasions.join(' · ')}</p>
+              <p className="occasions"><span>Occasion:</span> {d.occasions.join(' · ')}</p>
             )}
 
             {!outOfStock && (
@@ -150,13 +150,13 @@ export default function ProductDetail() {
               {isArtificial ? (
                 <>
                   {d.warranty && <li>◆ {d.warranty}</li>}
-                  <li>◆ Cash on Delivery uplabdh</li>
-                  <li>◆ Free shipping {rupee(settings.freeShippingMin)}+ ke order par</li>
+                  <li>◆ Cash on Delivery available</li>
+                  <li>◆ Complimentary shipping on orders above {rupee(settings.freeShippingMin)}</li>
                 </>
               ) : (
                 <>
                   <li>◆ BIS Hallmarked &amp; certified</li>
-                  <li>◆ Free insured shipping {rupee(settings.freeShippingMin)}+ par</li>
+                  <li>◆ Complimentary insured shipping on orders above {rupee(settings.freeShippingMin)}</li>
                   <li>◆ Lifetime exchange</li>
                 </>
               )}
@@ -164,7 +164,7 @@ export default function ProductDetail() {
 
             {(isArtificial || d.care) && (
               <details className="care">
-                <summary>Dekhbhaal kaise karein (care tips)</summary>
+                <summary>Care Guide</summary>
                 <RichText text={d.care || DEFAULT_CARE} />
               </details>
             )}
@@ -173,7 +173,7 @@ export default function ProductDetail() {
 
         {related.data?.filter(r => r.id !== p.id).length > 0 && (
           <div className="mt-80">
-            <div className="section-head"><h2>Aapko ye bhi pasand aa sakta hai</h2></div>
+            <div className="section-head"><h2>You May Also Like</h2></div>
             <div className="products-grid">
               {related.data.filter(r => r.id !== p.id).slice(0, 4).map((r, i) => <ProductCard key={r.id} product={r} index={i} />)}
             </div>

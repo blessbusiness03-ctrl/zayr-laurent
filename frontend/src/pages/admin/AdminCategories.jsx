@@ -34,10 +34,10 @@ export default function AdminCategories() {
     try {
       if (editing === 'new') {
         await api.admin.createCategory(adminKey, form);
-        toast(`"${form.name}" category ban gayi`, 'success');
+        toast(`Category "${form.name}" created`, 'success');
       } else {
         await api.admin.saveCategory(adminKey, editing, form);
-        toast('Category update ho gayi', 'success');
+        toast('Category updated', 'success');
       }
       cancel();
       load();
@@ -51,7 +51,7 @@ export default function AdminCategories() {
   const remove = async () => {
     try {
       await api.admin.deleteCategory(adminKey, toDelete.id);
-      toast(`"${toDelete.name}" delete ho gayi`, 'success');
+      toast(`"${toDelete.name}" deleted`, 'success');
       load();
     } catch (err) {
       toast(handleError(err).message, 'error');
@@ -65,25 +65,25 @@ export default function AdminCategories() {
 
   const editor = (
     <form className="card cat-editor" onSubmit={save}>
-      <h3 className="card-title">{editing === 'new' ? 'Nayi category' : 'Category edit'}</h3>
+      <h3 className="card-title">{editing === 'new' ? 'New Category' : 'Edit Category'}</h3>
       <div className="cat-editor-grid">
         <div>
-          <label>Naam *
-            <input className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="jaise: Nose Pins" maxLength={40} autoFocus required />
+          <label>Name *
+            <input className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Nose Pins" maxLength={40} autoFocus required />
           </label>
-          <label>Kram (chhota number pehle dikhega)
+          <label>Display order (lower numbers appear first)
             <input className="input" type="number" value={form.sortOrder} onChange={e => setForm(f => ({ ...f, sortOrder: e.target.value }))} />
           </label>
-          {editing !== 'new' && <p className="muted-sm">URL: /shop?category={editing} (ye nahi badalta)</p>}
+          {editing !== 'new' && <p className="muted-sm">URL: /shop?category={editing} (this does not change)</p>}
         </div>
         <div>
-          <span className="field-label">Cover photo (Home page par dikhegi)</span>
+          <span className="field-label">Cover photo (shown on the home page)</span>
           <ImageUploader images={form.image ? [form.image] : []} onChange={imgs => setForm(f => ({ ...f, image: imgs[0] || '' }))} max={1} />
         </div>
       </div>
       <div className="modal-actions">
-        <button type="button" className="btn btn-outline" onClick={cancel}>Rehne dein</button>
-        <button className="btn btn-gold" disabled={saving}>{saving ? 'Save ho raha hai…' : 'Save karein'}</button>
+        <button type="button" className="btn btn-outline" onClick={cancel}>Cancel</button>
+        <button className="btn btn-gold" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
       </div>
     </form>
   );
@@ -91,8 +91,8 @@ export default function AdminCategories() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Categories</h1><p className="muted-sm">Shop ke filter aur Home page ki collections yahin se aati hain</p></div>
-        {!editing && <button className="btn btn-gold btn-sm-pad" onClick={startNew}>+ Nayi Category</button>}
+        <div><h1>Categories</h1><p className="muted-sm">These power the shop filters and the home page collections</p></div>
+        {!editing && <button className="btn btn-gold btn-sm-pad" onClick={startNew}>+ New Category</button>}
       </div>
 
       {editing === 'new' && editor}
@@ -104,25 +104,25 @@ export default function AdminCategories() {
               <div className="cat-img img-wrap">{c.image && <img src={c.image} alt="" />}</div>
               <div className="cat-body">
                 <h3>{c.name}</h3>
-                <p className="muted-sm">{c.liveCount} live · {c.productCount} kul products</p>
+                <p className="muted-sm">{c.liveCount} live · {c.productCount} total products</p>
                 <div className="row-actions">
                   <Link to={`/admin/products?category=${c.id}`} className="btn-sm">Products</Link>
                   <button className="btn-sm" onClick={() => startEdit(c)}>Edit</button>
                   <button className="btn-sm danger" onClick={() => setToDelete(c)} disabled={c.productCount > 0}
-                    title={c.productCount > 0 ? 'Pehle is category ke products hatayein' : 'Delete'}>Delete</button>
+                    title={c.productCount > 0 ? 'Move or delete the products in this category first' : 'Delete'}>Delete</button>
                 </div>
               </div>
             </div>
           )
         ))}
       </div>
-      {list.length === 0 && !editing && <div className="state">Abhi koi category nahi hai. Pehle ek banayein.</div>}
+      {list.length === 0 && !editing && <div className="state">No categories yet. Create your first one to get started.</div>}
 
       <ConfirmDialog
         open={!!toDelete}
-        title={`"${toDelete?.name}" category delete karein?`}
-        message="Ye shop ke filter aur Home page se hat jaayegi."
-        confirmLabel="Haan, delete karein"
+        title={`Delete the "${toDelete?.name}" category?`}
+        message="It will be removed from the shop filters and the home page."
+        confirmLabel="Yes, delete"
         danger
         onConfirm={remove}
         onCancel={() => setToDelete(null)}

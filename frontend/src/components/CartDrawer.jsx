@@ -15,15 +15,15 @@ export default function CartDrawer() {
       <div className={`overlay ${drawerOpen ? 'show' : ''}`} onClick={closeDrawer} />
       <aside className={`cart ${drawerOpen ? 'open' : ''}`} aria-hidden={!drawerOpen}>
         <div className="cart-head">
-          <h3>Aapka Cart</h3>
-          <button className="icon-btn" onClick={closeDrawer} aria-label="Band karein">✕</button>
+          <h3>Your Cart</h3>
+          <button className="icon-btn" onClick={closeDrawer} aria-label="Close">✕</button>
         </div>
 
         <div className="cart-items">
           {items.length === 0 ? (
             <div className="cart-empty">
-              <p>Aapka cart khaali hai ✦</p>
-              <button className="btn btn-outline" onClick={() => go('/shop')}>Shopping Karein</button>
+              <p>Your cart is empty ✦</p>
+              <button className="btn btn-outline" onClick={() => go('/shop')}>Start Shopping</button>
             </div>
           ) : (
             items.map(i => (
@@ -34,7 +34,7 @@ export default function CartDrawer() {
                   <div className="muted-sm">{rupee(i.price)}</div>
                   <QtyControl value={i.qty} onChange={q => setQty(i.id, q)} max={Math.min(MAX_QTY, i.stock ?? MAX_QTY)} />
                 </div>
-                <button className="remove" onClick={() => remove(i.id)}>Hatayein</button>
+                <button className="remove" onClick={() => remove(i.id)}>Remove</button>
               </div>
             ))
           )}
@@ -43,9 +43,9 @@ export default function CartDrawer() {
         {items.length > 0 && (
           <div className="cart-foot">
             <div className="cart-total"><span>Subtotal</span><strong>{rupee(subtotal)}</strong></div>
-            <p className="muted-sm">GST aur shipping checkout par jodi jaayegi.</p>
+            <p className="muted-sm">GST and shipping are calculated at checkout.</p>
             <button className="btn btn-gold btn-block" onClick={() => go('/checkout')}>Checkout</button>
-            <button className="btn-link" onClick={() => go('/cart')}>Poora cart dekhein</button>
+            <button className="btn-link" onClick={() => go('/cart')}>View Cart</button>
           </div>
         )}
       </aside>

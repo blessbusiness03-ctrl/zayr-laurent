@@ -43,7 +43,7 @@ router.get('/:slug', ah(async (req, res) => {
     "SELECT * FROM products WHERE status = 'active' AND (slug = $1 OR id = $1) LIMIT 1",
     [req.params.slug]
   );
-  if (!rows[0]) return res.status(404).json({ error: 'Product nahi mila' });
+  if (!rows[0]) return res.status(404).json({ error: 'Product not found.' });
   res.json(productFromRow(rows[0]));
 }));
 

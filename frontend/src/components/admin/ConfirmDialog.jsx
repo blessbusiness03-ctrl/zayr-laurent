@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-// Browser ke confirm() ki jagah apna dialog — mobile par bhi ek jaisa dikhta hai.
-export default function ConfirmDialog({ open, title, message, confirmLabel = 'Haan', danger = false, busy = false, onConfirm, onCancel }) {
+// Custom dialog in place of the browser's confirm() — looks consistent on mobile too.
+export default function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', danger = false, busy = false, onConfirm, onCancel }) {
   const btnRef = useRef(null);
 
   useEffect(() => {
@@ -20,9 +20,9 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'Ha
         <h3 id="confirm-title">{title}</h3>
         {message && <p>{message}</p>}
         <div className="modal-actions">
-          <button className="btn btn-outline" onClick={onCancel} disabled={busy}>Rehne dein</button>
+          <button className="btn btn-outline" onClick={onCancel} disabled={busy}>Cancel</button>
           <button ref={btnRef} className={`btn ${danger ? 'btn-danger' : 'btn-gold'}`} onClick={onConfirm} disabled={busy}>
-            {busy ? 'Ruko…' : confirmLabel}
+            {busy ? 'Please wait…' : confirmLabel}
           </button>
         </div>
       </div>

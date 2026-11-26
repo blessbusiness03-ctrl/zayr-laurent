@@ -7,7 +7,7 @@ const AdminContext = createContext(null);
 const readKey = () => { try { return sessionStorage.getItem(KEY_STORE) || ''; } catch { return ''; } };
 const writeKey = k => { try { k ? sessionStorage.setItem(KEY_STORE, k) : sessionStorage.removeItem(KEY_STORE); } catch { /* ignore */ } };
 
-// Admin key sirf is browser tab ke session tak yaad rehti hai (tab band = logout).
+// The admin key is remembered only for this browser tab's session (closing the tab logs out).
 export function AdminProvider({ children }) {
   const [adminKey, setAdminKey] = useState(readKey);
   const [status, setStatus] = useState(() => (readKey() ? 'checking' : 'out')); // checking | in | out
@@ -21,7 +21,7 @@ export function AdminProvider({ children }) {
   }, []);
 
   const login = useCallback(async key => {
-    await api.admin.stats(key); // galat key par error throw hoga
+    await api.admin.stats(key); // throws on an invalid key
     writeKey(key);
     setAdminKey(key);
     setStatus('in');
@@ -33,7 +33,7 @@ export function AdminProvider({ children }) {
     setStatus('out');
   }, []);
 
-  // Kisi bhi admin call par 401 aaye to logout
+  // Log out whenever any admin call returns 401
   const handleError = useCallback(err => {
     if (err?.status === 401) logout();
     return err;

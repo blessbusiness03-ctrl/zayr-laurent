@@ -80,11 +80,11 @@ router.patch('/orders/:id/status', ah(async (req, res) => {
 
   const updated = await tx(async client => {
     const { rows } = await client.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [req.params.id]);
-    if (!rows[0]) throw new HttpError(404, 'Order nahi mila');
+    if (!rows[0]) throw new HttpError(404, 'Order not found.');
     const order = orderFromRow(rows[0]);
 
     if (!TRANSITIONS[order.status]?.includes(newStatus)) {
-      throw new HttpError(400, `"${order.status}" se "${newStatus}" mein nahi badal sakte`);
+      throw new HttpError(400, `An order cannot move from "${order.status}" to "${newStatus}".`);
     }
 
     // Cancel hone par stock wapas (product delete ho chuka ho to chhod do)

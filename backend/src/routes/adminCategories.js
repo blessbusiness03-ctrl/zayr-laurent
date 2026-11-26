@@ -34,7 +34,7 @@ router.get('/', ah(async (req, res) => {
 router.post('/', ah(async (req, res) => {
   const { errors, value } = validateCategory(req.body);
   if (errors.length) throw new HttpError(400, errors[0], errors);
-  if (await nameTaken(value.name)) throw new HttpError(409, `"${value.name}" naam ki category pehle se hai`);
+  if (await nameTaken(value.name)) throw new HttpError(409, `A category named "${value.name}" already exists.`);
 
   // id = URL mein dikhne wala naam (jaise /shop?category=nose-pin). Ek baar banne ke baad nahi badalta.
   const base = slugify(value.name);
@@ -50,22 +50,22 @@ router.post('/', ah(async (req, res) => {
 router.put('/:id', ah(async (req, res) => {
   const { errors, value } = validateCategory(req.body);
   if (errors.length) throw new HttpError(400, errors[0], errors);
-  if (await nameTaken(value.name, req.params.id)) throw new HttpError(409, `"${value.name}" naam ki category pehle se hai`);
+  if (await nameTaken(value.name, req.params.id)) throw new HttpError(409, `A category named "${value.name}" already exists.`);
 
   const { rowCount } = await query(
     'UPDATE categories SET name = $2, image = $3, sort_order = $4 WHERE id = $1',
     [req.params.id, value.name, value.image, value.sortOrder]
   );
-  if (!rowCount) throw new HttpError(404, 'Category nahi mili');
+  if (!rowCount) throw new HttpError(404, 'Category not found.');
   res.json(await getWithCounts(req.params.id));
 }));
 
 // DELETE /api/admin/categories/:id — sirf tab jab koi product us category mein na ho
 router.delete('/:id', ah(async (req, res) => {
   const cat = await getWithCounts(req.params.id);
-  if (!cat) throw new HttpError(404, 'Category nahi mili');
+  if (!cat) throw new HttpError(404, 'Category not found.');
   if (cat.productCount > 0) {
-    throw new HttpError(409, `Is category mein ${cat.productCount} product hain. Pehle unhe doosri category mein daalein ya delete karein.`);
+    throw new HttpError(409, `This category still has ${cat.productCount} product(s). Move them to another category or delete them first.`);
   }
   await query('DELETE FROM categories WHERE id = $1', [req.params.id]);
   res.json({ ok: true });

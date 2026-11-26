@@ -35,13 +35,13 @@ export default function TrackOrder() {
       <div className="container narrow">
         <div className="section-head">
           <p className="eyebrow">Order Status</p>
-          <h2>Apna Order Track Karein</h2>
+          <h2>Track Your Order</h2>
         </div>
 
         <form className="panel track-form" onSubmit={submit}>
           <label>Order ID<input className="input" value={id} onChange={e => setId(e.target.value)} placeholder="ZL261125-XXXX" required /></label>
-          <label>Mobile number<input className="input" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Order wala number" required /></label>
-          <button className="btn btn-gold" disabled={loading}>{loading ? 'Dhoondh rahe hain…' : 'Track Karein'}</button>
+          <label>Mobile number<input className="input" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Number used for the order" required /></label>
+          <button className="btn btn-gold" disabled={loading}>{loading ? 'Searching…' : 'Track Order'}</button>
         </form>
 
         {error && <div className="alert mt-20">{error}</div>}

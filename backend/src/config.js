@@ -31,8 +31,8 @@ export const adminConfigured = () =>
   Boolean(config.adminKey) && config.adminKey !== 'change-this-to-a-long-secret';
 
 if (!adminConfigured()) {
-  console.warn('⚠  ADMIN_KEY set nahi hai (ya default hai). Admin panel band rahega jab tak ADMIN_KEY na daalein.');
+  console.warn('⚠  ADMIN_KEY is not set (or still the default). The admin panel stays disabled until it is set.');
 }
 if (!config.cloudinaryUrl) {
-  console.warn('⚠  CLOUDINARY_URL set nahi hai. Photo upload band rahega.');
+  console.warn('⚠  CLOUDINARY_URL is not set. Photo uploads are disabled.');
 }

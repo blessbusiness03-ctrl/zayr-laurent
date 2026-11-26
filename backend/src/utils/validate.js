@@ -25,36 +25,36 @@ export function validateOrderInput(body = {}) {
     pincode: str(c.pincode),
   };
 
-  if (customer.name.length < 2 || customer.name.length > 80) errors.push('Naam sahi likhein');
-  if (!PHONE_RE.test(customer.phone)) errors.push('10 digit ka sahi mobile number daalein');
-  if (customer.email && !EMAIL_RE.test(customer.email)) errors.push('Email sahi nahi hai');
-  if (customer.address.length < 8 || customer.address.length > 300) errors.push('Poora address likhein');
-  if (customer.city.length < 2) errors.push('City likhein');
-  if (customer.state.length < 2) errors.push('State likhein');
-  if (!PINCODE_RE.test(customer.pincode)) errors.push('6 digit ka sahi pincode daalein');
+  if (customer.name.length < 2 || customer.name.length > 80) errors.push('Please enter your full name.');
+  if (!PHONE_RE.test(customer.phone)) errors.push('Please enter a valid 10-digit mobile number.');
+  if (customer.email && !EMAIL_RE.test(customer.email)) errors.push('Please enter a valid email address.');
+  if (customer.address.length < 8 || customer.address.length > 300) errors.push('Please enter your complete address.');
+  if (customer.city.length < 2) errors.push('Please enter your city.');
+  if (customer.state.length < 2) errors.push('Please select your state.');
+  if (!PINCODE_RE.test(customer.pincode)) errors.push('Please enter a valid 6-digit PIN code.');
 
   const paymentMethod = str(body.paymentMethod) || 'COD';
-  if (!PAYMENT_METHODS.includes(paymentMethod)) errors.push('Payment method sahi nahi hai');
+  if (!PAYMENT_METHODS.includes(paymentMethod)) errors.push('Please choose a valid payment method.');
 
   // Items: same product do baar aaye to jod do
   const merged = new Map();
   if (!Array.isArray(body.items) || body.items.length === 0) {
-    errors.push('Cart khaali hai');
+    errors.push('Your cart is empty.');
   } else if (body.items.length > 30) {
-    errors.push('Ek order mein bahut zyada items hain');
+    errors.push('Too many items in a single order.');
   } else {
     for (const it of body.items) {
       const productId = str(it?.productId);
       const qty = Number(it?.qty);
       if (!productId || !Number.isInteger(qty) || qty < 1) {
-        errors.push('Cart mein galat item hai');
+        errors.push('Your cart contains an invalid item.');
         break;
       }
       merged.set(productId, (merged.get(productId) || 0) + qty);
     }
   }
   const items = [...merged].map(([productId, qty]) => ({ productId, qty }));
-  if (items.some(i => i.qty > MAX_QTY_PER_ITEM)) errors.push(`Ek product ki zyada se zyada ${MAX_QTY_PER_ITEM} quantity le sakte hain`);
+  if (items.some(i => i.qty > MAX_QTY_PER_ITEM)) errors.push(`A maximum of ${MAX_QTY_PER_ITEM} pieces per product is allowed.`);
 
   const notes = str(body.notes).slice(0, 500);
 
@@ -74,10 +74,10 @@ const toInt = v => (v === '' || v === null || v === undefined ? NaN : Number(v))
 
 function cleanImages(list, errors, max = MAX_IMAGES) {
   if (list === undefined) return [];
-  if (!Array.isArray(list)) { errors.push('Images ki list galat hai'); return []; }
+  if (!Array.isArray(list)) { errors.push('The image list is invalid.'); return []; }
   const imgs = [...new Set(list.map(str).filter(Boolean))];
-  if (imgs.length > max) errors.push(`Zyada se zyada ${max} photos laga sakte hain`);
-  if (imgs.some(u => !IMAGE_RE.test(u))) errors.push('Photo ka link sahi nahi hai (https:// se shuru hona chahiye)');
+  if (imgs.length > max) errors.push(`Up to ${max} photos are allowed.`);
+  if (imgs.some(u => !IMAGE_RE.test(u))) errors.push('Photo links must start with https://');
   return imgs.slice(0, max);
 }
 
@@ -90,12 +90,12 @@ const DETAIL_FLAGS = ['antiTarnish', 'nickelFree', 'hypoallergenic', 'adjustable
 // Sirf jaani-pehchaani keys rakho, lambai seemit karo — baaki sab hata do
 function cleanDetails(d, errors) {
   if (d === undefined || d === null) return {};
-  if (typeof d !== 'object' || Array.isArray(d)) { errors.push('Jewellery details galat format mein hain'); return {}; }
+  if (typeof d !== 'object' || Array.isArray(d)) { errors.push('Jewellery details are in an invalid format.'); return {}; }
   const out = {};
   for (const [k, max] of Object.entries(DETAIL_TEXT)) {
     const v = str(d[k]);
     if (!v) continue;
-    if (v.length > max) errors.push(`Ek detail (${k}) bahut lambi hai — ${max} akshar tak rakhein`);
+    if (v.length > max) errors.push(`A detail (${k}) is too long — keep it under ${max} characters.`);
     out[k] = v.slice(0, max);
   }
   for (const [k, max] of Object.entries(DETAIL_LIST)) {
@@ -130,20 +130,20 @@ export function validateProduct(body = {}) {
     details: cleanDetails(body.details, errors),
   };
 
-  if (v.name.length < 2 || v.name.length > 120) errors.push('Product ka naam 2 se 120 akshar ka hona chahiye');
-  if (!v.category) errors.push('Category chunein');
-  if (v.sku.length > 40) errors.push('SKU 40 akshar se chhota rakhein');
+  if (v.name.length < 2 || v.name.length > 120) errors.push('Product name must be 2–120 characters.');
+  if (!v.category) errors.push('Please choose a category.');
+  if (v.sku.length > 40) errors.push('SKU must be 40 characters or fewer.');
   for (const [k, label] of [['material', 'Material'], ['purity', 'Purity'], ['weight', 'Weight']]) {
-    if (v[k].length > 80) errors.push(`${label} 80 akshar se chhota rakhein`);
+    if (v[k].length > 80) errors.push(`${label} must be 80 characters or fewer.`);
   }
-  if (v.tag.length > 30) errors.push('Tag 30 akshar se chhota rakhein');
-  if (countWords(v.description) > MAX_DESC_WORDS) errors.push(`Description ${MAX_DESC_WORDS} shabd se chhoti rakhein`);
-  else if (v.description.length > MAX_DESC_CHARS) errors.push('Description bahut lambi hai');
-  if (!Number.isInteger(v.price) || v.price < 1 || v.price > 100000000) errors.push('Price sahi number (₹1 ya zyada) hona chahiye');
-  if (v.mrp !== null && (!Number.isInteger(v.mrp) || v.mrp <= v.price)) errors.push('MRP price se zyada honi chahiye (ya khaali chhod dein)');
-  if (!Number.isInteger(v.stock) || v.stock < 0 || v.stock > 100000) errors.push('Stock 0 ya usse zyada ka poora number hona chahiye');
-  if (!PRODUCT_STATUSES.includes(v.status)) errors.push('Status galat hai');
-  if (v.status === 'active' && v.images.length === 0) errors.push('Live karne ke liye kam se kam ek photo lagayein (ya Draft mein save karein)');
+  if (v.tag.length > 30) errors.push('Tag must be 30 characters or fewer.');
+  if (countWords(v.description) > MAX_DESC_WORDS) errors.push(`Description must be ${MAX_DESC_WORDS} words or fewer.`);
+  else if (v.description.length > MAX_DESC_CHARS) errors.push('Description is too long.');
+  if (!Number.isInteger(v.price) || v.price < 1 || v.price > 100000000) errors.push('Price must be a whole number of at least ₹1.');
+  if (v.mrp !== null && (!Number.isInteger(v.mrp) || v.mrp <= v.price)) errors.push('MRP must be higher than the price (or leave it blank).');
+  if (!Number.isInteger(v.stock) || v.stock < 0 || v.stock > 100000) errors.push('Stock must be a whole number, 0 or more.');
+  if (!PRODUCT_STATUSES.includes(v.status)) errors.push('Invalid status.');
+  if (v.status === 'active' && v.images.length === 0) errors.push('Add at least one photo to publish (or save as draft).');
 
   return { errors, value: v };
 }
@@ -154,20 +154,20 @@ export function validateProductPatch(body = {}, current) {
   const v = {};
   if (body.price !== undefined) {
     v.price = toInt(body.price);
-    if (!Number.isInteger(v.price) || v.price < 1) errors.push('Price sahi number hona chahiye');
+    if (!Number.isInteger(v.price) || v.price < 1) errors.push('Price must be a whole number of at least ₹1.');
     else if (current.mrp && current.mrp <= v.price) v.mrp = null; // MRP ab price se kam ho gayi to hata do
   }
   if (body.stock !== undefined) {
     v.stock = toInt(body.stock);
-    if (!Number.isInteger(v.stock) || v.stock < 0) errors.push('Stock 0 ya usse zyada hona chahiye');
+    if (!Number.isInteger(v.stock) || v.stock < 0) errors.push('Stock must be 0 or more.');
   }
   if (body.status !== undefined) {
     v.status = str(body.status);
-    if (!PRODUCT_STATUSES.includes(v.status)) errors.push('Status galat hai');
-    if (v.status === 'active' && !current.images?.length) errors.push('Bina photo ke product live nahi ho sakta');
+    if (!PRODUCT_STATUSES.includes(v.status)) errors.push('Invalid status.');
+    if (v.status === 'active' && !current.images?.length) errors.push('A product needs at least one photo to go live.');
   }
   if (body.featured !== undefined) v.featured = Boolean(body.featured);
-  if (Object.keys(v).length === 0) errors.push('Kuch badla hi nahi');
+  if (Object.keys(v).length === 0) errors.push('Nothing to update.');
   return { errors, value: v };
 }
 
@@ -179,7 +179,7 @@ export function validateCategory(body = {}) {
     image: imgs[0] || '',
     sortOrder: Number.isInteger(Number(body.sortOrder)) ? Number(body.sortOrder) : 0,
   };
-  if (v.name.length < 2 || v.name.length > 40) errors.push('Category ka naam 2 se 40 akshar ka rakhein');
+  if (v.name.length < 2 || v.name.length > 40) errors.push('Category name must be 2–40 characters.');
   return { errors, value: v };
 }
 
@@ -191,7 +191,7 @@ export function validateEnquiry(body = {}) {
     interest: str(body.interest).slice(0, 60),
     message: str(body.message).slice(0, 1000),
   };
-  if (value.name.length < 2) errors.push('Naam likhein');
-  if (!PHONE_RE.test(value.phone)) errors.push('10 digit ka sahi mobile number daalein');
+  if (value.name.length < 2) errors.push('Please enter your name.');
+  if (!PHONE_RE.test(value.phone)) errors.push('Please enter a valid 10-digit mobile number.');
   return { errors, value };
 }

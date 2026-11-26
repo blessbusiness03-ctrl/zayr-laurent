@@ -37,8 +37,8 @@ export default function Checkout() {
   if (items.length === 0) {
     return (
       <section className="section page-top container center">
-        <h2>Checkout ke liye cart mein kuch nahi hai</h2>
-        <Link to="/shop" className="btn btn-gold mt-20">Shop Karein</Link>
+        <h2>Your cart is empty</h2>
+        <Link to="/shop" className="btn btn-gold mt-20">Explore the Collection</Link>
       </section>
     );
   }
@@ -56,7 +56,7 @@ export default function Checkout() {
       });
       try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: order.id, phone: order.customer.phone })); } catch { /* ignore */ }
       clear();
-      toast('Order place ho gaya! 🎉', 'success');
+      toast('Your order has been placed', 'success');
       navigate(`/order/${order.id}`, { state: { order }, replace: true });
     } catch (err) {
       setError(err.message);
@@ -77,27 +77,27 @@ export default function Checkout() {
           <div className="panel">
             <h3 className="panel-title">Delivery Details</h3>
             <div className="form-grid">
-              <label>Poora naam*<input className="input" value={form.name} onChange={set('name')} required minLength={2} autoComplete="name" /></label>
-              <label>Mobile number*<input className="input" type="tel" value={form.phone} onChange={set('phone')} required placeholder="10 digit" autoComplete="tel" /></label>
-              <label className="span-2">Email (order update ke liye)<input className="input" type="email" value={form.email} onChange={set('email')} autoComplete="email" /></label>
+              <label>Full name*<input className="input" value={form.name} onChange={set('name')} required minLength={2} autoComplete="name" /></label>
+              <label>Mobile number*<input className="input" type="tel" value={form.phone} onChange={set('phone')} required placeholder="10-digit mobile number" autoComplete="tel" /></label>
+              <label className="span-2">Email (for order updates)<input className="input" type="email" value={form.email} onChange={set('email')} autoComplete="email" /></label>
               <label className="span-2">Address*<textarea className="input" rows="3" value={form.address} onChange={set('address')} required minLength={8} autoComplete="street-address" /></label>
               <label>City*<input className="input" value={form.city} onChange={set('city')} required autoComplete="address-level2" /></label>
               <label>State*
                 <select className="input" value={form.state} onChange={set('state')} required>
-                  <option value="">Chunein</option>
+                  <option value="">Select</option>
                   {STATES.map(s => <option key={s}>{s}</option>)}
                 </select>
               </label>
-              <label>Pincode*<input className="input" value={form.pincode} onChange={set('pincode')} required inputMode="numeric" maxLength={6} autoComplete="postal-code" /></label>
+              <label>PIN code*<input className="input" value={form.pincode} onChange={set('pincode')} required inputMode="numeric" maxLength={6} autoComplete="postal-code" /></label>
               <label className="span-2">Order notes (optional)<textarea className="input" rows="2" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Gift wrap, ring size, etc." /></label>
             </div>
 
             <h3 className="panel-title mt-40">Payment</h3>
             <label className="pay-option active">
               <input type="radio" checked readOnly />
-              <div><strong>Cash on Delivery</strong><small>Delivery par cash ya UPI se payment</small></div>
+              <div><strong>Cash on Delivery</strong><small>Pay by cash or UPI on delivery</small></div>
             </label>
-            <p className="muted-sm">Online payment (UPI / Card) jaldi aa raha hai.</p>
+            <p className="muted-sm">Online payment (UPI / Card) coming soon.</p>
           </div>
 
           <OrderSummary totals={totals}>
@@ -111,9 +111,9 @@ export default function Checkout() {
               ))}
             </div>
             <button className="btn btn-gold btn-block mt-20" disabled={submitting}>
-              {submitting ? 'Order place ho raha hai…' : `Order Place Karein · ${rupee(totals.total)}`}
+              {submitting ? 'Placing your order…' : `Place Order · ${rupee(totals.total)}`}
             </button>
-            <p className="muted-sm center mt-10">Final amount server confirm karega.</p>
+            <p className="muted-sm center mt-10">The final amount will be confirmed when your order is placed.</p>
           </OrderSummary>
         </form>
       </div>

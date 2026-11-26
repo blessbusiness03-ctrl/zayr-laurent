@@ -4,8 +4,8 @@
 import { config } from '../config.js';
 
 if (!process.argv.includes('--yes')) {
-  console.log('⚠  Ye command database ka SAARA data mita degi (orders bhi).');
-  console.log('   Pakka karna ho to chalayein:  npm run db:reset -- --yes');
+  console.log('⚠  This command erases ALL data in the database (including orders).');
+  console.log('   To confirm, run:  npm run db:reset -- --yes');
   process.exit(1);
 }
 
@@ -16,5 +16,5 @@ await tx(async client => {
   await client.query('TRUNCATE orders, enquiries, products, categories');
   await insertSeed(client);
 });
-console.log('✓ Database reset ho gayi:', new URL(config.databaseUrl).host);
+console.log('✓ Database reset:', new URL(config.databaseUrl).host);
 await pool.end();

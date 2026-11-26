@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="container footer-grid">
         <div>
           <Logo />
-          <p>Parampara ki chamak, aaj ke andaaz mein.</p>
+          <p>The radiance of heritage, in a modern spirit.</p>
         </div>
         <div>
           <h5>Shop</h5>

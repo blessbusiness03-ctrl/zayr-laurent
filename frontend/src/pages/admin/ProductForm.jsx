@@ -20,7 +20,7 @@ const EMPTY = {
   material: '', purity: '', weight: '', description: '',
   price: '', mrp: '', stock: '1',
   images: [], featured: false, status: 'active',
-  jewelleryType: 'artificial', // naya product: default artificial
+  jewelleryType: 'artificial', // new products default to artificial
   details: {},
 };
 
@@ -30,7 +30,7 @@ const PURITY_SUGGESTIONS = ['916 BIS Hallmark', '750 BIS Hallmark', 'IGI Certifi
 
 const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 
-// Server se aaye product ko form ke format mein (numbers → text)
+// Convert a product from the server into form shape (numbers → text)
 const toForm = p => ({
   ...EMPTY,
   ...p,
@@ -59,7 +59,7 @@ export default function ProductForm() {
   const [errors, setErrors] = useState([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // Data laayein
+  // Load data
   useEffect(() => {
     api.admin.categories(adminKey).then(cats => {
       setCategories(cats);
@@ -80,7 +80,7 @@ export default function ProductForm() {
 
   const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(initial), [form, initial]);
 
-  // Bina save kiye page band karne par chetavni
+  // Warn before leaving the page with unsaved changes
   useEffect(() => {
     if (!dirty) return;
     const warn = e => { e.preventDefault(); e.returnValue = ''; };
@@ -94,7 +94,7 @@ export default function ProductForm() {
     return next;
   });
   const bind = key => ({ value: form[key], onChange: e => set(key, e.target.value) });
-  // Artificial details (form.details ke andar)
+  // Artificial details (stored in form.details)
   const d = form.details || {};
   const setDetail = (key, value) => setForm(f => ({ ...f, details: { ...f.details, [key]: value } }));
   const bindDetail = key => ({ value: d[key] || '', onChange: e => setDetail(key, e.target.value) });
@@ -105,16 +105,16 @@ export default function ProductForm() {
   const off = discountPct(price, mrp);
   const descWords = useMemo(() => countWords(form.description), [form.description]);
 
-  // Form check — server bhi dobara check karta hai
+  // Form validation — the server validates again
   function check(status) {
     const errs = [];
-    if (form.name.trim().length < 2) errs.push('Product ka naam likhein');
-    if (!form.category) errs.push('Category chunein');
-    if (!Number.isInteger(price) || price < 1) errs.push('Sahi price daalein');
-    if (form.mrp && (!Number.isInteger(mrp) || mrp <= price)) errs.push('MRP price se zyada honi chahiye (ya khaali chhod dein)');
-    if (!/^\d+$/.test(String(form.stock))) errs.push('Stock 0 ya usse zyada ka poora number ho');
-    if (descWords > MAX_DESC_WORDS) errs.push(`Description ${MAX_DESC_WORDS} shabd se chhoti rakhein (abhi ${descWords})`);
-    if (status === 'active' && form.images.length === 0) errs.push('Live karne ke liye kam se kam ek photo lagayein — ya "Draft mein save" karein');
+    if (form.name.trim().length < 2) errs.push('Enter a product name');
+    if (!form.category) errs.push('Select a category');
+    if (!Number.isInteger(price) || price < 1) errs.push('Enter a valid price');
+    if (form.mrp && (!Number.isInteger(mrp) || mrp <= price)) errs.push('MRP must be higher than the selling price (or leave it blank)');
+    if (!/^\d+$/.test(String(form.stock))) errs.push('Stock must be a whole number, 0 or more');
+    if (descWords > MAX_DESC_WORDS) errs.push(`Keep the description under ${MAX_DESC_WORDS} words (currently ${descWords})`);
+    if (status === 'active' && form.images.length === 0) errs.push('Add at least one photo to publish — or choose "Save as Draft"');
     return errs;
   }
 
@@ -129,8 +129,8 @@ export default function ProductForm() {
       price,
       mrp: form.mrp ? mrp : null,
       stock: Number(form.stock),
-      // Artificial: "material" apne aap bane (jaise "Gold Plated Brass"), purity nahi hoti
-      // Fine: artificial wali details saaf
+      // Artificial: "material" is generated (e.g. "Gold Plated Brass"), no purity
+      // Fine: clear the artificial details
       ...(isArtificial
         ? { material: artificialMaterial(d), purity: '' }
         : { details: {} }),
@@ -143,7 +143,7 @@ export default function ProductForm() {
       const f = toForm(saved);
       setInitial(f);
       setForm(f);
-      toast(isNew ? `"${saved.name}" ban gaya ✓` : 'Badlaav save ho gaye ✓', 'success');
+      toast(isNew ? `"${saved.name}" created ✓` : 'Changes saved ✓', 'success');
       if (andNew) {
         const fresh = { ...EMPTY, category: saved.category };
         setForm(fresh); setInitial(fresh); setSlugTouched(false);
@@ -163,8 +163,8 @@ export default function ProductForm() {
   async function remove() {
     try {
       await api.admin.deleteProduct(adminKey, id);
-      setInitial(form); // chetavni band
-      toast('Product delete ho gaya', 'success');
+      setInitial(form); // disable the unsaved-changes warning
+      toast('Product deleted', 'success');
       navigate('/admin/products');
     } catch (err) {
       toast(handleError(err).message, 'error');
@@ -182,24 +182,24 @@ export default function ProductForm() {
       <div className="page-head sticky-head">
         <div>
           <Link to="/admin/products" className="back-link">← Products</Link>
-          <h1>{isNew ? 'Naya Product' : form.name || 'Product edit'}</h1>
+          <h1>{isNew ? 'New Product' : form.name || 'Edit Product'}</h1>
           {!isNew && <span className={`pill-status ${initial.status}`}>{initial.status === 'active' ? '● Live' : '○ Draft'}</span>}
-          {dirty && <span className="unsaved">● Save nahi hua</span>}
+          {dirty && <span className="unsaved">● Unsaved changes</span>}
         </div>
         <div className="head-actions">
           {!isNew && initial.status === 'active' && (
-            <a className="btn btn-outline btn-sm-pad" href={`/product/${initial.slug}`} target="_blank" rel="noreferrer">↗ Store mein</a>
+            <a className="btn btn-outline btn-sm-pad" href={`/product/${initial.slug}`} target="_blank" rel="noreferrer">↗ View in Store</a>
           )}
-          <button type="button" className="btn btn-outline btn-sm-pad" disabled={saving} onClick={() => save({ status: 'draft' })}>Draft mein save</button>
+          <button type="button" className="btn btn-outline btn-sm-pad" disabled={saving} onClick={() => save({ status: 'draft' })}>Save as Draft</button>
           <button type="submit" className="btn btn-gold btn-sm-pad" disabled={saving}>
-            {saving ? 'Save ho raha hai…' : form.status === 'active' ? (isNew ? 'Publish karein' : 'Save karein') : 'Save karein'}
+            {saving ? 'Saving…' : form.status === 'active' ? (isNew ? 'Publish' : 'Save') : 'Save'}
           </button>
         </div>
       </div>
 
       {errors.length > 0 && (
         <div className="alert">
-          <strong>Ye theek karein:</strong>
+          <strong>Please fix the following:</strong>
           <ul>{errors.map(e => <li key={e}>{e}</li>)}</ul>
         </div>
       )}
@@ -207,20 +207,20 @@ export default function ProductForm() {
       <div className="form-layout">
         <div className="form-main">
           <section className="card">
-            <h3 className="card-title">Basic jaankari</h3>
-            <label>Product ka naam *
-              <input className="input" {...bind('name')} placeholder="jaise: Kundan Jhumka" maxLength={120} autoFocus={isNew} />
+            <h3 className="card-title">Basic Information</h3>
+            <label>Product name *
+              <input className="input" {...bind('name')} placeholder="e.g. Kundan Jhumka" maxLength={120} autoFocus={isNew} />
             </label>
             <label>Description
               <textarea className="input" rows={10} {...bind('description')}
-                placeholder="Design, mauka (shaadi, party), kaarigari ke baare mein…" />
+                placeholder="Describe the design, the occasion (wedding, party) and the craftsmanship…" />
               <small className={`counter ${descWords > MAX_DESC_WORDS ? 'over' : ''}`}>
-                {descWords.toLocaleString('en-IN')}/{MAX_DESC_WORDS.toLocaleString('en-IN')} shabd
+                {descWords.toLocaleString('en-IN')}/{MAX_DESC_WORDS.toLocaleString('en-IN')} words
               </small>
             </label>
             <p className="hint">
               Formatting: <code>### Heading</code> · <code>**bold**</code> · <code>*italic*</code> ·
-              line ke shuru mein <code>- </code> = list · khaali line = naya paragraph
+              start a line with <code>- </code> for a list · blank line = new paragraph
             </p>
           </section>
 
@@ -235,26 +235,26 @@ export default function ProductForm() {
               <label>Selling price (₹) *
                 <input className="input" type="number" min="1" step="1" {...bind('price')} placeholder="48500" />
               </label>
-              <label>MRP (₹) <small className="muted-sm">— kati hui keemat</small>
-                <input className="input" type="number" min="0" step="1" {...bind('mrp')} placeholder="Khaali = koi discount nahi" />
+              <label>MRP (₹) <small className="muted-sm">— struck-through price</small>
+                <input className="input" type="number" min="0" step="1" {...bind('mrp')} placeholder="Leave blank for no discount" />
               </label>
-              <label>Stock (kitne piece) *
+              <label>Stock (pieces) *
                 <input className="input" type="number" min="0" step="1" {...bind('stock')} />
               </label>
             </div>
             {price > 0 && (
               <p className="hint">
-                Customer ko dikhega: <b>{rupee(price)}</b>
+                Customer sees: <b>{rupee(price)}</b>
                 {off > 0 && <> <s>{rupee(mrp)}</s> <span className="ok">{off}% OFF</span></>}
-                {' '}· GST (3%) checkout par: {rupee(Math.round(price * 0.03))}
+                {' '}· GST (3%) at checkout: {rupee(Math.round(price * 0.03))}
               </p>
             )}
           </section>
 
           <section className="card">
-            <h3 className="card-title">Jewellery details</h3>
+            <h3 className="card-title">Jewellery Details</h3>
 
-            <span className="field-label">Ye kis tarah ki jewellery hai? *</span>
+            <span className="field-label">Jewellery type *</span>
             <div className="type-picker" role="radiogroup" aria-label="Jewellery type">
               {JEWELLERY_TYPES.map(t => (
                 <button
@@ -274,7 +274,7 @@ export default function ProductForm() {
 
             {isArtificial ? (
               <div className="detail-groups">
-                <p className="hint">Jitna bharenge, customer ko utna saaf samajh aayega. Jo na pata ho, khaali chhod dein.</p>
+                <p className="hint">The more you fill in, the clearer the piece is to your customer. Leave anything you are unsure of blank.</p>
 
                 <div className="grid-3">
                   <label>Finish / Plating
@@ -286,7 +286,7 @@ export default function ProductForm() {
                       </button>
                     </span>
                   </label>
-                  <label>Base material (kis cheez se bana)
+                  <label>Base material
                     <input className="input" list="metals" {...bindDetail('baseMetal')} placeholder="Brass / Elastic thread" />
                   </label>
                   <label>Weight
@@ -294,29 +294,29 @@ export default function ProductForm() {
                   </label>
                 </div>
                 <p className="hint">
-                  Plating nahi hai to <b>"No plating"</b> dabaiye. Koi field nahi pata to khaali chhod dein —
-                  customer ko woh line dikhegi hi nahi. Card par naam apne aap banega: <b>{artificialMaterial(d)}</b>
+                  If the piece has no plating, select <b>"No plating"</b>. Leave any unknown field blank —
+                  that line simply won't be shown to the customer. The card label is generated automatically: <b>{artificialMaterial(d)}</b>
                 </p>
 
-                <ChipSelect label="Stones / Kaam" options={STONES} value={d.stones || []} onChange={v => setDetail('stones', v)} placeholder="Jaise: Ruby colour stone" />
-                <ChipSelect label="Colour" options={COLOURS} value={d.colours || []} onChange={v => setDetail('colours', v)} placeholder="Jaise: Maroon" />
+                <ChipSelect label="Stones / Work" options={STONES} value={d.stones || []} onChange={v => setDetail('stones', v)} placeholder="e.g. Ruby colour stone" />
+                <ChipSelect label="Colour" options={COLOURS} value={d.colours || []} onChange={v => setDetail('colours', v)} placeholder="e.g. Maroon" />
 
                 <div className="grid-3">
                   <label>Size / Length
                     <input className="input" list="sizes" {...bindDetail('size')} placeholder="Adjustable, 6–8 inch" />
                   </label>
-                  <label>Closure (kaise band hota hai)
+                  <label>Closure
                     <input className="input" list="closures" {...bindDetail('closure')} placeholder="Lobster clasp" />
                   </label>
-                  <label>Set mein kya milega
+                  <label>What's included
                     <input className="input" {...bindDetail('setIncludes')} placeholder="1 Necklace + 2 Earrings" />
                   </label>
                 </div>
 
-                <ChipSelect label="Kab pehnein (occasion)" options={OCCASIONS} value={d.occasions || []} onChange={v => setDetail('occasions', v)} max={8} placeholder="Jaise: Haldi" />
+                <ChipSelect label="Occasion" options={OCCASIONS} value={d.occasions || []} onChange={v => setDetail('occasions', v)} max={8} placeholder="e.g. Haldi" />
 
                 <div>
-                  <span className="field-label">Khoobiyan (customer ko ✓ badge ki tarah dikhengi — sirf sach wali on karein)</span>
+                  <span className="field-label">Highlights (shown to customers as ✓ badges — enable only those that genuinely apply)</span>
                   <div className="flag-grid">
                     {FLAGS.map(f => (
                       <Switch key={f.id} checked={Boolean(d[f.id])} onChange={on => setDetail(f.id, on)}
@@ -326,16 +326,16 @@ export default function ProductForm() {
                 </div>
 
                 <label>Warranty / Guarantee
-                  <input className="input" {...bindDetail('warranty')} maxLength={100} placeholder="6 mahine plating warranty (na ho to khaali chhod dein)" />
+                  <input className="input" {...bindDetail('warranty')} maxLength={100} placeholder="6-month plating warranty (leave blank if none)" />
                 </label>
 
                 <label>
                   <span className="label-row">
-                    Dekhbhaal kaise karein (care tips)
-                    {!d.care && <button type="button" className="tiny-link as-btn" onClick={() => setDetail('care', DEFAULT_CARE)}>+ Taiyaar tips daalein</button>}
+                    Care instructions
+                    {!d.care && <button type="button" className="tiny-link as-btn" onClick={() => setDetail('care', DEFAULT_CARE)}>+ Insert standard care tips</button>}
                   </span>
                   <textarea className="input" rows={4} {...bindDetail('care')} maxLength={1500}
-                    placeholder="Khaali chhodenge to customer ko aam tips dikhenge" />
+                    placeholder="If left blank, customers will see general care tips" />
                 </label>
 
                 <datalist id="platings">{PLATINGS.map(m => <option key={m} value={m} />)}</datalist>
@@ -365,22 +365,22 @@ export default function ProductForm() {
 
         <aside className="form-side">
           <section className="card">
-            <h3 className="card-title">Dikhna</h3>
+            <h3 className="card-title">Visibility</h3>
             <Switch checked={form.status === 'active'} onChange={on => set('status', on ? 'active' : 'draft')}
-              label={form.status === 'active' ? 'Live — shop mein dikhega' : 'Draft — chhupa hua'} />
-            <Switch checked={form.featured} onChange={v => set('featured', v)} label="Featured — Home page par dikhayein" />
+              label={form.status === 'active' ? 'Live — visible in store' : 'Draft — hidden'} />
+            <Switch checked={form.featured} onChange={v => set('featured', v)} label="Featured — show on home page" />
           </section>
 
           <section className="card">
             <h3 className="card-title">Category &amp; Tag</h3>
             <label>Category *
               <select className="input" {...bind('category')}>
-                {categories.length === 0 && <option value="">Pehle category banayein</option>}
+                {categories.length === 0 && <option value="">Create a category first</option>}
                 {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </label>
-            <Link to="/admin/categories" className="tiny-link">+ Nayi category</Link>
-            <label>Tag (photo par chhota label)
+            <Link to="/admin/categories" className="tiny-link">+ New category</Link>
+            <label>Tag (small label on the photo)
               <input className="input" {...bind('tag')} maxLength={30} placeholder="New, Bridal…" />
             </label>
             <div className="tag-suggest">
@@ -391,14 +391,14 @@ export default function ProductForm() {
           </section>
 
           <section className="card">
-            <h3 className="card-title">Pehchaan</h3>
+            <h3 className="card-title">Identification</h3>
             <label>SKU / Design code
               <input className="input" {...bind('sku')} maxLength={40} placeholder="ZL-ER-014" style={{ textTransform: 'uppercase' }} />
             </label>
             <label>URL
               <div className="slug-row">
                 <span>/product/</span>
-                <input className="input" value={form.slug} onChange={e => { setSlugTouched(true); set('slug', slugify(e.target.value)); }} placeholder="apne-aap-banega" />
+                <input className="input" value={form.slug} onChange={e => { setSlugTouched(true); set('slug', slugify(e.target.value)); }} placeholder="generated-automatically" />
               </div>
             </label>
           </section>
@@ -414,7 +414,7 @@ export default function ProductForm() {
               </div>
               <div className="product-body">
                 <small>{(isArtificial ? artificialMaterial(d) : form.material) || catName || 'Material'}</small>
-                <h4>{form.name || 'Product ka naam'}</h4>
+                <h4>{form.name || 'Product name'}</h4>
                 <div className="price">{price ? rupee(price) : '₹—'}{off > 0 && <del>{rupee(mrp)}</del>}</div>
               </div>
             </div>
@@ -423,23 +423,23 @@ export default function ProductForm() {
           {!isNew && (
             <section className="card danger-zone">
               <h3 className="card-title">Delete</h3>
-              <p className="muted-sm">Sirf chhupana ho to upar "Live" band kar dein.</p>
-              <button type="button" className="btn btn-danger-outline btn-block" onClick={() => setConfirmDelete(true)}>Product delete karein</button>
+              <p className="muted-sm">To simply hide this product, switch off "Live" above.</p>
+              <button type="button" className="btn btn-danger-outline btn-block" onClick={() => setConfirmDelete(true)}>Delete Product</button>
             </section>
           )}
         </aside>
       </div>
 
       <div className="form-footer">
-        {isNew && <button type="button" className="btn btn-outline" disabled={saving} onClick={() => save({ andNew: true })}>Save &amp; ek aur jodein</button>}
-        <button type="submit" className="btn btn-gold" disabled={saving}>{saving ? 'Save ho raha hai…' : 'Save karein'}</button>
+        {isNew && <button type="button" className="btn btn-outline" disabled={saving} onClick={() => save({ andNew: true })}>Save &amp; Add Another</button>}
+        <button type="submit" className="btn btn-gold" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
       </div>
 
       <ConfirmDialog
         open={confirmDelete}
-        title={`"${initial.name}" delete karein?`}
-        message="Ye hamesha ke liye hat jaayega. Purane orders mein iski jaankari bachi rahegi."
-        confirmLabel="Haan, delete karein"
+        title={`Delete "${initial.name}"?`}
+        message="This product will be permanently removed. Its details will remain on past orders."
+        confirmLabel="Yes, delete"
         danger
         onConfirm={remove}
         onCancel={() => setConfirmDelete(false)}

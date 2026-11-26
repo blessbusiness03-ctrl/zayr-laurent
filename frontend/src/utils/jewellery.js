@@ -5,15 +5,15 @@ export const JEWELLERY_TYPES = [
   {
     id: 'artificial',
     icon: '✨',
-    label: 'Artificial / Fashion',
+    label: 'Fashion Jewellery',
     hint: 'Brass, alloy, plated, crystal, American diamond, kundan, beads…',
-    customerLabel: 'Artificial / Fashion Jewellery',
+    customerLabel: 'Fashion Jewellery',
   },
   {
     id: 'fine',
     icon: '💎',
-    label: 'Fine (Sona / Chaandi / Heera)',
-    hint: 'Asli gold, silver ya diamond — hallmark / certificate wali',
+    label: 'Fine Jewellery (Gold / Silver / Diamond)',
+    hint: 'Genuine gold, silver or diamond — hallmarked / certified',
     customerLabel: 'Fine Jewellery',
   },
 ];
@@ -38,17 +38,17 @@ export const OCCASIONS = ['Daily wear', 'Office', 'Party', 'Wedding', 'Festive',
 
 // Badges — customer ko product page par ✓ ke saath dikhte hain
 export const FLAGS = [
-  { id: 'antiTarnish', label: 'Anti-tarnish', hint: 'Jaldi kaala nahi padta' },
-  { id: 'nickelFree', label: 'Nickel-free', hint: 'Skin par allergy ka khatra kam' },
-  { id: 'hypoallergenic', label: 'Skin-friendly', hint: 'Sensitive skin ke liye bhi' },
-  { id: 'adjustable', label: 'Adjustable size', hint: 'Size chhota-bada ho jaata hai' },
-  { id: 'waterResistant', label: 'Water-resistant', hint: 'Paani lagne se jaldi kharab nahi' },
+  { id: 'antiTarnish', label: 'Anti-tarnish', hint: 'Resists darkening over time' },
+  { id: 'nickelFree', label: 'Nickel-free', hint: 'Lower risk of skin allergies' },
+  { id: 'hypoallergenic', label: 'Skin-friendly', hint: 'Suitable for sensitive skin' },
+  { id: 'adjustable', label: 'Adjustable', hint: 'Size can be adjusted for a perfect fit' },
+  { id: 'waterResistant', label: 'Water-resistant', hint: 'Withstands occasional contact with water' },
 ];
 
-export const DEFAULT_CARE = `- Paani, perfume, deodorant aur hair spray se door rakhein
-- Pehle makeup aur perfume lagayein, jewellery sabse aakhir mein pehnein
-- Nahaate, swimming ya exercise karte waqt utaar dein
-- Utaarne ke baad soft kapde se pochh kar zip pouch ya box mein alag rakhein`;
+export const DEFAULT_CARE = `- Keep away from water, perfume, deodorant and hair spray
+- Apply makeup and perfume first; put on your jewellery last
+- Remove before bathing, swimming or exercising
+- After wearing, wipe gently with a soft cloth and store separately in a zip pouch or box`;
 
 export const typeInfo = id => JEWELLERY_TYPES.find(t => t.id === id) || JEWELLERY_TYPES[1];
 
@@ -56,9 +56,9 @@ export const typeInfo = id => JEWELLERY_TYPES.find(t => t.id === id) || JEWELLER
 //   Gold Plated + Brass          → "Gold Plated Brass"
 //   No plating + Elastic thread  → "Elastic thread"
 //   kuch nahi, stone = Crystal   → "Crystal"
-//   bilkul kuch nahi bhara       → "Artificial Jewellery"
+//   bilkul kuch nahi bhara       → "Fashion Jewellery"
 export function artificialMaterial(d = {}) {
   const plating = d.plating && !isNoPlating(d.plating) ? d.plating.trim() : '';
   const base = d.baseMetal && !isNoMetal(d.baseMetal) ? d.baseMetal.trim() : '';
-  return [plating, base].filter(Boolean).join(' ') || d.stones?.[0] || 'Artificial Jewellery';
+  return [plating, base].filter(Boolean).join(' ') || d.stones?.[0] || 'Fashion Jewellery';
 }

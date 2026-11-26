@@ -59,30 +59,30 @@ export default function AdminOrders() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Orders</h1><p className="muted-sm">Order par click karke poori detail dekhein</p></div>
+        <div><h1>Orders</h1><p className="muted-sm">Select an order to view its full details</p></div>
         <button className="btn btn-outline btn-sm-pad" onClick={load}>↻ Refresh</button>
       </div>
 
       <div className="chips">
         {['all', ...Object.keys(STATUS_LABELS)].map(s => (
           <button key={s} className={`chip ${status === s ? 'active' : ''}`} onClick={() => setStatusFilter(s)}>
-            {s === 'all' ? 'Sabhi' : STATUS_LABELS[s]}
+            {s === 'all' ? 'All' : STATUS_LABELS[s]}
           </button>
         ))}
       </div>
 
       <div className="card">
         <div className="toolbar">
-          <input className="input" placeholder="Order ID, naam ya phone se dhoondhein…" value={q} onChange={e => setQ(e.target.value)} />
+          <input className="input" placeholder="Search by order ID, name or phone…" value={q} onChange={e => setQ(e.target.value)} />
         </div>
 
         {error ? <ErrorBox error={error} onRetry={load} /> : !orders ? <Loader /> : orders.length === 0 ? (
-          <div className="state">Is filter mein koi order nahi hai.</div>
+          <div className="state">No orders match this filter.</div>
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
-                <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Aage badhayein</th></tr>
+                <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Next Step</th></tr>
               </thead>
               <tbody>
                 {orders.map(o => (
@@ -96,9 +96,9 @@ export default function AdminOrders() {
 
       <ConfirmDialog
         open={!!confirm}
-        title={`Order ${confirm?.order.id} cancel karein?`}
-        message="Is order ka stock wapas jud jaayega. Ye wapas nahi hoga."
-        confirmLabel="Haan, cancel karein"
+        title={`Cancel order ${confirm?.order.id}?`}
+        message="The items in this order will be returned to stock. This cannot be undone."
+        confirmLabel="Yes, cancel order"
         danger
         busy={busy}
         onConfirm={() => apply(confirm.order, confirm.next)}
@@ -134,7 +134,7 @@ function OrderRow({ o, expanded, onToggle, onChange }) {
                 <h5>Delivery Address</h5>
                 <p>{o.customer.name}<br />{o.customer.address}<br />{o.customer.city}, {o.customer.state} – {o.customer.pincode}</p>
                 <p>📞 <a href={`tel:${o.customer.phone}`}>{o.customer.phone}</a>{o.customer.email && <><br />✉ {o.customer.email}</>}</p>
-                {o.notes && <><h5>Customer ke notes</h5><p>{o.notes}</p></>}
+                {o.notes && <><h5>Customer Notes</h5><p>{o.notes}</p></>}
               </div>
               <div>
                 <h5>Items</h5>

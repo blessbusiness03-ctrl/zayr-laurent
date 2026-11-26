@@ -11,7 +11,7 @@ export const formatDate = iso =>
   new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export const STATUS_LABELS = {
-  pending: 'Order Mila',
+  pending: 'Order Received',
   confirmed: 'Confirmed',
   shipped: 'Shipped',
   delivered: 'Delivered',

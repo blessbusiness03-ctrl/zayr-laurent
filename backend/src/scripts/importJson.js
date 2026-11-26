@@ -16,7 +16,7 @@ let data;
 try {
   data = JSON.parse(await fs.readFile(dbFile, 'utf8'));
 } catch {
-  console.log('Purani data/db.json nahi mili — import karne ko kuch nahi.');
+  console.log('No data/db.json found — nothing to import.');
   process.exit(0);
 }
 
@@ -31,12 +31,12 @@ async function fixImage(url) {
   try {
     await fs.access(file);
   } catch {
-    console.warn(`  ⚠ Photo file nahi mili, chhod di: ${url}`);
+    console.warn(`  ⚠ Photo file missing, skipped: ${url}`);
     uploaded.set(url, '');
     return '';
   }
   if (!cloudinaryReady()) {
-    console.warn(`  ⚠ CLOUDINARY_URL nahi hai, photo chhod di: ${url}`);
+    console.warn(`  ⚠ CLOUDINARY_URL not set, photo skipped: ${url}`);
     uploaded.set(url, '');
     return '';
   }
@@ -102,6 +102,6 @@ await tx(async client => {
   }
 });
 
-console.log('✓ Import pura hua. Naye jode gaye:', counts);
-console.log(`  (Pehle se maujood cheezein chhod di gayin. Photos upload: ${[...uploaded.values()].filter(Boolean).length})`);
+console.log('✓ Import complete. Newly added:', counts);
+console.log(`  (Existing records were skipped. Photos uploaded: ${[...uploaded.values()].filter(Boolean).length})`);
 await pool.end();

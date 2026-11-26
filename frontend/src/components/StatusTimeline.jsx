@@ -7,7 +7,7 @@ export default function StatusTimeline({ order }) {
     const c = order.statusHistory.find(h => h.status === 'cancelled');
     return (
       <div className="timeline cancelled">
-        <p><strong>Ye order cancel ho gaya hai.</strong></p>
+        <p><strong>This order has been cancelled.</strong></p>
         {c && <p className="muted-sm">{formatDate(c.at)}{c.note ? ` — ${c.note}` : ''}</p>}
       </div>
     );

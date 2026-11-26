@@ -9,17 +9,17 @@ import { SITE } from '../seo/site.js';
 
 // Har category ki Google wali description (nayi category ke liye apne aap ek line ban jaati hai)
 const CATEGORY_COPY = {
-  necklace: 'Rani haar, layered mala aur bridal necklace sets — BIS hallmarked 22K gold aur kundan mein.',
-  ring: 'Solitaire, eternity bands aur engagement rings — IGI certified diamonds, 18K gold mein.',
-  earring: 'Kundan jhumka, diamond drops aur rozana pehenne layak earrings — hallmarked gold mein.',
-  bangle: 'Gold kada, antique aur temple design bangle sets — 22K BIS hallmarked gold.',
-  bracelets: 'Crystal, beads, chain aur charm bracelets — rozana pehenne aur gift karne ke liye stylish designs.',
-  'bralette-body-chains': 'Bralette chains aur body chains — beach, party aur festive look ke liye statement jewellery.',
+  necklace: 'Rani haar, layered malas and bridal necklace sets — in BIS hallmarked 22K gold and kundan.',
+  ring: 'Solitaires, eternity bands and engagement rings — IGI certified diamonds set in 18K gold.',
+  earring: 'Kundan jhumkas, diamond drops and everyday earrings — in hallmarked gold.',
+  bangle: 'Gold kadas, antique and temple-design bangle sets — in 22K BIS hallmarked gold.',
+  bracelets: 'Crystal, bead, chain and charm bracelets — stylish designs to wear every day or give as a gift.',
+  'bralette-body-chains': 'Bralette chains and body chains — statement jewellery for beach, party and festive looks.',
 };
 
 export default function Shop() {
   const cats = useFetch(() => api.categories(), []);
-  const CATS = [{ id: 'all', name: 'Sabhi' }, ...(cats.data || []).filter(c => c.productCount > 0)];
+  const CATS = [{ id: 'all', name: 'All' }, ...(cats.data || []).filter(c => c.productCount > 0)];
 
   const [params, setParams] = useSearchParams();
   const category = params.get('category') || 'all';
@@ -51,8 +51,8 @@ export default function Shop() {
   useSEO({
     title: catName ? `${catName} — Gold & Diamond ${catName} Online` : 'Shop Gold, Diamond & Kundan Jewellery Online',
     description: catName
-      ? `${CATEGORY_COPY[category] || `${SITE.name} ki ${catName} collection — hallmarked gold aur certified diamonds.`} Lifetime exchange, free insured shipping ₹25,000+ par.`
-      : `${SITE.name} ki poori collection — necklaces, rings, earrings aur bangles. BIS hallmarked gold, certified diamonds, bridal designs.`,
+      ? `${CATEGORY_COPY[category] || `The ${catName} collection by ${SITE.name} — hallmarked gold and certified diamonds.`} Lifetime exchange and complimentary insured shipping on orders above ₹25,000.`
+      : `The complete ${SITE.name} collection — necklaces, rings, earrings and bangles. BIS hallmarked gold, certified diamonds and bridal designs.`,
     path,
     image: data?.[0]?.image,
     noindex: Boolean(q), // search results Google mein nahi
@@ -81,17 +81,17 @@ export default function Shop() {
             ))}
           </div>
           <div className="shop-controls">
-            <input className="input" type="search" placeholder="Search karein…" value={search} onChange={e => setSearch(e.target.value)} />
+            <input className="input" type="search" placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} />
             <select className="input" value={sort} onChange={e => update('sort', e.target.value)}>
-              <option value="">Sort: Naye Pehle</option>
-              <option value="price-asc">Price: Kam se Zyada</option>
-              <option value="price-desc">Price: Zyada se Kam</option>
+              <option value="">Sort: Newest First</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
             </select>
           </div>
         </div>
 
         {loading ? <Loader /> : error ? <ErrorBox error={error} onRetry={reload} /> : data.length === 0 ? (
-          <div className="state">Koi product nahi mila. Filter badal kar dekhein.</div>
+          <div className="state">No pieces found. Try adjusting your filters.</div>
         ) : (
           <>
             <p className="muted-sm mb-20">{data.length} products</p>
