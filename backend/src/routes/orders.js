@@ -1,8 +1,10 @@
 import { Router } from 'express';
-import { getDb, persist } from '../db.js';
+import { query, tx } from '../db.js';
+import { orderFromRow } from '../models.js';
 import { calcTotals } from '../utils/pricing.js';
 import { validateOrderInput, normalizePhone } from '../utils/validate.js';
 import { newOrderId } from '../utils/ids.js';
+import { ah, HttpError } from '../utils/http.js';
 
 const router = Router();
 
@@ -21,69 +23,64 @@ export function publicOrder(o) {
   };
 }
 
-// POST /api/orders  — naya order banayein
-router.post('/', async (req, res, next) => {
-  try {
-    const { errors, value } = validateOrderInput(req.body);
-    if (errors.length) return res.status(400).json({ error: errors[0], errors });
+// POST /api/orders — naya order
+router.post('/', ah(async (req, res) => {
+  const { errors, value } = validateOrderInput(req.body);
+  if (errors.length) throw new HttpError(400, errors[0], errors);
 
-    const db = getDb();
-    const lines = [];
+  const order = await tx(async client => {
+    // FOR UPDATE: in products ki rows lock — do log ek saath aakhri piece na khareed sakein
+    const ids = value.items.map(i => i.productId);
+    const { rows } = await client.query('SELECT * FROM products WHERE id = ANY($1) ORDER BY id FOR UPDATE', [ids]);
+    const byId = new Map(rows.map(r => [r.id, r]));
 
-    // Pehle saare items check karo, phir stock ghatao (taaki aadha order na bane)
-    for (const { productId, qty } of value.items) {
-      const p = db.products.find(x => x.id === productId);
-      if (!p || p.status !== 'active') return res.status(400).json({ error: 'Cart mein ek product ab uplabdh nahi hai. Cart refresh karein.' });
+    const lines = value.items.map(({ productId, qty }) => {
+      const p = byId.get(productId);
+      if (!p || p.status !== 'active') throw new HttpError(400, 'Cart mein ek product ab uplabdh nahi hai. Cart refresh karein.');
       if (p.stock < qty) {
-        return res.status(409).json({
-          error: p.stock === 0 ? `${p.name} abhi stock mein nahi hai` : `${p.name} ki sirf ${p.stock} quantity bachi hai`,
-        });
+        throw new HttpError(409, p.stock === 0 ? `${p.name} abhi stock mein nahi hai` : `${p.name} ki sirf ${p.stock} quantity bachi hai`);
       }
-      lines.push({
-        productId: p.id, slug: p.slug, name: p.name, image: p.image, material: p.material,
+      return {
+        productId: p.id, slug: p.slug, name: p.name, image: p.images?.[0] || '', material: p.material,
         price: p.price, qty, lineTotal: p.price * qty,
-      });
-    }
+      };
+    });
 
-    for (const line of lines) {
-      db.products.find(p => p.id === line.productId).stock -= line.qty;
+    for (const l of lines) {
+      await client.query('UPDATE products SET stock = stock - $1, updated_at = now() WHERE id = $2', [l.qty, l.productId]);
     }
 
     const now = new Date().toISOString();
-    const order = {
-      id: newOrderId(new Set(db.orders.map(o => o.id))),
-      status: 'pending',
-      statusHistory: [{ status: 'pending', at: now, note: 'Order mil gaya' }],
-      customer: value.customer,
-      items: lines,
-      totals: calcTotals(lines),
-      paymentMethod: value.paymentMethod,
-      paymentStatus: 'unpaid',
-      notes: value.notes,
-      createdAt: now,
-      updatedAt: now,
-    };
+    const history = [{ status: 'pending', at: now, note: 'Order mil gaya' }];
+    // Order ID takra jaaye (bahut kam hota hai) to naya ID lekar dobara
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const { rows: inserted } = await client.query(
+        `INSERT INTO orders (id, status, status_history, customer, items, totals, payment_method, payment_status, notes, created_at, updated_at)
+         VALUES ($1, 'pending', $2, $3, $4, $5, $6, 'unpaid', $7, $8, $8)
+         ON CONFLICT (id) DO NOTHING RETURNING *`,
+        [newOrderId(), JSON.stringify(history), JSON.stringify(value.customer), JSON.stringify(lines),
+         JSON.stringify(calcTotals(lines)), value.paymentMethod, value.notes, now]
+      );
+      if (inserted[0]) return orderFromRow(inserted[0]);
+    }
+    throw new Error('Order ID nahi ban paaya');
+  });
 
-    db.orders.push(order);
-    await persist();
+  console.log(`✓ Naya order ${order.id} — ₹${order.totals.total} — ${order.customer.name}`);
+  res.status(201).json(publicOrder(order));
+}));
 
-    console.log(`✓ Naya order ${order.id} — ₹${order.totals.total} — ${order.customer.name}`);
-    res.status(201).json(publicOrder(order));
-  } catch (err) {
-    next(err);
-  }
-});
-
-// GET /api/orders/:id?phone=98xxxxxxxx  — order track karein (phone match hona zaroori)
-router.get('/:id', (req, res) => {
+// GET /api/orders/:id?phone=98xxxxxxxx — order track (phone match hona zaroori)
+router.get('/:id', ah(async (req, res) => {
   const id = String(req.params.id).trim().toUpperCase();
   const phone = normalizePhone(req.query.phone);
-  const order = getDb().orders.find(o => o.id === id);
+  const { rows } = await query('SELECT * FROM orders WHERE id = $1', [id]);
+  const order = rows[0] && orderFromRow(rows[0]);
 
   if (!order || !phone || order.customer.phone !== phone) {
     return res.status(404).json({ error: 'Is Order ID aur phone number se koi order nahi mila' });
   }
   res.json(publicOrder(order));
-});
+}));
 
 export default router;

@@ -6,7 +6,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { Loader, ErrorBox } from '../../components/States.jsx';
 import ConfirmDialog from '../../components/admin/ConfirmDialog.jsx';
 import Switch from '../../components/admin/Switch.jsx';
-import { rupee } from '../../utils/format.js';
+import { rupee, imgUrl } from '../../utils/format.js';
 
 export default function AdminProducts() {
   const { adminKey, handleError } = useAdmin();
@@ -128,7 +128,7 @@ export default function AdminProducts() {
                   <tr key={p.id} className={p.status === 'draft' ? 'is-draft' : ''}>
                     <td>
                       <Link to={`/admin/products/${p.id}`} className="prod-cell">
-                        <span className="prod-thumb">{p.image ? <img src={p.image} alt="" /> : <em>No photo</em>}</span>
+                        <span className="prod-thumb">{p.image ? <img src={imgUrl(p.image, 120)} alt="" /> : <em>No photo</em>}</span>
                         <span>
                           <strong>{p.name}</strong>
                           <small className="muted-sm">{p.sku || 'SKU nahi'} · {p.material || '—'}</small>

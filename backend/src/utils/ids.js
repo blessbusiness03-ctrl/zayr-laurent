@@ -9,13 +9,14 @@ function randomCode(len) {
   return out;
 }
 
-// Example: ZL261125-K7QM
-export function newOrderId(existing) {
-  const d = new Date();
-  const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-  let id;
-  do { id = `ZL${ymd}-${randomCode(4)}`; } while (existing.has(id));
-  return id;
+// Example: ZL261125-K7QM (tareekh India ke time se)
+export function newOrderId() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata', year: '2-digit', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const get = t => parts.find(p => p.type === t).value;
+  return `ZL${get('year')}${get('month')}${get('day')}-${randomCode(4)}`;
 }
 
 export const newId = () => crypto.randomUUID();
+export const newProductId = () => `p-${crypto.randomBytes(5).toString('hex')}`;

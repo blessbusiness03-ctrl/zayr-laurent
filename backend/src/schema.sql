@@ -1,0 +1,62 @@
+-- Zayr Laurent database tables (Neon / PostgreSQL)
+-- Server start hone par ye apne aap chalta hai. "IF NOT EXISTS" ki wajah se dobara chalna safe hai.
+
+CREATE TABLE IF NOT EXISTS categories (
+  id          text PRIMARY KEY,               -- URL wala naam, jaise "nose-pin"
+  name        text NOT NULL,
+  image       text NOT NULL DEFAULT '',
+  sort_order  integer NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX IF NOT EXISTS categories_name_unique ON categories (lower(name));
+
+CREATE TABLE IF NOT EXISTS products (
+  id          text PRIMARY KEY,
+  slug        text NOT NULL,
+  sku         text NOT NULL DEFAULT '',
+  name        text NOT NULL,
+  category    text NOT NULL REFERENCES categories(id),
+  material    text NOT NULL DEFAULT '',
+  purity      text NOT NULL DEFAULT '',
+  weight      text NOT NULL DEFAULT '',
+  tag         text NOT NULL DEFAULT '',
+  description text NOT NULL DEFAULT '',
+  price       integer NOT NULL CHECK (price > 0),
+  mrp         integer CHECK (mrp IS NULL OR mrp > 0),
+  stock       integer NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  images      jsonb NOT NULL DEFAULT '[]'::jsonb,
+  featured    boolean NOT NULL DEFAULT false,
+  status      text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'draft')),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS products_slug_unique ON products (slug);
+CREATE UNIQUE INDEX IF NOT EXISTS products_sku_unique ON products (sku) WHERE sku <> '';
+CREATE INDEX IF NOT EXISTS products_category_idx ON products (category);
+CREATE INDEX IF NOT EXISTS products_status_created_idx ON products (status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id              text PRIMARY KEY,           -- jaise ZL261125-K7QM
+  status          text NOT NULL CHECK (status IN ('pending', 'confirmed', 'shipped', 'delivered', 'cancelled')),
+  status_history  jsonb NOT NULL DEFAULT '[]'::jsonb,
+  customer        jsonb NOT NULL,             -- naam, phone, address ...
+  items           jsonb NOT NULL,             -- order ke waqt product ki copy (naam, price, photo)
+  totals          jsonb NOT NULL,
+  payment_method  text NOT NULL DEFAULT 'COD',
+  payment_status  text NOT NULL DEFAULT 'unpaid',
+  notes           text NOT NULL DEFAULT '',
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  updated_at      timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS orders_created_idx ON orders (created_at DESC);
+CREATE INDEX IF NOT EXISTS orders_status_idx ON orders (status);
+CREATE INDEX IF NOT EXISTS orders_phone_idx ON orders ((customer->>'phone'));
+
+CREATE TABLE IF NOT EXISTS enquiries (
+  id          text PRIMARY KEY,
+  name        text NOT NULL,
+  phone       text NOT NULL,
+  interest    text NOT NULL DEFAULT '',
+  message     text NOT NULL DEFAULT '',
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS enquiries_created_idx ON enquiries (created_at DESC);

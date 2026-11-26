@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { api } from '../../api/client.js';
 import { useAdmin } from '../../context/AdminContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import { imgUrl } from '../../utils/format.js';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/avif';
 const MAX_MB = 5;
@@ -69,7 +70,7 @@ export default function ImageUploader({ images, onChange, max = 8 }) {
           {images.map((src, i) => (
             <div className={`thumb-card ${i === 0 ? 'cover' : ''}`} key={src}>
               {broken[src] ? <div className="thumb-broken">Photo load nahi hui</div> : (
-                <img src={src} alt={`Photo ${i + 1}`} onError={() => setBroken(b => ({ ...b, [src]: true }))} />
+                <img src={imgUrl(src, 300)} alt={`Photo ${i + 1}`} onError={() => setBroken(b => ({ ...b, [src]: true }))} />
               )}
               {i === 0 && <span className="cover-badge">Cover</span>}
               <div className="thumb-tools">

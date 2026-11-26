@@ -1,23 +1,21 @@
 import { Router } from 'express';
-import { getDb, persist } from '../db.js';
+import { query } from '../db.js';
 import { validateEnquiry } from '../utils/validate.js';
 import { newId } from '../utils/ids.js';
+import { ah, HttpError } from '../utils/http.js';
 
 const router = Router();
 
 // POST /api/enquiries — contact / appointment form
-router.post('/', async (req, res, next) => {
-  try {
-    const { errors, value } = validateEnquiry(req.body);
-    if (errors.length) return res.status(400).json({ error: errors[0], errors });
+router.post('/', ah(async (req, res) => {
+  const { errors, value } = validateEnquiry(req.body);
+  if (errors.length) throw new HttpError(400, errors[0], errors);
 
-    const enquiry = { id: newId(), ...value, createdAt: new Date().toISOString() };
-    getDb().enquiries.push(enquiry);
-    await persist();
-    res.status(201).json({ ok: true });
-  } catch (err) {
-    next(err);
-  }
-});
+  await query(
+    'INSERT INTO enquiries (id, name, phone, interest, message) VALUES ($1,$2,$3,$4,$5)',
+    [newId(), value.name, value.phone, value.interest, value.message]
+  );
+  res.status(201).json({ ok: true });
+}));
 
 export default router;

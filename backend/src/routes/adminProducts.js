@@ -1,166 +1,140 @@
-import crypto from 'node:crypto';
 import { Router } from 'express';
-import { getDb, persist, withCover } from '../db.js';
+import { query } from '../db.js';
+import { productFromRow, likeTerm } from '../models.js';
 import { validateProduct, validateProductPatch } from '../utils/validate.js';
 import { slugify, uniqueSlug } from '../utils/slug.js';
+import { newProductId } from '../utils/ids.js';
+import { ah, HttpError } from '../utils/http.js';
 
 const router = Router();
 
-const newProductId = () => `p-${crypto.randomBytes(5).toString('hex')}`;
-const findProduct = id => getDb().products.find(p => p.id === id);
-
-// Validation ke baad: category check, SKU duplicate check, unique slug
-function prepare(value, existingId) {
-  const db = getDb();
-  if (!db.categories.some(c => c.id === value.category)) {
-    return { error: 'Ye category maujood nahi hai', status: 400 };
-  }
-  if (value.sku && db.products.some(p => p.id !== existingId && p.sku === value.sku)) {
-    return { error: `SKU "${value.sku}" pehle se kisi aur product par hai`, status: 409 };
-  }
-  const taken = new Set(db.products.filter(p => p.id !== existingId).map(p => p.slug));
-  const slug = uniqueSlug(slugify(value.slug || value.name), taken);
-  return { data: { ...value, slug } };
+async function getProduct(id) {
+  const { rows } = await query('SELECT * FROM products WHERE id = $1', [id]);
+  if (!rows[0]) throw new HttpError(404, 'Product nahi mila');
+  return productFromRow(rows[0]);
 }
 
+// Validation ke baad: category check aur unique slug
+async function prepare(value, existingId = null) {
+  const cat = await query('SELECT 1 FROM categories WHERE id = $1', [value.category]);
+  if (!cat.rowCount) throw new HttpError(400, 'Ye category maujood nahi hai');
+
+  const base = slugify(value.slug || value.name);
+  const { rows } = await query(
+    "SELECT slug FROM products WHERE (slug = $1 OR slug LIKE $2) AND id IS DISTINCT FROM $3",
+    [base, `${base}-%`, existingId]
+  );
+  return { ...value, slug: uniqueSlug(base, new Set(rows.map(r => r.slug))) };
+}
+
+const COLS = ['slug', 'sku', 'name', 'category', 'material', 'purity', 'weight', 'tag', 'description',
+  'price', 'mrp', 'stock', 'images', 'featured', 'status'];
+const colValues = v => COLS.map(c => (c === 'images' ? JSON.stringify(v.images) : v[c]));
+
 // GET /api/admin/products?q=&category=&status=&sort=
-router.get('/', (req, res) => {
+router.get('/', ah(async (req, res) => {
   const { q, category, status, sort } = req.query;
-  let list = [...getDb().products];
+  const where = [];
+  const params = [];
+  const add = v => { params.push(v); return `$${params.length}`; };
 
-  if (category && category !== 'all') list = list.filter(p => p.category === category);
-  if (status && status !== 'all') {
-    if (status === 'low') list = list.filter(p => p.stock <= 2);
-    else list = list.filter(p => p.status === status);
-  }
+  if (category && category !== 'all') where.push(`category = ${add(String(category))}`);
+  if (status === 'low') where.push('stock <= 2');
+  else if (status && status !== 'all') where.push(`status = ${add(String(status))}`);
   if (q) {
-    const term = String(q).toLowerCase();
-    list = list.filter(p => [p.name, p.sku, p.material, p.slug].some(f => f?.toLowerCase().includes(term)));
+    const t = add(likeTerm(q));
+    where.push(`(lower(name) LIKE ${t} OR lower(sku) LIKE ${t} OR lower(material) LIKE ${t} OR slug LIKE ${t})`);
   }
+  const order = {
+    name: 'name ASC',
+    'price-asc': 'price ASC',
+    'price-desc': 'price DESC',
+    'stock-asc': 'stock ASC',
+  }[sort] || 'updated_at DESC';
 
-  const sorters = {
-    'name': (a, b) => a.name.localeCompare(b.name),
-    'price-asc': (a, b) => a.price - b.price,
-    'price-desc': (a, b) => b.price - a.price,
-    'stock-asc': (a, b) => a.stock - b.stock,
-    'updated': (a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''),
-  };
-  list.sort(sorters[sort] || sorters.updated);
-  res.json(list);
-});
+  const { rows } = await query(
+    `SELECT * FROM products ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order}, id`,
+    params
+  );
+  res.json(rows.map(productFromRow));
+}));
 
 // GET /api/admin/products/:id
-router.get('/:id', (req, res) => {
-  const p = findProduct(req.params.id);
-  if (!p) return res.status(404).json({ error: 'Product nahi mila' });
-  res.json(p);
-});
+router.get('/:id', ah(async (req, res) => {
+  res.json(await getProduct(req.params.id));
+}));
 
 // POST /api/admin/products — naya product
-router.post('/', async (req, res, next) => {
-  try {
-    const { errors, value } = validateProduct(req.body);
-    if (errors.length) return res.status(400).json({ error: errors[0], errors });
+router.post('/', ah(async (req, res) => {
+  const { errors, value } = validateProduct(req.body);
+  if (errors.length) throw new HttpError(400, errors[0], errors);
+  const data = await prepare(value);
 
-    const prep = prepare(value);
-    if (prep.error) return res.status(prep.status).json({ error: prep.error });
-
-    const now = new Date().toISOString();
-    const product = withCover({ id: newProductId(), ...prep.data, createdAt: now, updatedAt: now });
-    getDb().products.push(product);
-    await persist();
-    res.status(201).json(product);
-  } catch (err) {
-    next(err);
-  }
-});
+  const placeholders = COLS.map((_, i) => `$${i + 2}`).join(', ');
+  const { rows } = await query(
+    `INSERT INTO products (id, ${COLS.join(', ')}) VALUES ($1, ${placeholders}) RETURNING *`,
+    [newProductId(), ...colValues(data)]
+  );
+  res.status(201).json(productFromRow(rows[0]));
+}));
 
 // PUT /api/admin/products/:id — poora product update
-router.put('/:id', async (req, res, next) => {
-  try {
-    const db = getDb();
-    const idx = db.products.findIndex(p => p.id === req.params.id);
-    if (idx === -1) return res.status(404).json({ error: 'Product nahi mila' });
+router.put('/:id', ah(async (req, res) => {
+  await getProduct(req.params.id); // 404 agar nahi hai
+  const { errors, value } = validateProduct(req.body);
+  if (errors.length) throw new HttpError(400, errors[0], errors);
+  const data = await prepare(value, req.params.id);
 
-    const { errors, value } = validateProduct(req.body);
-    if (errors.length) return res.status(400).json({ error: errors[0], errors });
+  const sets = COLS.map((c, i) => `${c} = $${i + 2}`).join(', ');
+  const { rows } = await query(
+    `UPDATE products SET ${sets}, updated_at = now() WHERE id = $1 RETURNING *`,
+    [req.params.id, ...colValues(data)]
+  );
+  res.json(productFromRow(rows[0]));
+}));
 
-    const prep = prepare(value, req.params.id);
-    if (prep.error) return res.status(prep.status).json({ error: prep.error });
+// PATCH /api/admin/products/:id — list page se jaldi badlaav (price, stock, status, featured)
+router.patch('/:id', ah(async (req, res) => {
+  const current = await getProduct(req.params.id);
+  const { errors, value } = validateProductPatch(req.body, current);
+  if (errors.length) throw new HttpError(400, errors[0], errors);
 
-    const current = db.products[idx];
-    db.products[idx] = withCover({
-      ...current,
-      ...prep.data,
-      id: current.id,
-      createdAt: current.createdAt,
-      updatedAt: new Date().toISOString(),
-    });
-    await persist();
-    res.json(db.products[idx]);
-  } catch (err) {
-    next(err);
-  }
-});
-
-// PATCH /api/admin/products/:id — list page se jaldi badlaav
-router.patch('/:id', async (req, res, next) => {
-  try {
-    const p = findProduct(req.params.id);
-    if (!p) return res.status(404).json({ error: 'Product nahi mila' });
-
-    const { errors, value } = validateProductPatch(req.body, p);
-    if (errors.length) return res.status(400).json({ error: errors[0], errors });
-
-    Object.assign(p, value, { updatedAt: new Date().toISOString() });
-    await persist();
-    res.json(p);
-  } catch (err) {
-    next(err);
-  }
-});
+  const keys = Object.keys(value); // sirf price, mrp, stock, status, featured ho sakte hain
+  const sets = keys.map((k, i) => `${k} = $${i + 2}`).join(', ');
+  const { rows } = await query(
+    `UPDATE products SET ${sets}, updated_at = now() WHERE id = $1 RETURNING *`,
+    [req.params.id, ...keys.map(k => value[k])]
+  );
+  res.json(productFromRow(rows[0]));
+}));
 
 // POST /api/admin/products/:id/duplicate — copy banakar Draft mein rakhta hai
-router.post('/:id/duplicate', async (req, res, next) => {
-  try {
-    const db = getDb();
-    const src = findProduct(req.params.id);
-    if (!src) return res.status(404).json({ error: 'Product nahi mila' });
-
-    const taken = new Set(db.products.map(p => p.slug));
-    const now = new Date().toISOString();
-    const copy = withCover({
-      ...src,
-      id: newProductId(),
-      name: `${src.name} (Copy)`,
-      slug: uniqueSlug(`${src.slug}-copy`, taken),
-      sku: '',
-      status: 'draft',
-      featured: false,
-      createdAt: now,
-      updatedAt: now,
-    });
-    db.products.push(copy);
-    await persist();
-    res.status(201).json(copy);
-  } catch (err) {
-    next(err);
-  }
-});
+router.post('/:id/duplicate', ah(async (req, res) => {
+  const src = await getProduct(req.params.id);
+  const base = `${src.slug}-copy`;
+  const { rows: taken } = await query('SELECT slug FROM products WHERE slug = $1 OR slug LIKE $2', [base, `${base}-%`]);
+  const copy = {
+    ...src,
+    name: `${src.name} (Copy)`.slice(0, 120),
+    slug: uniqueSlug(base, new Set(taken.map(r => r.slug))),
+    sku: '',
+    status: 'draft',
+    featured: false,
+  };
+  const placeholders = COLS.map((_, i) => `$${i + 2}`).join(', ');
+  const { rows } = await query(
+    `INSERT INTO products (id, ${COLS.join(', ')}) VALUES ($1, ${placeholders}) RETURNING *`,
+    [newProductId(), ...colValues(copy)]
+  );
+  res.status(201).json(productFromRow(rows[0]));
+}));
 
 // DELETE /api/admin/products/:id
-// Purane orders par asar nahi padta — order mein product ki copy (naam, price, photo) save hoti hai.
-router.delete('/:id', async (req, res, next) => {
-  try {
-    const db = getDb();
-    const idx = db.products.findIndex(p => p.id === req.params.id);
-    if (idx === -1) return res.status(404).json({ error: 'Product nahi mila' });
-    const [removed] = db.products.splice(idx, 1);
-    await persist();
-    res.json({ ok: true, id: removed.id });
-  } catch (err) {
-    next(err);
-  }
-});
+// Purane orders par asar nahi — order mein product ki copy (naam, price, photo) save hoti hai.
+router.delete('/:id', ah(async (req, res) => {
+  const { rowCount } = await query('DELETE FROM products WHERE id = $1', [req.params.id]);
+  if (!rowCount) throw new HttpError(404, 'Product nahi mila');
+  res.json({ ok: true, id: req.params.id });
+}));
 
 export default router;

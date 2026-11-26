@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { config } from './config.js';
-import { initDb } from './db.js';
+import { initDb, pool } from './db.js';
 import { adminAuth } from './middleware/adminAuth.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import productsRouter from './routes/products.js';
@@ -15,20 +15,28 @@ import uploadsRouter from './routes/uploads.js';
 const app = express();
 
 app.disable('x-powered-by');
-app.use(cors({ origin: config.clientOrigin }));
+app.set('trust proxy', 1); // Render ke proxy ke peeche asli IP (rate limit ke liye)
+
+// Sirf apne frontend (local, Vercel, apna domain) se requests
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin || config.clientOrigins.includes(origin)) return cb(null, true);
+    cb(null, false);
+  },
+}));
 app.use(express.json({ limit: '200kb' }));
 
-// Upload ki gayi photos: /uploads/<file>
-app.use(
-  '/uploads',
-  express.static(config.uploadDir, {
-    maxAge: '30d',
-    immutable: true,
-    setHeaders: res => res.setHeader('X-Content-Type-Options', 'nosniff'),
-  })
-);
+app.get('/', (req, res) => res.json({ name: 'Zayr Laurent API', health: '/api/health' }));
 
-app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
+// Health check — Render isse dekhta hai ki server zinda hai
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ ok: true, db: 'ok', time: new Date().toISOString() });
+  } catch {
+    res.status(503).json({ ok: false, db: 'down' });
+  }
+});
 app.get('/api/settings', (req, res) => res.json(config.pricing));
 
 app.use('/api/products', productsRouter);
@@ -44,8 +52,20 @@ app.use('/api/admin', adminAuth, adminRouter);
 app.use(notFound);
 app.use(errorHandler);
 
-await initDb();
+try {
+  await initDb();
+} catch (err) {
+  console.error('✗ Database se connect nahi ho paaya:', err.message);
+  console.error('  DATABASE_URL sahi hai? Neon project chalu hai?');
+  process.exit(1);
+}
 
-app.listen(config.port, () => {
+const server = app.listen(config.port, () => {
   console.log(`✓ Zayr Laurent API chal rahi hai: http://localhost:${config.port}/api`);
+  console.log(`  Allowed frontend: ${config.clientOrigins.join(', ')}`);
+});
+
+// Render deploy/restart par aaram se band ho
+process.on('SIGTERM', () => {
+  server.close(() => pool.end().then(() => process.exit(0)));
 });

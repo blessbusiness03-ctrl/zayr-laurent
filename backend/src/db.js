@@ -1,79 +1,75 @@
-// Simple JSON-file database.
-// Saara data memory mein rehta hai aur har badlaav ke baad data/db.json mein save hota hai.
-// Baad mein Neon (PostgreSQL) par jaana ho to sirf ye file aur routes ke queries badalni hongi.
+// Neon (PostgreSQL) se connection.
+// Saari queries isi file ke `query` aur `tx` se jaati hain.
 
 import fs from 'node:fs/promises';
-import path from 'node:path';
+import pg from 'pg';
 import { config } from './config.js';
-import { seedProducts, seedCategories } from './data/products.js';
+import { seedCategories, seedProducts } from './data/products.js';
 
-let state = null;
-let writeChain = Promise.resolve();
+const { Pool, types } = pg;
 
-// Product ki pehli photo hi "image" (cover) hoti hai
-export function withCover(p) {
-  return { ...p, image: p.images?.[0] || '' };
+// COUNT(*) bigint deta hai — use normal number banao
+types.setTypeParser(20, v => Number(v));
+
+if (!config.databaseUrl) {
+  console.error('✗ DATABASE_URL set nahi hai. backend/.env (ya Render ke Environment) mein Neon ka connection string daalein.');
+  process.exit(1);
 }
 
-// Purane data ko naye format mein laata hai (naye fields default values ke saath)
-function migrate(s) {
-  const out = {
-    products: Array.isArray(s.products) ? s.products : [],
-    categories: Array.isArray(s.categories) ? s.categories : seedCategories.map(c => ({ ...c })),
-    orders: Array.isArray(s.orders) ? s.orders : [],
-    enquiries: Array.isArray(s.enquiries) ? s.enquiries : [],
-  };
-  out.products = out.products.map(p =>
-    withCover({
-      sku: '',
-      tag: '',
-      material: '',
-      purity: '',
-      weight: '',
-      description: '',
-      mrp: null,
-      status: 'active',
-      featured: Boolean(p.tag),
-      ...p,
-      images: Array.isArray(p.images) && p.images.length ? p.images : p.image ? [p.image] : [],
-      updatedAt: p.updatedAt || p.createdAt,
-    })
-  );
-  return out;
-}
+export const pool = new Pool({
+  connectionString: config.databaseUrl,
+  max: Number(process.env.PG_POOL_MAX) || 5,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 15_000, // Neon so raha ho to jaagne mein kuch second lagte hain
+});
 
-export function freshState() {
-  return migrate({ products: seedProducts.map(p => ({ ...p })) });
-}
+pool.on('error', err => console.error('✗ Database connection error:', err.message));
 
-export async function initDb() {
-  await fs.mkdir(config.uploadDir, { recursive: true });
+export const query = (text, params) => pool.query(text, params);
+
+// Transaction: ya to sab kuch save hoga, ya kuch bhi nahi
+export async function tx(fn) {
+  const client = await pool.connect();
   try {
-    const raw = await fs.readFile(config.dataFile, 'utf8');
-    state = migrate(JSON.parse(raw));
+    await client.query('BEGIN');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
   } catch (err) {
-    if (err.code !== 'ENOENT') throw err;
-    state = freshState();
-    await persist();
-    console.log('✓ Nayi database bani:', config.dataFile);
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
   }
 }
 
-export function getDb() {
-  if (!state) throw new Error('Database abhi load nahi hui (initDb pehle chalayein)');
-  return state;
+export async function insertSeed(client) {
+  for (const [i, c] of seedCategories.entries()) {
+    await client.query(
+      'INSERT INTO categories (id, name, image, sort_order) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING',
+      [c.id, c.name, c.image, i + 1]
+    );
+  }
+  for (const p of seedProducts) {
+    await client.query(
+      `INSERT INTO products (id, slug, sku, name, category, material, purity, weight, tag, description,
+                             price, mrp, stock, images, featured, status, created_at, updated_at)
+       VALUES ($1,$2,'',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'active',$15,$15)
+       ON CONFLICT DO NOTHING`,
+      [p.id, p.slug, p.name, p.category, p.material, p.purity, p.weight, p.tag, p.description,
+       p.price, p.mrp, p.stock, JSON.stringify([p.image]), Boolean(p.tag), p.createdAt]
+    );
+  }
 }
 
-// Writes ek-ek karke hote hain taaki file kabhi aadhi-adhuri na likhe.
-export function persist() {
-  const snapshot = JSON.stringify(state, null, 2);
-  writeChain = writeChain
-    .catch(() => {})
-    .then(async () => {
-      await fs.mkdir(path.dirname(config.dataFile), { recursive: true });
-      const tmp = `${config.dataFile}.tmp`;
-      await fs.writeFile(tmp, snapshot, 'utf8');
-      await fs.rename(tmp, config.dataFile);
-    });
-  return writeChain;
+// Tables banao; database bilkul khaali ho to sample products daalo
+export async function initDb() {
+  const schema = await fs.readFile(new URL('./schema.sql', import.meta.url), 'utf8');
+  await query(schema);
+  const { rows } = await query('SELECT (SELECT count(*) FROM categories) AS cats, (SELECT count(*) FROM products) AS prods');
+  if (rows[0].cats === 0 && rows[0].prods === 0) {
+    await tx(insertSeed);
+    console.log('✓ Database khaali thi — sample categories aur products daal diye');
+  }
+  console.log('✓ Neon database se connect ho gaya');
 }

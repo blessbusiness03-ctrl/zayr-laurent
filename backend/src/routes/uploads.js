@@ -1,27 +1,19 @@
-import crypto from 'node:crypto';
 import { Router } from 'express';
 import multer from 'multer';
 import { config } from '../config.js';
 import { MAX_IMAGES } from '../utils/validate.js';
+import { cloudinaryReady, uploadImage } from '../cloudinary.js';
 
 const router = Router();
 
-// Sirf in photo formats ki ijaazat. Extension hum khud tay karte hain, user ke file naam se nahi.
-const ALLOWED = {
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/webp': '.webp',
-  'image/avif': '.avif',
-};
+const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
+// Photo pehle memory mein aati hai, phir seedha Cloudinary par jaati hai (server ke disk par kuch nahi)
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: config.uploadDir,
-    filename: (req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ALLOWED[file.mimetype]}`),
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: config.maxUploadMb * 1024 * 1024, files: MAX_IMAGES },
   fileFilter: (req, file, cb) => {
-    if (ALLOWED[file.mimetype]) cb(null, true);
+    if (ALLOWED.includes(file.mimetype)) cb(null, true);
     else cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'type'));
   },
 }).array('images', MAX_IMAGES);
@@ -34,13 +26,23 @@ const MESSAGES = {
 
 // POST /api/admin/uploads  (multipart/form-data, field: "images")
 router.post('/', (req, res, next) => {
-  upload(req, res, err => {
+  if (!cloudinaryReady()) {
+    return res.status(503).json({ error: 'Photo upload band hai: server par CLOUDINARY_URL set karein' });
+  }
+  upload(req, res, async err => {
     if (err instanceof multer.MulterError) {
       return res.status(400).json({ error: MESSAGES[err.code] || 'Upload fail hua' });
     }
     if (err) return next(err);
     if (!req.files?.length) return res.status(400).json({ error: 'Koi photo nahi mili' });
-    res.status(201).json({ urls: req.files.map(f => `/uploads/${f.filename}`) });
+
+    try {
+      const urls = await Promise.all(req.files.map(f => uploadImage(f.buffer)));
+      res.status(201).json({ urls });
+    } catch (e) {
+      console.error('✗ Cloudinary upload fail:', e.message || e);
+      res.status(502).json({ error: 'Photo Cloudinary par upload nahi ho paayi. Thodi der baad koshish karein.' });
+    }
   });
 });
 

@@ -65,7 +65,7 @@ export function validateOrderInput(body = {}) {
 
 export const PRODUCT_STATUSES = ['active', 'draft'];
 export const MAX_IMAGES = 8;
-const IMAGE_RE = /^(\/uploads\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
+const IMAGE_RE = /^https:\/\/[^\s"'<>]+$/; // Cloudinary ya koi bhi https photo link
 
 const toInt = v => (v === '' || v === null || v === undefined ? NaN : Number(v));
 

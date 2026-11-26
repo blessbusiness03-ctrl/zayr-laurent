@@ -1,80 +1,74 @@
 import { Router } from 'express';
-import { getDb, persist } from '../db.js';
+import { query } from '../db.js';
+import { categoryFromRow } from '../models.js';
 import { validateCategory } from '../utils/validate.js';
 import { slugify, uniqueSlug } from '../utils/slug.js';
-import { sortCategories } from './products.js';
+import { ah, HttpError } from '../utils/http.js';
 
 const router = Router();
 
-const withCounts = c => {
-  const products = getDb().products.filter(p => p.category === c.id);
-  return { ...c, productCount: products.length, liveCount: products.filter(p => p.status === 'active').length };
-};
+const WITH_COUNTS = `
+  SELECT c.*, count(p.id) AS product_count, count(p.id) FILTER (WHERE p.status = 'active') AS live_count
+  FROM categories c LEFT JOIN products p ON p.category = c.id`;
+
+async function getWithCounts(id) {
+  const { rows } = await query(`${WITH_COUNTS} WHERE c.id = $1 GROUP BY c.id`, [id]);
+  return rows[0] && categoryFromRow(rows[0]);
+}
+
+async function nameTaken(name, exceptId = null) {
+  const { rowCount } = await query(
+    'SELECT 1 FROM categories WHERE lower(name) = lower($1) AND id IS DISTINCT FROM $2',
+    [name, exceptId]
+  );
+  return rowCount > 0;
+}
 
 // GET /api/admin/categories
-router.get('/', (req, res) => {
-  res.json(sortCategories(getDb().categories).map(withCounts));
-});
+router.get('/', ah(async (req, res) => {
+  const { rows } = await query(`${WITH_COUNTS} GROUP BY c.id ORDER BY c.sort_order, c.name`);
+  res.json(rows.map(categoryFromRow));
+}));
 
 // POST /api/admin/categories
-router.post('/', async (req, res, next) => {
-  try {
-    const { errors, value } = validateCategory(req.body);
-    if (errors.length) return res.status(400).json({ error: errors[0], errors });
+router.post('/', ah(async (req, res) => {
+  const { errors, value } = validateCategory(req.body);
+  if (errors.length) throw new HttpError(400, errors[0], errors);
+  if (await nameTaken(value.name)) throw new HttpError(409, `"${value.name}" naam ki category pehle se hai`);
 
-    const db = getDb();
-    if (db.categories.some(c => c.name.toLowerCase() === value.name.toLowerCase())) {
-      return res.status(409).json({ error: `"${value.name}" naam ki category pehle se hai` });
-    }
-    // id = URL mein dikhne wala naam (jaise /shop?category=nose-pin). Ek baar banne ke baad nahi badalta.
-    const id = uniqueSlug(slugify(value.name), new Set(db.categories.map(c => c.id)));
-    const category = { id, ...value };
-    db.categories.push(category);
-    await persist();
-    res.status(201).json(withCounts(category));
-  } catch (err) {
-    next(err);
-  }
-});
+  // id = URL mein dikhne wala naam (jaise /shop?category=nose-pin). Ek baar banne ke baad nahi badalta.
+  const base = slugify(value.name);
+  const { rows: taken } = await query('SELECT id FROM categories WHERE id = $1 OR id LIKE $2', [base, `${base}-%`]);
+  const id = uniqueSlug(base, new Set(taken.map(r => r.id)));
+
+  await query('INSERT INTO categories (id, name, image, sort_order) VALUES ($1,$2,$3,$4)',
+    [id, value.name, value.image, value.sortOrder]);
+  res.status(201).json(await getWithCounts(id));
+}));
 
 // PUT /api/admin/categories/:id
-router.put('/:id', async (req, res, next) => {
-  try {
-    const db = getDb();
-    const cat = db.categories.find(c => c.id === req.params.id);
-    if (!cat) return res.status(404).json({ error: 'Category nahi mili' });
+router.put('/:id', ah(async (req, res) => {
+  const { errors, value } = validateCategory(req.body);
+  if (errors.length) throw new HttpError(400, errors[0], errors);
+  if (await nameTaken(value.name, req.params.id)) throw new HttpError(409, `"${value.name}" naam ki category pehle se hai`);
 
-    const { errors, value } = validateCategory(req.body);
-    if (errors.length) return res.status(400).json({ error: errors[0], errors });
-    if (db.categories.some(c => c.id !== cat.id && c.name.toLowerCase() === value.name.toLowerCase())) {
-      return res.status(409).json({ error: `"${value.name}" naam ki category pehle se hai` });
-    }
-
-    Object.assign(cat, value);
-    await persist();
-    res.json(withCounts(cat));
-  } catch (err) {
-    next(err);
-  }
-});
+  const { rowCount } = await query(
+    'UPDATE categories SET name = $2, image = $3, sort_order = $4 WHERE id = $1',
+    [req.params.id, value.name, value.image, value.sortOrder]
+  );
+  if (!rowCount) throw new HttpError(404, 'Category nahi mili');
+  res.json(await getWithCounts(req.params.id));
+}));
 
 // DELETE /api/admin/categories/:id — sirf tab jab koi product us category mein na ho
-router.delete('/:id', async (req, res, next) => {
-  try {
-    const db = getDb();
-    const idx = db.categories.findIndex(c => c.id === req.params.id);
-    if (idx === -1) return res.status(404).json({ error: 'Category nahi mili' });
-
-    const used = db.products.filter(p => p.category === req.params.id).length;
-    if (used > 0) {
-      return res.status(409).json({ error: `Is category mein ${used} product hain. Pehle unhe doosri category mein daalein ya delete karein.` });
-    }
-    db.categories.splice(idx, 1);
-    await persist();
-    res.json({ ok: true });
-  } catch (err) {
-    next(err);
+router.delete('/:id', ah(async (req, res) => {
+  const cat = await getWithCounts(req.params.id);
+  if (!cat) throw new HttpError(404, 'Category nahi mili');
+  if (cat.productCount > 0) {
+    throw new HttpError(409, `Is category mein ${cat.productCount} product hain. Pehle unhe doosri category mein daalein ya delete karein.`);
   }
-});
+  await query('DELETE FROM categories WHERE id = $1', [req.params.id]);
+  res.json({ ok: true });
+}));
 
 export default router;

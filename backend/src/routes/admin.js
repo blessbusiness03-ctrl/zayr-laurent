@@ -1,5 +1,7 @@
 import { Router } from 'express';
-import { getDb, persist } from '../db.js';
+import { query, tx } from '../db.js';
+import { orderFromRow, enquiryFromRow, likeTerm } from '../models.js';
+import { ah, HttpError } from '../utils/http.js';
 
 const router = Router();
 
@@ -15,91 +17,101 @@ const TRANSITIONS = {
 };
 
 // GET /api/admin/stats
-router.get('/stats', (req, res) => {
-  const { orders, products } = getDb();
-  const active = orders.filter(o => o.status !== 'cancelled');
-  const byStatus = Object.fromEntries(ORDER_STATUSES.map(s => [s, 0]));
-  orders.forEach(o => { byStatus[o.status] += 1; });
+router.get('/stats', ah(async (req, res) => {
+  const [orders, byStatus, products, lowStock, recent, enquiries] = await Promise.all([
+    query(`
+      SELECT count(*) AS total,
+             coalesce(sum((totals->>'total')::int) FILTER (WHERE status <> 'cancelled'), 0) AS revenue,
+             -- "Aaj" India ke time ke hisaab se
+             count(*) FILTER (WHERE created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata')) AS today
+      FROM orders`),
+    query('SELECT status, count(*) AS n FROM orders GROUP BY status'),
+    query(`
+      SELECT count(*) AS total,
+             count(*) FILTER (WHERE status = 'active') AS live,
+             count(*) FILTER (WHERE status = 'draft') AS draft,
+             count(*) FILTER (WHERE status = 'active' AND stock = 0) AS out_of_stock
+      FROM products`),
+    query(`SELECT id, name, stock, images->>0 AS image FROM products WHERE status = 'active' AND stock <= 2 ORDER BY stock, name`),
+    query(`SELECT id, customer->>'name' AS name, (totals->>'total')::int AS total, status, created_at FROM orders ORDER BY created_at DESC LIMIT 5`),
+    query('SELECT count(*) AS n FROM enquiries'),
+  ]);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const statusCounts = Object.fromEntries(ORDER_STATUSES.map(s => [s, 0]));
+  byStatus.rows.forEach(r => { statusCounts[r.status] = r.n; });
+  const o = orders.rows[0];
+  const p = products.rows[0];
 
   res.json({
-    totalOrders: orders.length,
-    todayOrders: orders.filter(o => o.createdAt.startsWith(today)).length,
-    revenue: active.reduce((s, o) => s + o.totals.total, 0),
-    byStatus,
-    products: {
-      total: products.length,
-      live: products.filter(p => p.status === 'active').length,
-      draft: products.filter(p => p.status === 'draft').length,
-      outOfStock: products.filter(p => p.status === 'active' && p.stock === 0).length,
-    },
-    lowStock: products
-      .filter(p => p.status === 'active' && p.stock <= 2)
-      .map(p => ({ id: p.id, name: p.name, stock: p.stock, image: p.image })),
-    recentOrders: [...orders]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, 5)
-      .map(o => ({ id: o.id, name: o.customer.name, total: o.totals.total, status: o.status, createdAt: o.createdAt })),
-    newEnquiries: getDb().enquiries.length,
+    totalOrders: o.total,
+    todayOrders: o.today,
+    revenue: Number(o.revenue),
+    byStatus: statusCounts,
+    products: { total: p.total, live: p.live, draft: p.draft, outOfStock: p.out_of_stock },
+    lowStock: lowStock.rows.map(r => ({ ...r, image: r.image || '' })),
+    recentOrders: recent.rows.map(r => ({ ...r, createdAt: r.created_at.toISOString(), created_at: undefined })),
+    newEnquiries: enquiries.rows[0].n,
   });
-});
+}));
 
 // GET /api/admin/orders?status=pending&q=priya
-router.get('/orders', (req, res) => {
+router.get('/orders', ah(async (req, res) => {
   const { status, q } = req.query;
-  let list = [...getDb().orders];
-  if (status && status !== 'all') list = list.filter(o => o.status === status);
+  const where = [];
+  const params = [];
+  const add = v => { params.push(v); return `$${params.length}`; };
+
+  if (status && status !== 'all') where.push(`status = ${add(String(status))}`);
   if (q) {
-    const term = String(q).toLowerCase();
-    list = list.filter(o =>
-      o.id.toLowerCase().includes(term) ||
-      o.customer.name.toLowerCase().includes(term) ||
-      o.customer.phone.includes(term)
-    );
+    const t = add(likeTerm(q));
+    where.push(`(lower(id) LIKE ${t} OR lower(customer->>'name') LIKE ${t} OR customer->>'phone' LIKE ${t})`);
   }
-  list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  res.json(list);
-});
+  const { rows } = await query(
+    `SELECT * FROM orders ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY created_at DESC LIMIT 500`,
+    params
+  );
+  res.json(rows.map(orderFromRow));
+}));
 
 // PATCH /api/admin/orders/:id/status  { status, note }
-router.patch('/orders/:id/status', async (req, res, next) => {
-  try {
-    const db = getDb();
-    const order = db.orders.find(o => o.id === req.params.id);
-    if (!order) return res.status(404).json({ error: 'Order nahi mila' });
+router.patch('/orders/:id/status', ah(async (req, res) => {
+  const newStatus = String(req.body?.status || '');
+  const note = String(req.body?.note || '').trim().slice(0, 200);
 
-    const newStatus = String(req.body?.status || '');
-    const note = String(req.body?.note || '').trim().slice(0, 200);
+  const updated = await tx(async client => {
+    const { rows } = await client.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [req.params.id]);
+    if (!rows[0]) throw new HttpError(404, 'Order nahi mila');
+    const order = orderFromRow(rows[0]);
+
     if (!TRANSITIONS[order.status]?.includes(newStatus)) {
-      return res.status(400).json({ error: `"${order.status}" se "${newStatus}" mein nahi badal sakte` });
+      throw new HttpError(400, `"${order.status}" se "${newStatus}" mein nahi badal sakte`);
     }
 
-    // Cancel hone par stock wapas
+    // Cancel hone par stock wapas (product delete ho chuka ho to chhod do)
     if (newStatus === 'cancelled') {
       for (const line of order.items) {
-        const p = db.products.find(x => x.id === line.productId);
-        if (p) p.stock += line.qty;
+        await client.query('UPDATE products SET stock = stock + $1, updated_at = now() WHERE id = $2', [line.qty, line.productId]);
       }
     }
     // COD order deliver hua matlab paisa mil gaya
-    if (newStatus === 'delivered' && order.paymentMethod === 'COD') order.paymentStatus = 'paid';
-
+    const paymentStatus = newStatus === 'delivered' && order.paymentMethod === 'COD' ? 'paid' : order.paymentStatus;
     const now = new Date().toISOString();
-    order.status = newStatus;
-    order.updatedAt = now;
-    order.statusHistory.push({ status: newStatus, at: now, note });
+    const history = [...order.statusHistory, { status: newStatus, at: now, note }];
 
-    await persist();
-    res.json(order);
-  } catch (err) {
-    next(err);
-  }
-});
+    const { rows: out } = await client.query(
+      `UPDATE orders SET status = $2, status_history = $3, payment_status = $4, updated_at = $5 WHERE id = $1 RETURNING *`,
+      [order.id, newStatus, JSON.stringify(history), paymentStatus, now]
+    );
+    return orderFromRow(out[0]);
+  });
+
+  res.json(updated);
+}));
 
 // GET /api/admin/enquiries
-router.get('/enquiries', (req, res) => {
-  res.json([...getDb().enquiries].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
-});
+router.get('/enquiries', ah(async (req, res) => {
+  const { rows } = await query('SELECT * FROM enquiries ORDER BY created_at DESC LIMIT 500');
+  res.json(rows.map(enquiryFromRow));
+}));
 
 export default router;

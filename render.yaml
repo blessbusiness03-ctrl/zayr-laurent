@@ -1,0 +1,34 @@
+# Render Blueprint — backend (Express API)
+# Render dashboard -> New -> Blueprint -> is GitHub repo ko chunein.
+# "sync: false" wali values Render aapse puchhega (secret hain, GitHub par nahi).
+
+services:
+  - type: web
+    name: zayr-laurent-api
+    runtime: node
+    rootDir: backend
+    region: singapore
+    plan: free            # launch ke waqt "starter" karein taaki server so na jaaye
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL       # Neon ka connection string
+        sync: false
+      - key: CLOUDINARY_URL     # cloudinary://key:secret@cloud-name
+        sync: false
+      - key: CLIENT_ORIGIN      # Vercel ka address, jaise https://zayr-laurent.vercel.app
+        sync: false
+      - key: ADMIN_KEY          # Render khud ek lamba random password bana dega
+        generateValue: true
+      - key: FREE_SHIPPING_MIN
+        value: "25000"
+      - key: SHIPPING_FEE
+        value: "500"
+      - key: GST_RATE
+        value: "0.03"

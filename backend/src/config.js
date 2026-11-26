@@ -1,20 +1,22 @@
 import 'dotenv/config';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const num = (value, fallback) => {
   const n = Number(value);
-  return Number.isFinite(n) ? n : fallback;
+  return Number.isFinite(n) && value !== '' && value !== undefined ? n : fallback;
 };
 
 export const config = {
   port: num(process.env.PORT, 5000),
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  isProd: process.env.NODE_ENV === 'production',
+  // Comma se alag kai frontend address (local + Vercel + apna domain)
+  clientOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map(s => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
   adminKey: process.env.ADMIN_KEY || '',
-  dataFile: path.resolve(__dirname, '..', 'data', 'db.json'),
-  uploadDir: path.resolve(__dirname, '..', 'uploads'),
+  databaseUrl: process.env.DATABASE_URL || '',
+  cloudinaryUrl: process.env.CLOUDINARY_URL || '',
+  cloudinaryFolder: process.env.CLOUDINARY_FOLDER || 'zayr-laurent',
   maxUploadMb: 5,
   pricing: {
     freeShippingMin: num(process.env.FREE_SHIPPING_MIN, 25000),
@@ -23,6 +25,12 @@ export const config = {
   },
 };
 
-if (!config.adminKey || config.adminKey === 'change-this-to-a-long-secret') {
-  console.warn('⚠  ADMIN_KEY set nahi hai (ya default hai). Admin panel band rahega jab tak .env mein ADMIN_KEY na daalein.');
+export const adminConfigured = () =>
+  Boolean(config.adminKey) && config.adminKey !== 'change-this-to-a-long-secret';
+
+if (!adminConfigured()) {
+  console.warn('⚠  ADMIN_KEY set nahi hai (ya default hai). Admin panel band rahega jab tak ADMIN_KEY na daalein.');
+}
+if (!config.cloudinaryUrl) {
+  console.warn('⚠  CLOUDINARY_URL set nahi hai. Photo upload band rahega.');
 }
