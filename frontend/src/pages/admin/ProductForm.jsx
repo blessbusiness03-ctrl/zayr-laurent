@@ -12,7 +12,7 @@ import { countWords, MAX_DESC_WORDS } from '../../utils/richText.jsx';
 import ChipSelect from '../../components/admin/ChipSelect.jsx';
 import {
   JEWELLERY_TYPES, BASE_METALS, PLATINGS, STONES, COLOURS, CLOSURES, SIZES, OCCASIONS, FLAGS,
-  DEFAULT_CARE, artificialMaterial,
+  DEFAULT_CARE, artificialMaterial, NO_PLATING, isNoPlating,
 } from '../../utils/jewellery.js';
 
 const EMPTY = {
@@ -132,7 +132,7 @@ export default function ProductForm() {
       // Artificial: "material" apne aap bane (jaise "Gold Plated Brass"), purity nahi hoti
       // Fine: artificial wali details saaf
       ...(isArtificial
-        ? { material: artificialMaterial(d) || form.material, purity: '' }
+        ? { material: artificialMaterial(d), purity: '' }
         : { details: {} }),
     };
     setSaving(true);
@@ -279,14 +279,24 @@ export default function ProductForm() {
                 <div className="grid-3">
                   <label>Finish / Plating
                     <input className="input" list="platings" {...bindDetail('plating')} placeholder="Gold Plated" />
+                    <span className="quick-picks">
+                      <button type="button" className={`chip sm ${isNoPlating(d.plating) ? 'active' : ''}`}
+                        onClick={() => setDetail('plating', isNoPlating(d.plating) ? '' : NO_PLATING)}>
+                        {isNoPlating(d.plating) ? '✓ ' : ''}No plating
+                      </button>
+                    </span>
                   </label>
-                  <label>Base metal (andar ki dhaatu)
-                    <input className="input" list="metals" {...bindDetail('baseMetal')} placeholder="Brass" />
+                  <label>Base material (kis cheez se bana)
+                    <input className="input" list="metals" {...bindDetail('baseMetal')} placeholder="Brass / Elastic thread" />
                   </label>
                   <label>Weight
                     <input className="input" {...bind('weight')} placeholder="12 g" />
                   </label>
                 </div>
+                <p className="hint">
+                  Plating nahi hai to <b>"No plating"</b> dabaiye. Koi field nahi pata to khaali chhod dein —
+                  customer ko woh line dikhegi hi nahi. Card par naam apne aap banega: <b>{artificialMaterial(d)}</b>
+                </p>
 
                 <ChipSelect label="Stones / Kaam" options={STONES} value={d.stones || []} onChange={v => setDetail('stones', v)} placeholder="Jaise: Ruby colour stone" />
                 <ChipSelect label="Colour" options={COLOURS} value={d.colours || []} onChange={v => setDetail('colours', v)} placeholder="Jaise: Maroon" />

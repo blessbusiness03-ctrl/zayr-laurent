@@ -69,7 +69,7 @@ export default function ProductDetail() {
     ? [
         ['Type', typeInfo('artificial').customerLabel],
         ['Finish / Plating', d.plating],
-        ['Base metal', d.baseMetal],
+        ['Base material', d.baseMetal],
         ['Stones / Kaam', d.stones?.join(', ')],
         ['Colour', d.colours?.join(', ')],
         ['Size', d.size],

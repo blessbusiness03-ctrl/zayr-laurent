@@ -192,6 +192,7 @@ a.kpi:hover { border-color: var(--gold); transform: translateY(-2px); }
 .detail-groups .hint { margin-top: 0; }
 .detail-groups .grid-3 label + label { margin-top: 0; }
 .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick-picks { display: flex; gap: 6px; margin-top: 6px; }
 .chip-add { display: flex; gap: 8px; margin-top: 8px; max-width: 420px; }
 .chip-add .input { padding: 8px 12px; }
 .flag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }

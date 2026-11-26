@@ -18,8 +18,18 @@ export const JEWELLERY_TYPES = [
   },
 ];
 
-export const BASE_METALS = ['Brass', 'Copper', 'Alloy', 'Stainless Steel', 'German Silver', '925 Sterling Silver'];
-export const PLATINGS = ['Gold Plated', 'Rose Gold Plated', 'Silver Plated', 'Rhodium Plated', 'Oxidised', 'Antique Gold', 'Matte Gold', 'Two-tone'];
+export const NO_PLATING = 'No plating (natural finish)';
+export const NO_METAL = 'No metal (thread / elastic)';
+
+// "Base material" — har cheez metal ki nahi hoti (crystal/beads bracelet elastic par bhi hota hai)
+export const BASE_METALS = [
+  'Brass', 'Copper', 'Alloy', 'Stainless Steel', 'German Silver', '925 Sterling Silver',
+  'Elastic thread', 'Silk / cotton thread', 'Resin', 'Acrylic', 'Glass', 'Wood', 'Fabric', NO_METAL,
+];
+export const PLATINGS = [NO_PLATING, 'Gold Plated', 'Rose Gold Plated', 'Silver Plated', 'Rhodium Plated', 'Oxidised', 'Antique Gold', 'Matte Gold', 'Two-tone'];
+
+export const isNoPlating = v => /^no plating/i.test(String(v || '').trim());
+const isNoMetal = v => /^no metal/i.test(String(v || '').trim());
 export const STONES = ['Crystal', 'Austrian Crystal', 'American Diamond (CZ)', 'Kundan', 'Polki', 'Pearl', 'Beads', 'Meenakari', 'Glass Stones', 'Enamel'];
 export const COLOURS = ['Gold', 'Silver', 'Rose Gold', 'White', 'Red', 'Green', 'Blue', 'Pink', 'Black', 'Multicolour'];
 export const CLOSURES = ['Lobster clasp', 'Hook', 'Screw back', 'Push back', 'Elastic (stretchable)', 'Adjustable knot', 'Toggle', 'Magnetic', 'Slip-on'];
@@ -42,5 +52,13 @@ export const DEFAULT_CARE = `- Paani, perfume, deodorant aur hair spray se door 
 
 export const typeInfo = id => JEWELLERY_TYPES.find(t => t.id === id) || JEWELLERY_TYPES[1];
 
-// Artificial product ka chhota "material" label, jaise "Gold Plated Brass"
-export const artificialMaterial = (d = {}) => [d.plating, d.baseMetal].filter(Boolean).join(' ');
+// Artificial product ka chhota "material" label (card, cart, admin list mein dikhta hai):
+//   Gold Plated + Brass          → "Gold Plated Brass"
+//   No plating + Elastic thread  → "Elastic thread"
+//   kuch nahi, stone = Crystal   → "Crystal"
+//   bilkul kuch nahi bhara       → "Artificial Jewellery"
+export function artificialMaterial(d = {}) {
+  const plating = d.plating && !isNoPlating(d.plating) ? d.plating.trim() : '';
+  const base = d.baseMetal && !isNoMetal(d.baseMetal) ? d.baseMetal.trim() : '';
+  return [plating, base].filter(Boolean).join(' ') || d.stones?.[0] || 'Artificial Jewellery';
+}
