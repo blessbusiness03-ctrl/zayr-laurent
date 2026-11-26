@@ -63,9 +63,11 @@ export async function insertSeed(client) {
 }
 
 // Tables banao; database bilkul khaali ho to sample products daalo
-export async function initDb() {
+// (import script `seed: false` deti hai taaki asli data ki jagah sample na aaye)
+export async function initDb({ seed = true } = {}) {
   const schema = await fs.readFile(new URL('./schema.sql', import.meta.url), 'utf8');
   await query(schema);
+  if (!seed) return;
   const { rows } = await query('SELECT (SELECT count(*) FROM categories) AS cats, (SELECT count(*) FROM products) AS prods');
   if (rows[0].cats === 0 && rows[0].prods === 0) {
     await tx(insertSeed);

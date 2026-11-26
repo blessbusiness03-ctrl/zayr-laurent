@@ -20,7 +20,7 @@ try {
   process.exit(0);
 }
 
-await initDb();
+await initDb({ seed: false }); // sirf tables — sample products nahi
 
 // Local photo → Cloudinary link (ek photo ek hi baar upload ho)
 const uploaded = new Map();
