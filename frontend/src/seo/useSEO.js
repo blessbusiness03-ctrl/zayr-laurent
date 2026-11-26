@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { SITE, absUrl } from './site.js';
 import { imgUrl } from '../utils/format.js';
+import { stripMarkdown } from '../utils/richText.jsx';
 
 // Har page apna title, description, canonical, share-preview tags aur structured data
 // is hook se set karta hai. index.html mein inke default tags pehle se hain — yahan wahi update hote hain.
@@ -142,7 +143,7 @@ export const productSchema = p => {
     '@type': 'Product',
     '@id': `${url}#product`,
     name: p.name,
-    description: p.description || `${p.name} — ${p.material}`,
+    description: stripMarkdown(p.description).slice(0, 5000) || `${p.name} — ${p.material}`,
     image: images,
     sku: p.sku || p.id,
     brand: { '@type': 'Brand', name: SITE.name },

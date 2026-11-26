@@ -64,6 +64,9 @@ export function validateOrderInput(body = {}) {
 // ---------- Products / categories (admin) ----------
 
 export const PRODUCT_STATUSES = ['active', 'draft'];
+export const MAX_DESC_WORDS = 5000;
+const MAX_DESC_CHARS = 40000; // 5000 shabd ke liye kaafi; bahut badi request se bachav
+export const countWords = s => (String(s || '').match(/\S+/g) || []).length;
 export const MAX_IMAGES = 8;
 const IMAGE_RE = /^https:\/\/[^\s"'<>]+$/; // Cloudinary ya koi bhi https photo link
 
@@ -106,7 +109,8 @@ export function validateProduct(body = {}) {
     if (v[k].length > 80) errors.push(`${label} 80 akshar se chhota rakhein`);
   }
   if (v.tag.length > 30) errors.push('Tag 30 akshar se chhota rakhein');
-  if (v.description.length > 3000) errors.push('Description 3000 akshar se chhoti rakhein');
+  if (countWords(v.description) > MAX_DESC_WORDS) errors.push(`Description ${MAX_DESC_WORDS} shabd se chhoti rakhein`);
+  else if (v.description.length > MAX_DESC_CHARS) errors.push('Description bahut lambi hai');
   if (!Number.isInteger(v.price) || v.price < 1 || v.price > 100000000) errors.push('Price sahi number (₹1 ya zyada) hona chahiye');
   if (v.mrp !== null && (!Number.isInteger(v.mrp) || v.mrp <= v.price)) errors.push('MRP price se zyada honi chahiye (ya khaali chhod dein)');
   if (!Number.isInteger(v.stock) || v.stock < 0 || v.stock > 100000) errors.push('Stock 0 ya usse zyada ka poora number hona chahiye');

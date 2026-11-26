@@ -161,6 +161,8 @@ a.kpi:hover { border-color: var(--gold); transform: translateY(-2px); }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .grid-3 label + label { margin-top: 0; }
 .counter { align-self: flex-end; font-size: .72rem; color: var(--muted); }
+.counter.over { color: var(--danger); font-weight: 500; }
+.hint code { background: var(--gold-pale); padding: 0 5px; border-radius: 3px; font-size: .8rem; }
 .hint { font-size: .84rem; color: var(--muted); margin-top: 12px; }
 .hint s { color: var(--muted); }
 .ok { color: var(--success); font-weight: 500; }

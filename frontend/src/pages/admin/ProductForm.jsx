@@ -8,6 +8,7 @@ import ImageUploader from '../../components/admin/ImageUploader.jsx';
 import ConfirmDialog from '../../components/admin/ConfirmDialog.jsx';
 import Switch from '../../components/admin/Switch.jsx';
 import { rupee, discountPct } from '../../utils/format.js';
+import { countWords, MAX_DESC_WORDS } from '../../utils/richText.jsx';
 
 const EMPTY = {
   name: '', slug: '', sku: '', category: '', tag: '',
@@ -88,6 +89,7 @@ export default function ProductForm() {
   const price = Number(form.price) || 0;
   const mrp = Number(form.mrp) || 0;
   const off = discountPct(price, mrp);
+  const descWords = useMemo(() => countWords(form.description), [form.description]);
 
   // Form check — server bhi dobara check karta hai
   function check(status) {
@@ -97,6 +99,7 @@ export default function ProductForm() {
     if (!Number.isInteger(price) || price < 1) errs.push('Sahi price daalein');
     if (form.mrp && (!Number.isInteger(mrp) || mrp <= price)) errs.push('MRP price se zyada honi chahiye (ya khaali chhod dein)');
     if (!/^\d+$/.test(String(form.stock))) errs.push('Stock 0 ya usse zyada ka poora number ho');
+    if (descWords > MAX_DESC_WORDS) errs.push(`Description ${MAX_DESC_WORDS} shabd se chhoti rakhein (abhi ${descWords})`);
     if (status === 'active' && form.images.length === 0) errs.push('Live karne ke liye kam se kam ek photo lagayein — ya "Draft mein save" karein');
     return errs;
   }
@@ -190,10 +193,16 @@ export default function ProductForm() {
               <input className="input" {...bind('name')} placeholder="jaise: Kundan Jhumka" maxLength={120} autoFocus={isNew} />
             </label>
             <label>Description
-              <textarea className="input" rows={5} {...bind('description')} maxLength={3000}
-                placeholder="Design, mauka (shaadi, party), kaarigari ke baare mein 2-3 line…" />
-              <small className="counter">{form.description.length}/3000</small>
+              <textarea className="input" rows={10} {...bind('description')}
+                placeholder="Design, mauka (shaadi, party), kaarigari ke baare mein…" />
+              <small className={`counter ${descWords > MAX_DESC_WORDS ? 'over' : ''}`}>
+                {descWords.toLocaleString('en-IN')}/{MAX_DESC_WORDS.toLocaleString('en-IN')} shabd
+              </small>
             </label>
+            <p className="hint">
+              Formatting: <code>### Heading</code> · <code>**bold**</code> · <code>*italic*</code> ·
+              line ke shuru mein <code>- </code> = list · khaali line = naya paragraph
+            </p>
           </section>
 
           <section className="card">

@@ -14,6 +14,14 @@ const DEFAULT_API = 'https://api.zayrlaurent.in/api';
 const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|whatsapp|telegram|twitter|linkedin|pinterest|discord|slack|skype|embedly|quora|vkshare|preview|lighthouse|inspectiontool/i;
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Markdown chinh (###, **, - ) hata kar saaf text — preview aur Google ke liye
+const plain = s => String(s || '')
+  .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+  .replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, '')
+  .replace(/(\*\*|__)(.+?)\1/g, '$2')
+  .replace(/\s+/g, ' ')
+  .trim();
+
 const rupee = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 
 const cld = (src, t) =>
@@ -24,8 +32,8 @@ const cld = (src, t) =>
 export function productHead(p) {
   const url = `${SITE_URL}/product/${encodeURIComponent(p.slug)}`;
   const title = `${p.name}${p.material ? ` – ${p.material}` : ''} | ${SITE_NAME}`;
-  const base = p.description || `${p.name} by ${SITE_NAME}`;
-  const desc = `${base} Price ${rupee(p.price)}.`.slice(0, 160);
+  const base = plain(p.description).slice(0, 5000) || `${p.name} by ${SITE_NAME}`;
+  const desc = `${base.slice(0, 130).trimEnd()}${base.length > 130 ? '…' : ''} Price ${rupee(p.price)}.`;
   const images = (p.images?.length ? p.images : [p.image]).filter(Boolean);
   const share = cld(images[0], 'f_jpg,q_auto,c_fill,g_auto,w_1200,h_630') || `${SITE_URL}/logo.svg`;
   const inStock = p.stock > 0;

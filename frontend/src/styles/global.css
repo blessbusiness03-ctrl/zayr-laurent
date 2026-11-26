@@ -176,6 +176,14 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; col
 .pdp-price del { font-size: 1.1rem; color: var(--muted); font-weight: 400; }
 .pdp-price .off { font-family: var(--sans); font-size: 0.8rem; color: var(--success); font-weight: 500; }
 .pdp-desc { margin: 22px 0; font-size: 1.05rem; }
+.rich-text p { margin-bottom: 14px; }
+.rich-text h3 { font-size: 1.5rem; margin: 22px 0 10px; }
+.rich-text h4 { font-size: 1.25rem; margin: 18px 0 8px; color: var(--gold); }
+.rich-text ul, .rich-text ol { margin: 0 0 14px 22px; }
+.rich-text li { margin-bottom: 6px; }
+.rich-text li::marker { color: var(--gold); }
+.rich-text strong { font-weight: 500; color: var(--dark); }
+.rich-text > :first-child { margin-top: 0; }
 .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 0; border-block: 1px solid var(--line); margin-bottom: 26px; }
 .specs dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
 .specs dd { color: var(--dark); font-weight: 400; }

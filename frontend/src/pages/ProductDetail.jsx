@@ -11,6 +11,7 @@ import { api } from '../api/client.js';
 import { rupee, discountPct } from '../utils/format.js';
 import { useSEO, productSchema, breadcrumbSchema } from '../seo/useSEO.js';
 import { SITE } from '../seo/site.js';
+import { RichText, stripMarkdown } from '../utils/richText.jsx';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -33,7 +34,7 @@ export default function ProductDetail() {
     p
       ? {
           title: `${p.name}${p.material ? ` – ${p.material}` : ''}`,
-          description: `${p.description || `${p.name} by ${SITE.name}.`} ${p.purity ? `${p.purity}. ` : ''}Price ${rupee(p.price)}.`,
+          description: `${stripMarkdown(p.description).slice(0, 200) || `${p.name} by ${SITE.name}.`} ${p.purity ? `${p.purity}. ` : ''}Price ${rupee(p.price)}.`,
           path: `/product/${p.slug}`,
           image: p.image,
           type: 'product',
@@ -90,7 +91,7 @@ export default function ProductDetail() {
             </div>
             <p className="muted-sm">GST alag se. Price mein making charges shaamil hain.</p>
 
-            <p className="pdp-desc">{p.description}</p>
+            {p.description && <RichText className="pdp-desc" text={p.description} />}
 
             <dl className="specs">
               <div><dt>Material</dt><dd>{p.material}</dd></div>
