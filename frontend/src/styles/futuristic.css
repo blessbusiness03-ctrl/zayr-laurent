@@ -105,3 +105,5 @@
 @media (prefers-reduced-motion: reduce) {
   .boutique-photo:hover, .product:hover, .category-pills a:hover { transform: none; }
 }
+.customise-shortcut { transform: scale(.75); transform-origin: bottom right; }
+.customise-shortcut::after { content: ''; position: absolute; right: 0; bottom: 0; width: 133.3334%; height: 133.3334%; }
