@@ -12,7 +12,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 router.get('/sitemap.xml', ah(async (req, res) => {
   const base = config.siteUrl;
   const [products, categories] = await Promise.all([
-    query("SELECT slug, updated_at FROM products WHERE status = 'active' ORDER BY updated_at DESC"),
+    query("SELECT slug, name, images, updated_at FROM products WHERE status = 'active' ORDER BY updated_at DESC"),
     query(`SELECT c.id FROM categories c
            WHERE EXISTS (SELECT 1 FROM products p WHERE p.category = c.id AND p.status = 'active')
            ORDER BY c.sort_order, c.name`),
@@ -28,15 +28,24 @@ router.get('/sitemap.xml', ah(async (req, res) => {
       lastmod: p.updated_at.toISOString(),
       changefreq: 'weekly',
       priority: '0.7',
+      // Image sitemap: every product photo, so Google Images can find them
+      images: (Array.isArray(p.images) ? p.images : []).filter(u => /^https:\/\//.test(u)).slice(0, 10)
+        .map((u, i) => ({ loc: u, title: i === 0 ? p.name : `${p.name} — view ${i + 1}` })),
     })),
   ];
 
+  const imageXml = u => (u.images || []).map(img => `
+    <image:image>
+      <image:loc>${esc(img.loc)}</image:loc>
+      <image:title>${esc(img.title)}</image:title>
+    </image:image>`).join('');
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(u => `  <url>
     <loc>${esc(u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}
     <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
+    <priority>${u.priority}</priority>${imageXml(u)}
   </url>`).join('\n')}
 </urlset>
 `;

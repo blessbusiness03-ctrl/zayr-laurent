@@ -9,12 +9,12 @@ import { SITE } from '../seo/site.js';
 
 // Har category ki Google wali description (nayi category ke liye apne aap ek line ban jaati hai)
 const CATEGORY_COPY = {
-  necklace: 'Rani haar, layered malas and bridal necklace sets — in BIS hallmarked 22K gold and kundan.',
-  ring: 'Solitaires, eternity bands and engagement rings — IGI certified diamonds set in 18K gold.',
-  earring: 'Kundan jhumkas, diamond drops and everyday earrings — in hallmarked gold.',
-  bangle: 'Gold kadas, antique and temple-design bangle sets — in 22K BIS hallmarked gold.',
-  bracelets: 'Crystal, bead, chain and charm bracelets — stylish designs to wear every day or give as a gift.',
-  'bralette-body-chains': 'Bralette chains and body chains — statement jewellery for beach, party and festive looks.',
+  necklace: 'Necklaces and sets to bring your whole look together.',
+  ring: 'Find a little sparkle for your everyday style.',
+  earring: 'Discover earrings for everyday plans and special occasions.',
+  bangle: 'Bangles and kadas for the finishing touch.',
+  bracelets: 'Explore bracelets, beads, chains and charms.',
+  'bralette-body-chains': 'Statement jewellery for your party and festive looks.',
 };
 
 export default function Shop() {
@@ -49,10 +49,8 @@ export default function Shop() {
   const heading = catName ? `${catName}` : 'Shop All Jewellery';
   const path = catName ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
   useSEO({
-    title: catName ? `${catName} — Gold & Diamond ${catName} Online` : 'Shop Gold, Diamond & Kundan Jewellery Online',
-    description: catName
-      ? `${CATEGORY_COPY[category] || `The ${catName} collection by ${SITE.name} — hallmarked gold and certified diamonds.`} Lifetime exchange and complimentary insured shipping on orders above ₹25,000.`
-      : `The complete ${SITE.name} collection — necklaces, rings, earrings and bangles. BIS hallmarked gold, certified diamonds and bridal designs.`,
+    title: catName ? catName + ' | Fashion Jewellery' : 'Shop Fashion Jewellery',
+    description: catName ? (CATEGORY_COPY[category] || 'Explore ' + catName + ' at ' + SITE.name) : SITE.description,
     path,
     image: data?.[0]?.image,
     noindex: Boolean(q), // search results Google mein nahi
@@ -81,8 +79,8 @@ export default function Shop() {
             ))}
           </div>
           <div className="shop-controls">
-            <input className="input" type="search" placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} />
-            <select className="input" value={sort} onChange={e => update('sort', e.target.value)}>
+            <input className="input" type="search" aria-label="Search jewellery" placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} />
+            <select aria-label="Sort products" className="input" value={sort} onChange={e => update('sort', e.target.value)}>
               <option value="">Sort: Newest First</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>

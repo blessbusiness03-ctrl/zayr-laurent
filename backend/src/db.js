@@ -50,28 +50,30 @@ export async function insertSeed(client) {
       [c.id, c.name, c.image, i + 1]
     );
   }
-  for (const p of seedProducts) {
-    await client.query(
-      `INSERT INTO products (id, slug, sku, name, category, material, purity, weight, tag, description,
-                             price, mrp, stock, images, featured, status, created_at, updated_at)
-       VALUES ($1,$2,'',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'active',$15,$15)
-       ON CONFLICT DO NOTHING`,
-      [p.id, p.slug, p.name, p.category, p.material, p.purity, p.weight, p.tag, p.description,
-       p.price, p.mrp, p.stock, JSON.stringify([p.image]), Boolean(p.tag), p.createdAt]
-    );
-  }
+
 }
 
-// Tables banao; database bilkul khaali ho to sample products daalo
+// Initialize tables and starter categories without demo products.
 // (import script `seed: false` deti hai taaki asli data ki jagah sample na aaye)
 export async function initDb({ seed = true } = {}) {
   const schema = await fs.readFile(new URL('./schema.sql', import.meta.url), 'utf8');
   await query(schema);
+  // Hide untouched demonstration listings; preserve edited products and order history.
+  // Matching the original identity and content keeps seller-created listings intact.
+  for (const p of seedProducts) {
+    await query(
+      `UPDATE products SET status = 'draft', updated_at = now()
+       WHERE id = $1 AND slug = $2 AND name = $3 AND price = $4
+         AND description = $5 AND images = $6::jsonb AND status = 'active'
+         AND material = $7 AND purity = $8 AND mrp IS NOT DISTINCT FROM $9`,
+      [p.id, p.slug, p.name, p.price, p.description, JSON.stringify([p.image]), p.material, p.purity, p.mrp]
+    );
+  }
   if (!seed) return;
   const { rows } = await query('SELECT (SELECT count(*) FROM categories) AS cats, (SELECT count(*) FROM products) AS prods');
   if (rows[0].cats === 0 && rows[0].prods === 0) {
     await tx(insertSeed);
-    console.log('✓ Empty database — sample categories and products added');
+    console.log('✓ Empty database — starter categories added');
   }
   console.log('✓ Connected to the Neon database');
 }

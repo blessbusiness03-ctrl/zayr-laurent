@@ -13,14 +13,12 @@ import { useSEO, productSchema, breadcrumbSchema } from '../seo/useSEO.js';
 import { SITE } from '../seo/site.js';
 import { RichText, stripMarkdown } from '../utils/richText.jsx';
 import { FLAGS, DEFAULT_CARE, typeInfo } from '../utils/jewellery.js';
-import { useSettings } from '../context/SettingsContext.jsx';
 
 export default function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { add } = useCart();
   const toast = useToast();
-  const settings = useSettings();
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
 
@@ -36,8 +34,10 @@ export default function ProductDetail() {
   useSEO(
     p
       ? {
-          title: `${p.name}${p.material ? ` – ${p.material}` : ''}`,
-          description: `${stripMarkdown(p.description).slice(0, 200) || `${p.name} by ${SITE.name}.`} ${p.purity ? `${p.purity}. ` : ''}Price ${rupee(p.price)}.`,
+          // Custom SEO title/description from the admin win; otherwise generate them
+          title: p.seoTitle || `${p.name}${p.material ? ` – ${p.material}` : ''}`,
+          description: p.seoDescription
+            || `${stripMarkdown(p.description).slice(0, 200) || `${p.name} by ${SITE.name}.`} ${p.purity ? `${p.purity}. ` : ''}Price ${rupee(p.price)}.`,
           path: `/product/${p.slug}`,
           image: p.image,
           type: 'product',
@@ -65,6 +65,10 @@ export default function ProductDetail() {
   const isArtificial = p.jewelleryType === 'artificial';
   const d = p.details || {};
   const availability = outOfStock ? 'Sold out' : p.stock <= 3 ? `Only ${p.stock} left` : 'In stock';
+  // "130" → "130 g" (a bare number is assumed to be grams)
+  const weight = /^\d+(\.\d+)?$/.test(String(p.weight || '').trim()) ? `${String(p.weight).trim()} g` : p.weight;
+  // "0", "none", "-" etc. mean no warranty — don't show it
+  const warranty = /^(0|none|no|nil|na|n\/a|-|—)?$/i.test(String(d.warranty || '').trim()) ? '' : d.warranty;
   const specs = (isArtificial
     ? [
         ['Type', typeInfo('artificial').customerLabel],
@@ -74,14 +78,14 @@ export default function ProductDetail() {
         ['Colour', d.colours?.join(', ')],
         ['Size', d.size],
         ['Closure', d.closure],
-        ['Weight', p.weight],
+        ['Weight', weight],
         ['Includes', d.setIncludes],
         ['Availability', availability],
       ]
     : [
         ['Material', p.material],
         ['Purity', p.purity],
-        ['Weight', p.weight],
+        ['Weight', weight],
         ['Availability', availability],
       ]
   ).filter(([, v]) => v);
@@ -104,7 +108,7 @@ export default function ProductDetail() {
               <div className="gallery-thumbs">
                 {p.images.map((src, i) => (
                   <button key={src} className={i === active ? 'active' : ''} onClick={() => setActive(i)} aria-label={`Photo ${i + 1}`}>
-                    <ProductImage src={src} alt="" />
+                    <ProductImage src={src} alt={`${p.name} — view ${i + 1}`} width={160} />
                   </button>
                 ))}
               </div>
@@ -118,7 +122,7 @@ export default function ProductDetail() {
               {rupee(p.price)}
               {p.mrp > p.price && <><del>{rupee(p.mrp)}</del><span className="off">{off}% OFF</span></>}
             </div>
-            <p className="muted-sm">GST extra. Price includes making charges.</p>
+            <p className="muted-sm">Taxes and delivery charges are shown at checkout.</p>
 
             {p.description && <RichText className="pdp-desc" text={p.description} />}
 
@@ -142,24 +146,14 @@ export default function ProductDetail() {
               <div className="pdp-actions">
                 <QtyControl value={qty} onChange={v => setQty(Math.max(1, Math.min(v, max)))} max={max} />
                 <button className="btn btn-outline" onClick={addToCart}>Add to Cart</button>
-                <button className="btn btn-gold" onClick={buyNow}>Buy Now</button>
+                <button className="btn btn-gold" onClick={buyNow}>Book Now</button>
               </div>
             )}
 
             <ul className="assurances">
-              {isArtificial ? (
-                <>
-                  {d.warranty && <li>◆ {d.warranty}</li>}
-                  <li>◆ Cash on Delivery available</li>
-                  <li>◆ Complimentary shipping on orders above {rupee(settings.freeShippingMin)}</li>
-                </>
-              ) : (
-                <>
-                  <li>◆ BIS Hallmarked &amp; certified</li>
-                  <li>◆ Complimentary insured shipping on orders above {rupee(settings.freeShippingMin)}</li>
-                  <li>◆ Lifetime exchange</li>
-                </>
-              )}
+              {warranty && <li>{warranty}</li>}
+              <li>Prepaid orders only</li>
+              <li>Track your booking with your order ID</li>
             </ul>
 
             {(isArtificial || d.care) && (

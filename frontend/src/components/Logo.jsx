@@ -19,7 +19,7 @@ export default function Logo({ onClick }) {
       <LogoMark />
       <span className="logo-text">
         <b>Zayr Laurent</b>
-        <small>Fine Jewellery</small>
+        <small>Fashion Jewellery</small>
       </span>
     </Link>
   );

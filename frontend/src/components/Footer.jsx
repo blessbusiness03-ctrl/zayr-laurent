@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="container footer-grid">
         <div>
           <Logo />
-          <p>The radiance of heritage, in a modern spirit.</p>
+          <p>Fashion jewellery for your everyday sparkle.</p>
         </div>
         <div>
           <h5>Shop</h5>
@@ -26,7 +26,7 @@ export default function Footer() {
       <p className="copyright">
         © 2026 Zayr Laurent. All rights reserved.
         <span className="sep">·</span>
-        <Link to="/admin" className="admin-link">Admin</Link>
+        <Link to="/admin" className="admin-link">Seller Login</Link>
       </p>
     </footer>
   );

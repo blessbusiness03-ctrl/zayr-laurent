@@ -23,6 +23,8 @@ export function productFromRow(r) {
     image: images[0] || '', // cover photo
     jewelleryType: r.jewellery_type || 'fine',
     details: r.details && typeof r.details === 'object' ? r.details : {},
+    seoTitle: r.seo_title || '',
+    seoDescription: r.seo_description || '',
     featured: r.featured,
     status: r.status,
     createdAt: iso(r.created_at),

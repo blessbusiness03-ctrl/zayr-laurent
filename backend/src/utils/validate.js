@@ -2,7 +2,7 @@ export const PHONE_RE = /^[6-9]\d{9}$/;          // Indian mobile number
 const PINCODE_RE = /^[1-9]\d{5}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const PAYMENT_METHODS = ['COD'];
+export const PAYMENT_METHODS = ['PREPAID'];
 export const MAX_QTY_PER_ITEM = 10;
 
 const str = v => (typeof v === 'string' ? v.trim() : '');
@@ -33,8 +33,8 @@ export function validateOrderInput(body = {}) {
   if (customer.state.length < 2) errors.push('Please select your state.');
   if (!PINCODE_RE.test(customer.pincode)) errors.push('Please enter a valid 6-digit PIN code.');
 
-  const paymentMethod = str(body.paymentMethod) || 'COD';
-  if (!PAYMENT_METHODS.includes(paymentMethod)) errors.push('Please choose a valid payment method.');
+  const paymentMethod = str(body.paymentMethod) || 'PREPAID';
+  if (!PAYMENT_METHODS.includes(paymentMethod)) errors.push('Only prepaid payments are accepted. Cash on Delivery is not available.');
 
   // Items: same product do baar aaye to jod do
   const merged = new Map();
@@ -128,7 +128,11 @@ export function validateProduct(body = {}) {
     images: cleanImages(body.images, errors),
     jewelleryType: JEWELLERY_TYPES.includes(str(body.jewelleryType)) ? str(body.jewelleryType) : 'fine',
     details: cleanDetails(body.details, errors),
+    seoTitle: str(body.seoTitle),
+    seoDescription: str(body.seoDescription).replace(/\s+/g, ' '),
   };
+  if (v.seoTitle.length > 70) errors.push('SEO title must be 70 characters or fewer.');
+  if (v.seoDescription.length > 180) errors.push('SEO description must be 180 characters or fewer.');
 
   if (v.name.length < 2 || v.name.length > 120) errors.push('Product name must be 2–120 characters.');
   if (!v.category) errors.push('Please choose a category.');

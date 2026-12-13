@@ -8,7 +8,9 @@ import ImageUploader from '../../components/admin/ImageUploader.jsx';
 import ConfirmDialog from '../../components/admin/ConfirmDialog.jsx';
 import Switch from '../../components/admin/Switch.jsx';
 import { rupee, discountPct } from '../../utils/format.js';
-import { countWords, MAX_DESC_WORDS } from '../../utils/richText.jsx';
+import { countWords, MAX_DESC_WORDS, stripMarkdown } from '../../utils/richText.jsx';
+
+const truncate = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 import ChipSelect from '../../components/admin/ChipSelect.jsx';
 import {
   JEWELLERY_TYPES, BASE_METALS, PLATINGS, STONES, COLOURS, CLOSURES, SIZES, OCCASIONS, FLAGS,
@@ -22,6 +24,7 @@ const EMPTY = {
   images: [], featured: false, status: 'active',
   jewelleryType: 'artificial', // new products default to artificial
   details: {},
+  seoTitle: '', seoDescription: '',
 };
 
 const TAG_SUGGESTIONS = ['New', 'Bestseller', 'Bridal', 'Trending', 'Limited'];
@@ -40,6 +43,8 @@ const toForm = p => ({
   images: p.images || [],
   jewelleryType: p.jewelleryType || 'fine',
   details: p.details || {},
+  seoTitle: p.seoTitle || '',
+  seoDescription: p.seoDescription || '',
 });
 
 export default function ProductForm() {
@@ -104,6 +109,13 @@ export default function ProductForm() {
   const mrp = Number(form.mrp) || 0;
   const off = discountPct(price, mrp);
   const descWords = useMemo(() => countWords(form.description), [form.description]);
+  // What Google will show when the SEO fields are left blank (same rules as the product page)
+  const autoMaterial = isArtificial ? artificialMaterial(d) : form.material;
+  const autoSeoTitle = form.name ? `${form.name}${autoMaterial ? ` – ${autoMaterial}` : ''}` : 'Product name';
+  const autoSeoDescription = useMemo(
+    () => stripMarkdown(form.description).slice(0, 200) || 'Add a description to generate this automatically.',
+    [form.description]
+  );
 
   // Form validation — the server validates again
   function check(status) {
@@ -360,6 +372,27 @@ export default function ProductForm() {
                 <datalist id="purities">{PURITY_SUGGESTIONS.map(m => <option key={m} value={m} />)}</datalist>
               </>
             )}
+          </section>
+
+          <section className="card">
+            <h3 className="card-title">Search Engine Listing (SEO)</h3>
+            <p className="hint">
+              How this product appears on Google. Leave blank to generate it automatically from the name and description.
+            </p>
+            <label>
+              <span className="label-row">SEO title <small className={`counter ${form.seoTitle.length > 60 ? 'over' : ''}`}>{form.seoTitle.length}/60</small></span>
+              <input className="input" {...bind('seoTitle')} maxLength={70} placeholder={autoSeoTitle} />
+            </label>
+            <label>
+              <span className="label-row">SEO description <small className={`counter ${form.seoDescription.length > 160 ? 'over' : ''}`}>{form.seoDescription.length}/160</small></span>
+              <textarea className="input" rows={3} {...bind('seoDescription')} maxLength={180} placeholder={autoSeoDescription} />
+            </label>
+            <div className="serp" aria-label="Google preview">
+              <span className="serp-url">zayrlaurent.in › product › {form.slug || 'product-url'}</span>
+              <span className="serp-title">{(form.seoTitle || autoSeoTitle)} | Zayr Laurent</span>
+              <span className="serp-desc">{truncate(form.seoDescription || autoSeoDescription, 160)}</span>
+            </div>
+            <p className="hint">Tip: include what it is, the colour and the occasion — e.g. "Red Crystal Bracelet &amp; Earring Set for Parties".</p>
           </section>
         </div>
 

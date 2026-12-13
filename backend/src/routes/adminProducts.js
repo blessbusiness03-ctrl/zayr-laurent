@@ -28,9 +28,10 @@ async function prepare(value, existingId = null) {
 }
 
 const COLS = ['slug', 'sku', 'name', 'category', 'material', 'purity', 'weight', 'tag', 'description',
-  'price', 'mrp', 'stock', 'images', 'featured', 'status', 'jewellery_type', 'details'];
-// column ka naam → product object ki key (jahan alag ho)
-const KEY = { jewellery_type: 'jewelleryType' };
+  'price', 'mrp', 'stock', 'images', 'featured', 'status', 'jewellery_type', 'details',
+  'seo_title', 'seo_description'];
+// column name → product object key (where they differ)
+const KEY = { jewellery_type: 'jewelleryType', seo_title: 'seoTitle', seo_description: 'seoDescription' };
 const colValues = v => COLS.map(c => {
   if (c === 'images') return JSON.stringify(v.images || []);
   if (c === 'details') return JSON.stringify(v.details || {});

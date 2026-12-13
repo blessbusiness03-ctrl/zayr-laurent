@@ -28,6 +28,10 @@ router.post('/', ah(async (req, res) => {
   const { errors, value } = validateOrderInput(req.body);
   if (errors.length) throw new HttpError(400, errors[0], errors);
 
+  // Prepaid orders must come from a verified payment flow. Never accept a
+  // client-provided paid flag or fall back to an unpaid/COD order.
+  throw new HttpError(503, 'Prepaid checkout is being set up. No order has been placed and no payment has been taken.');
+
   const order = await tx(async client => {
     // FOR UPDATE: in products ki rows lock — do log ek saath aakhri piece na khareed sakein
     const ids = value.items.map(i => i.productId);

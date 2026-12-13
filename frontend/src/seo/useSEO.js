@@ -107,7 +107,6 @@ export const breadcrumbSchema = items => ({
 });
 
 export const storeSchema = () => {
-  const c = SITE.contact;
   return {
     '@context': 'https://schema.org',
     '@type': 'JewelryStore',
@@ -118,20 +117,7 @@ export const storeSchema = () => {
     logo: absUrl(SITE.logo),
     image: SITE.defaultImage,
     description: SITE.description,
-    telephone: c.phone,
-    email: c.email,
-    priceRange: '₹₹₹',
     currenciesAccepted: 'INR',
-    paymentAccepted: 'Cash, UPI',
-    openingHours: c.hoursSchema,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: c.street,
-      addressLocality: c.city,
-      addressRegion: c.region,
-      postalCode: c.postalCode,
-      addressCountry: c.country,
-    },
   };
 };
 

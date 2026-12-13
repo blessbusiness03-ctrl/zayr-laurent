@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS products (
 -- (plating, stones, colour, size, closure, badges, care ...) — purani tables par bhi safe
 ALTER TABLE products ADD COLUMN IF NOT EXISTS jewellery_type text NOT NULL DEFAULT 'fine';
 ALTER TABLE products ADD COLUMN IF NOT EXISTS details jsonb NOT NULL DEFAULT '{}'::jsonb;
+-- Optional custom Google title / description per product (blank = generated automatically)
+ALTER TABLE products ADD COLUMN IF NOT EXISTS seo_title text NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS seo_description text NOT NULL DEFAULT '';
 
 CREATE UNIQUE INDEX IF NOT EXISTS products_slug_unique ON products (slug);
 CREATE UNIQUE INDEX IF NOT EXISTS products_sku_unique ON products (sku) WHERE sku <> '';
@@ -46,7 +49,7 @@ CREATE TABLE IF NOT EXISTS orders (
   customer        jsonb NOT NULL,             -- naam, phone, address ...
   items           jsonb NOT NULL,             -- order ke waqt product ki copy (naam, price, photo)
   totals          jsonb NOT NULL,
-  payment_method  text NOT NULL DEFAULT 'COD',
+  payment_method  text NOT NULL DEFAULT 'PREPAID',
   payment_status  text NOT NULL DEFAULT 'unpaid',
   notes           text NOT NULL DEFAULT '',
   created_at      timestamptz NOT NULL DEFAULT now(),
@@ -65,3 +68,6 @@ CREATE TABLE IF NOT EXISTS enquiries (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS enquiries_created_idx ON enquiries (created_at DESC);
+
+-- Existing orders retain their original payment method.
+ALTER TABLE orders ALTER COLUMN payment_method SET DEFAULT 'PREPAID';

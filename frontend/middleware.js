@@ -31,9 +31,10 @@ const cld = (src, t) =>
 
 export function productHead(p) {
   const url = `${SITE_URL}/product/${encodeURIComponent(p.slug)}`;
-  const title = `${p.name}${p.material ? ` – ${p.material}` : ''} | ${SITE_NAME}`;
+  // Custom SEO title/description from the admin win; otherwise generate them
+  const title = `${p.seoTitle || `${p.name}${p.material ? ` – ${p.material}` : ''}`} | ${SITE_NAME}`;
   const base = plain(p.description).slice(0, 5000) || `${p.name} by ${SITE_NAME}`;
-  const desc = `${base.slice(0, 130).trimEnd()}${base.length > 130 ? '…' : ''} Price ${rupee(p.price)}.`;
+  const desc = p.seoDescription || `${base.slice(0, 130).trimEnd()}${base.length > 130 ? '…' : ''} Price ${rupee(p.price)}.`;
   const images = (p.images?.length ? p.images : [p.image]).filter(Boolean);
   const share = cld(images[0], 'f_jpg,q_auto,c_fill,g_auto,w_1200,h_630') || `${SITE_URL}/logo.svg`;
   const inStock = p.stock > 0;

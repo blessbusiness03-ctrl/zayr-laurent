@@ -45,13 +45,14 @@ export default function Checkout() {
 
   const submit = async e => {
     e.preventDefault();
-    setError('');
+    setError('Prepaid checkout is being set up. Please try again later.');
+    return;
     setSubmitting(true);
     try {
       const order = await api.createOrder({
         customer: form,
         items: items.map(i => ({ productId: i.id, qty: i.qty })),
-        paymentMethod: 'COD',
+        paymentMethod: 'PREPAID',
         notes,
       });
       try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: order.id, phone: order.customer.phone })); } catch { /* ignore */ }
@@ -95,9 +96,9 @@ export default function Checkout() {
             <h3 className="panel-title mt-40">Payment</h3>
             <label className="pay-option active">
               <input type="radio" checked readOnly />
-              <div><strong>Cash on Delivery</strong><small>Pay by cash or UPI on delivery</small></div>
+              <div><strong>Prepaid payment</strong><small>Payment is required before your order is confirmed.</small></div>
             </label>
-            <p className="muted-sm">Online payment (UPI / Card) coming soon.</p>
+            <p className="muted-sm">Prepaid checkout is being set up. Ordering will be available once payments are enabled.</p>
           </div>
 
           <OrderSummary totals={totals}>
@@ -110,10 +111,10 @@ export default function Checkout() {
                 </div>
               ))}
             </div>
-            <button className="btn btn-gold btn-block mt-20" disabled={submitting}>
+            <button className="btn btn-gold btn-block mt-20" disabled title="Prepaid checkout is not available yet">
               {submitting ? 'Placing your order…' : `Place Order · ${rupee(totals.total)}`}
             </button>
-            <p className="muted-sm center mt-10">The final amount will be confirmed when your order is placed.</p>
+            <p className="muted-sm center mt-10">No order or payment will be created until prepaid checkout is available.</p>
           </OrderSummary>
         </form>
       </div>

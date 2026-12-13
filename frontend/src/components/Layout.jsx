@@ -18,7 +18,7 @@ export default function Layout() {
 
   return (
     <>
-      <div className="top-strip">✦ Complimentary shipping on orders above ₹25,000 &nbsp;|&nbsp; BIS Hallmarked Gold ✦</div>
+      <div className="top-strip">Your everyday jewellery edit &nbsp; / &nbsp; Book online &middot; Prepaid orders only</div>
       <Header />
       <main>
         <Outlet />
