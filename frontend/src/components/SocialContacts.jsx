@@ -1,4 +1,4 @@
-const instagram = (import.meta.env.VITE_INSTAGRAM_HANDLE || '').trim().replace(/^@/, '');
+const instagram = (import.meta.env.VITE_INSTAGRAM_HANDLE || 'crystal.bloom012').trim().replace(/^@/, '');
 const whatsapp = (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/[\s()+-]/g, '');
 
 function facebookPage(value) {
