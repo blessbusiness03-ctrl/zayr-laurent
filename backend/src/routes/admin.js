@@ -62,6 +62,7 @@ router.get('/orders', ah(async (req, res) => {
   const add = v => { params.push(v); return `$${params.length}`; };
 
   if (status && status !== 'all') where.push(`status = ${add(String(status))}`);
+  if (req.query.paymentStatus && req.query.paymentStatus !== 'all') where.push(`payment_status = ${add(String(req.query.paymentStatus))}`);
   if (q) {
     const t = add(likeTerm(q));
     where.push(`(lower(id) LIKE ${t} OR lower(customer->>'name') LIKE ${t} OR customer->>'phone' LIKE ${t})`);

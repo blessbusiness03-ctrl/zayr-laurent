@@ -36,6 +36,7 @@ export default function App() {
       <Route path="admin" element={<AdminProvider><AdminLayout /></AdminProvider>}>
         <Route index element={<Dashboard />} />
         <Route path="orders" element={<AdminOrders />} />
+        <Route path="payments" element={<AdminOrders payments />} />
         <Route path="products" element={<AdminProducts />} />
         <Route path="products/new" element={<ProductForm />} />
         <Route path="products/:id" element={<ProductForm />} />

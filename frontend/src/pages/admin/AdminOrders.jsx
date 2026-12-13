@@ -15,11 +15,16 @@ const NEXT = {
   cancelled: [],
 };
 
-export default function AdminOrders() {
+const PAYMENT_LABELS = { verification_pending: 'Awaiting UPI verification', unpaid: 'Unpaid', paid: 'Paid', refund_required: 'Refund required' };
+
+export default function AdminOrders({ payments = false }) {
   const { adminKey, handleError } = useAdmin();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const status = params.get('status') || 'all';
+  const filterKey = payments ? 'paymentStatus' : 'status';
+  const status = params.get(filterKey) || 'all';
+  const labels = payments ? PAYMENT_LABELS : STATUS_LABELS;
+  const [methods, setMethods] = useState(null);
   const [q, setQ] = useState('');
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState(null);
@@ -34,6 +39,7 @@ export default function AdminOrders() {
       const updated = await api.admin.reviewPayment(adminKey, paymentReview.order.id, paymentReview.action);
       setOrders(list => list.map(o => o.id === updated.id ? updated : o));
       setPaymentReview(null);
+      load();
       toast('Payment review saved', 'success');
     } catch (err) { toast(handleError(err).message, 'error'); }
     finally { setBusy(false); }
@@ -41,14 +47,15 @@ export default function AdminOrders() {
 
   const load = useCallback(() => {
     setError(null);
-    api.admin.orders(adminKey, { status, q }).then(setOrders).catch(e => setError(handleError(e)));
-  }, [adminKey, status, q, handleError]);
+    api.admin.orders(adminKey, { [filterKey]: status, q }).then(setOrders).catch(e => setError(handleError(e)));
+    if (payments) api.settings().then(s => setMethods(s.payments)).catch(() => setMethods(null));
+  }, [adminKey, status, q, handleError, filterKey, payments]);
 
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
 
   const setStatusFilter = s => {
     const next = new URLSearchParams(params);
-    s === 'all' ? next.delete('status') : next.set('status', s);
+    s === 'all' ? next.delete(filterKey) : next.set(filterKey, s);
     setParams(next, { replace: true });
   };
 
@@ -71,14 +78,18 @@ export default function AdminOrders() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Orders</h1><p className="muted-sm">Select an order to view its full details</p></div>
+        <div><h1>{payments ? 'Payment tracking' : 'Orders'}</h1><p className="muted-sm">{payments ? 'Review bank credits, UPI references and payments that need a refund.' : 'Select an order to view its full details'}</p></div>
         <button className="btn btn-outline btn-sm-pad" onClick={load}>↻ Refresh</button>
       </div>
 
+      {payments && <div className="card"><h3>Checkout payment methods</h3>
+        {['razorpay', 'manualUpi'].map(key => <p key={key}><strong>{key === 'razorpay' ? 'Razorpay (UPI / cards)' : 'Direct UPI / QR'}</strong> · {methods ? methods[key] ? 'Enabled' : 'Setup required' : 'Status unavailable'}</p>)}
+        <p className="muted-sm">Configure merchant details on the backend host. Submitted UPI references appear below for verification.</p>
+      </div>}
       <div className="chips">
-        {['all', ...Object.keys(STATUS_LABELS)].map(s => (
+        {['all', ...Object.keys(labels)].map(s => (
           <button key={s} className={`chip ${status === s ? 'active' : ''}`} onClick={() => setStatusFilter(s)}>
-            {s === 'all' ? 'All' : STATUS_LABELS[s]}
+            {s === 'all' ? 'All' : labels[s]}
           </button>
         ))}
       </div>

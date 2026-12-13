@@ -7,6 +7,7 @@ import { useSEO } from '../../seo/useSEO.js';
 import '../../styles/admin.css';
 
 const NAV = [
+  { to: '/admin/payments', label: 'Payments', icon: '₹' },
   { to: '/admin', label: 'Dashboard', icon: '◈', end: true },
   { to: '/admin/orders', label: 'Orders', icon: '▤' },
   { to: '/admin/products', label: 'Products', icon: '◆' },
