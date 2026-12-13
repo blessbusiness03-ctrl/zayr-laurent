@@ -1,4 +1,7 @@
 /* Midnight editorial storefront. Product images retain their original colours. */
+.social-contacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.social-contacts a { border: 1px solid currentColor; border-radius: 14px; padding: 8px 12px; font-size: .875rem; }
+.social-contacts span { display: block; overflow-wrap: anywhere; }
 .product-card-photo { position: relative; }
 .customise-shortcut { position: absolute; bottom: 10px; right: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 4px 12px; border-radius: 20px; border: 1px solid #dac6ec; background: #26172f; color: white; font-size: .875rem; font-weight: 500; }
 .customise-shortcut:hover, .customise-shortcut:focus-visible { background: #543567; }

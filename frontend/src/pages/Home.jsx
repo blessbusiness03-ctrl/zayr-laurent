@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
 import ProductCard from '../components/ProductCard.jsx';
+import SocialContacts from '../components/SocialContacts.jsx';
 import ProductImage from '../components/ProductImage.jsx';
 import { Loader, ErrorBox } from '../components/States.jsx';
 import { useFetch } from '../hooks/useFetch.js';
@@ -70,6 +71,7 @@ function Contact() {
         <Reveal className="contact-info">
           <p className="eyebrow">Get in Touch</p>
           <h2>A little help choosing?</h2><p>Ask about a product, size or an existing order. Leave your mobile number and we will get back to you.</p>
+          <SocialContacts />
         </Reveal>
         <Reveal as="form" className="contact-form" onSubmit={submit}>
           <input aria-label="Full name" placeholder="Full name" value={form.name} onChange={set('name')} required />

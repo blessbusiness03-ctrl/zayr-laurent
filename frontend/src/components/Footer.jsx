@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
+import SocialContacts from './SocialContacts.jsx';
 
 export default function Footer() {
   return (
@@ -8,6 +9,7 @@ export default function Footer() {
         <div>
           <Logo />
           <p>Fashion jewellery for your everyday sparkle.</p>
+          <SocialContacts />
         </div>
         <div>
           <h5>Shop</h5>
