@@ -8,7 +8,7 @@ import { LAST_ORDER_KEY } from './Checkout.jsx';
 import { useSEO } from '../seo/useSEO.js';
 
 export default function OrderSuccess() {
-  useSEO({ title: 'Order Confirmed', noindex: true });
+  useSEO({ title: 'Order Status', noindex: true });
   const { id } = useParams();
   const { state } = useLocation();
   const [order, setOrder] = useState(state?.order || null);
@@ -35,7 +35,9 @@ export default function OrderSuccess() {
         <div className="success-head">
           <div className="success-icon">✓</div>
           <h2>Thank you, {order.customer.name}</h2>
-          <p className="muted">Your order has been received. We'll call you shortly to confirm.</p>
+          <p className="muted">{order.status === 'cancelled' ? 'Your order was cancelled.' : order.paymentStatus === 'paid' ? 'Your payment is verified and your order is confirmed.' : order.paymentStatus === 'verification_pending' ? 'Your payment reference was received. Your order will be confirmed after we verify the bank receipt. Do not pay again.' : 'Your order is awaiting prepaid payment. It is not confirmed yet.'}</p>
+          {order.paymentStatus === 'refund_required' && <p className="alert">Payment was received for a cancelled order. Please contact the store for your refund.</p>}
+          {order.paymentStatus === 'unpaid' && order.status !== 'cancelled' && <Link to="/checkout" className="btn btn-gold mt-20">Continue Payment</Link>}
           <div className="order-id">Order ID: <strong>{order.id}</strong></div>
           <p className="muted-sm">Please keep this safe — you will need it to track your order.</p>
         </div>

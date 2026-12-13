@@ -12,6 +12,9 @@ import adminProductsRouter from './routes/adminProducts.js';
 import adminCategoriesRouter from './routes/adminCategories.js';
 import uploadsRouter from './routes/uploads.js';
 import seoRouter from './routes/seo.js';
+import { paymentOptions, recordCaptured } from './payments.js';
+import { validSignature } from './utils/paymentSecurity.js';
+import { ah, HttpError } from './utils/http.js';
 
 const app = express();
 
@@ -24,6 +27,18 @@ app.use(cors({
     if (!origin || config.clientOrigins.includes(origin)) return cb(null, true);
     cb(null, false);
   },
+}));
+// Signature must be checked against the original bytes, before express.json.
+app.post('/api/payments/razorpay/webhook', express.raw({ type: 'application/json', limit: '200kb' }), ah(async (req, res) => {
+  if (!Buffer.isBuffer(req.body) || !validSignature(req.body, req.get('x-razorpay-signature'), config.payments.webhookSecret)) {
+    throw new HttpError(400, 'Invalid webhook signature.');
+  }
+  const event = JSON.parse(req.body.toString('utf8'));
+  if (event.event === 'payment.captured' || event.event === 'order.paid') {
+    const payment = event.payload?.payment?.entity;
+    if (payment?.order_id) await recordCaptured(payment);
+  }
+  res.json({ ok: true });
 }));
 app.use(express.json({ limit: '200kb' }));
 
@@ -42,7 +57,7 @@ app.get('/api/health', async (req, res) => {
     res.status(503).json({ ok: false, db: 'down' });
   }
 });
-app.get('/api/settings', (req, res) => res.json(config.pricing));
+app.get('/api/settings', (req, res) => res.json({ ...config.pricing, payments: paymentOptions() }));
 
 app.use('/api/products', productsRouter);
 app.use('/api/orders', ordersRouter);

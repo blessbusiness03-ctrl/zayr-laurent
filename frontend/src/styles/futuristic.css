@@ -1,0 +1,93 @@
+/* Midnight editorial storefront. Product images retain their original colours. */
+.payment-step { margin-block: 40px; }
+.payment-step .payment-amount { font-size: 2rem; font-weight: 500; margin: 16px 0; }
+.payment-step .upi-id { font-weight: 500; overflow-wrap: anywhere; padding: 14px; background: var(--gold-pale); border-radius: 10px; margin: 14px 0; }
+.payment-step .upi-qr { width: min(260px, 100%); height: auto; background: white; padding: 12px; border-radius: 12px; margin: 20px auto; }
+.payment-step .btn + .btn { margin-left: 12px; }
+.pay-option { margin-bottom: 12px; }
+.boutique-hero {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 77% 35%, #5e28675c, transparent 52%),
+    radial-gradient(ellipse at 8% 100%, #45306a66, transparent 48%), #100d18;
+  padding: 94px 0 90px;
+  color: #f4eefb;
+}
+.boutique-hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: .24;
+  background-image: linear-gradient(#b4a0ce15 1px, transparent 1px), linear-gradient(90deg, #b4a0ce15 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+.boutique-grid { gap: 80px; }
+.boutique-copy { position: relative; z-index: 2; }
+.boutique-copy .eyebrow { color: #d7b9ef; font-size: .8rem; letter-spacing: .22em; }
+.boutique-copy h1 { color: #fff8ff; font-size: clamp(4rem, 7.7vw, 7rem); line-height: .98; margin: 28px 0; letter-spacing: -.055em; }
+.boutique-copy h1 em { color: #dab5f5; background: linear-gradient(100deg, #f4d4ee, #c6a4ff 65%, #b2d9ed); background-clip: text; -webkit-text-fill-color: transparent; }
+.boutique-copy > p:not(.eyebrow) { color: #bdb1cd; font-size: 1.1rem; line-height: 1.85; }
+.boutique-hero .btn-gold { background: #ead8ff; border-color: #ead8ff; color: #241330; box-shadow: 0 0 32px #b880ec24; }
+.boutique-hero .btn-gold:hover { background: #fff; border-color: white; box-shadow: 0 0 40px #b880ec50; }
+.boutique-hero .btn-outline { color: #f0e5f9; border-color: #a28bb35e; background: #ffffff05; }
+.boutique-hero .btn-outline:hover { background: #ffffff12; border-color: #d8b3f5; }
+.boutique-note { border-color: #c9a9df26; }
+.boutique-note span { color: #d3bddf; font-size: .75rem; letter-spacing: .2em; }
+.boutique-note p { color: #a99db9; }
+.boutique-visual::before, .boutique-visual::after {
+  content: ''; position: absolute; inset: -24px -35px 30px;
+  border: 1px solid #caa1ee40; border-radius: 50%; pointer-events: none; z-index: -1;
+  transform: rotate(-24deg); box-shadow: 0 0 35px #bd74dd10;
+}
+.boutique-visual::after { inset: 15px -54px 65px; transform: rotate(24deg); border-color: #bfa3f523; }
+.boutique-photo { border-radius: 180px 180px 24px 24px; border: 1px solid #dcc4f258; background: #211829; box-shadow: 0 30px 100px #0007, 0 0 60px #bd80e719; transition: transform .5s, box-shadow .5s; }
+.boutique-photo:hover { transform: translateY(-6px); box-shadow: 0 35px 100px #0008, 0 0 70px #bd80e730; }
+.boutique-photo > .img-wrap { background: #f0ebf2; }
+.boutique-caption { padding: 24px; background: linear-gradient(120deg, #302039, #1d1727); }
+.boutique-caption small { color: #d3abe9; }
+.boutique-caption h2 { color: #fcf4ff; }
+.boutique-caption > strong { color: #ead5ff; }
+.boutique-stamp { color: #ad9bbf; font-size: 1.15rem; margin-top: 22px; }
+.boutique-placeholder { color: #c8b4d7; background: radial-gradient(circle, #593964, #20152e 70%); border-color: #b991d147; }
+.boutique-placeholder h2 { color: #fff; }
+.boutique-placeholder > span { color: #e2bfff; text-shadow: 0 0 45px #da9cff; }
+.store-benefits { background: #1a1423; color: #d3c4df; border-color: #32243e; }
+.store-benefits .container { font-size: .85rem; letter-spacing: .035em; }
+.store-benefits a { color: #e0b7ff; }
+#collections { background: radial-gradient(ellipse at 100% 0%, #efe6fa, transparent 55%), #fcfaff; }
+.category-pills a { transition: background .2s, border-color .2s, transform .2s; }
+.category-pills a:hover { transform: translateY(-2px); }
+.product { border-color: #e5ddec; border-radius: 18px; transition: transform .3s, box-shadow .3s, border-color .3s; }
+.product:hover { transform: translateY(-6px); border-color: #b799d0; box-shadow: 0 18px 45px #38204c12; }
+.product-img .img-wrap { background: #f1edf5; }
+.product .add-btn { border-radius: 10px; border-color: #d8c9e4; color: #54336a; }
+.product .add-btn:hover { background: #32213e; border-color: #32213e; color: white; }
+.brand-story { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 110%, #6b397280, transparent 65%), #130e1d; padding: 100px 20px; }
+.brand-story::before { content: ''; position: absolute; width: 620px; height: 620px; border: 1px solid #b389cf22; border-radius: 50%; left: calc(50% - 310px); top: -400px; pointer-events: none; }
+.brand-story .eyebrow { color: #d3b4e6; }
+.brand-story h2 { font-size: clamp(3rem, 6vw, 5rem); letter-spacing: -.025em; }
+.brand-story p:not(.eyebrow) { color: #bfb0cd; }
+.brand-story .btn { color: #30203e; background: #ead8ff; border-color: #ead8ff; }
+.booking-steps > div { border: 1px solid #e7dfed; padding: 28px; border-radius: 18px; background: linear-gradient(130deg, #fff, #f7f2fa); }
+#contact { background: #f1eaf7; }
+.contact-form { box-shadow: 0 18px 50px #43265c09; border-radius: 20px; }
+.footer { background: #100d18; color: #bfb0cc; }
+.footer h5, .footer .logo-mark { color: #d9bbed; }
+.footer .logo-text small { color: #c5a1dd; }
+@media (max-width: 960px) {
+  .boutique-grid { gap: 44px; }
+  .boutique-copy h1 { font-size: clamp(3.6rem, 8vw, 5.5rem); }
+}
+@media (max-width: 760px) {
+  .boutique-hero { padding: 52px 0 48px; }
+  .boutique-copy h1 { font-size: clamp(3.9rem, 15vw, 6rem); }
+  .boutique-copy .eyebrow { font-size: .75rem; letter-spacing: .12em; }
+  .boutique-grid { gap: 48px; }
+  .boutique-visual { width: calc(100% - 24px); }
+  .boutique-visual::before { inset: -14px -18px 30px; }
+  .boutique-visual::after { inset: 10px -25px 55px; }
+  .boutique-caption { padding: 20px 16px; }
+  .brand-story { padding: 72px 20px; }
+  .store-benefits .container { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boutique-photo:hover, .product:hover, .category-pills a:hover { transform: none; }
+}

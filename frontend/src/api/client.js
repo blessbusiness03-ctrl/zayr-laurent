@@ -43,6 +43,9 @@ export const api = {
   categories: () => request('/products/categories'),
   product: slug => request(`/products/${enc(slug)}`),
   createOrder: payload => request('/orders', { method: 'POST', body: payload }),
+  payment: (id, checkoutToken) => request(`/orders/${enc(id)}/payment`, { method: 'POST', body: { checkoutToken } }),
+  verifyPayment: (id, checkoutToken, payment) => request(`/orders/${enc(id)}/verify`, { method: 'POST', body: { checkoutToken, ...payment } }),
+  submitUpi: (id, checkoutToken, reference) => request(`/orders/${enc(id)}/upi-reference`, { method: 'POST', body: { checkoutToken, reference } }),
   trackOrder: (id, phone) => request(`/orders/${enc(id)}${qs({ phone })}`),
   sendEnquiry: payload => request('/enquiries', { method: 'POST', body: payload }),
 
@@ -50,6 +53,7 @@ export const api = {
     stats: key => request('/admin/stats', { adminKey: key }),
 
     orders: (key, params = {}) => request(`/admin/orders${qs(params)}`, { adminKey: key }),
+    reviewPayment: (key, id, action) => request(`/admin/orders/${enc(id)}/payment`, { method: 'PATCH', body: { action }, adminKey: key }),
     updateStatus: (key, id, status, note) =>
       request(`/admin/orders/${enc(id)}/status`, { method: 'PATCH', body: { status, note }, adminKey: key }),
 

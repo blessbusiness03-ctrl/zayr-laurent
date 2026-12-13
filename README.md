@@ -132,11 +132,13 @@ Asli launch par `render.yaml` mein `plan: starter` karein (ya Render dashboard s
 
 ## Order ka flow
 
-1. Customer cart → Checkout (address) → Cash on Delivery
+1. Customer cart → Checkout (address) → Razorpay UPI/cards or direct UPI with manual verification. COD is not accepted.
 2. Backend price, stock aur address check karta hai, total khud calculate karta hai, stock ghatata hai
    (database row lock — do log ek saath aakhri piece nahi khareed sakte), Order ID deta hai (jaise `ZL261125-K7QM`)
 3. Customer `/track` par Order ID + mobile number se status dekhta hai
-4. Admin status badalta hai; cancel par stock wapas
+4. Payment verification ke baad order confirm hota hai. Admin shipping status badalta hai; cancel par stock wapas. Refunds must be processed manually.
+
+Payment credentials, webhook setup, manual UPI approval and test-mode checklist: [PAYMENTS.md](PAYMENTS.md).
 
 ## API
 
@@ -169,7 +171,7 @@ Admin routes ke liye header `x-admin-key` zaroori hai.
 
 ## Aage kya jodna baaki hai
 
-- Online payment (Razorpay / UPI)
+- Live payment credentials, merchant activation and end-to-end test-mode verification
 - Order par customer ko SMS / WhatsApp / email
 - Privacy, Refund, Terms pages
 - Customer login / order history

@@ -49,6 +49,7 @@ export function orderFromRow(r) {
     totals: r.totals,
     paymentMethod: r.payment_method,
     paymentStatus: r.payment_status,
+    paymentReference: r.payment_reference || '',
     notes: r.notes,
     createdAt: iso(r.created_at),
     updatedAt: iso(r.updated_at),

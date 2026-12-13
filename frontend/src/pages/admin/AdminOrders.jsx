@@ -26,6 +26,18 @@ export default function AdminOrders() {
   const [open, setOpen] = useState(null);
   const [confirm, setConfirm] = useState(null); // { order, next }
   const [busy, setBusy] = useState(false);
+  const [paymentReview, setPaymentReview] = useState(null);
+
+  const review = async () => {
+    setBusy(true);
+    try {
+      const updated = await api.admin.reviewPayment(adminKey, paymentReview.order.id, paymentReview.action);
+      setOrders(list => list.map(o => o.id === updated.id ? updated : o));
+      setPaymentReview(null);
+      toast('Payment review saved', 'success');
+    } catch (err) { toast(handleError(err).message, 'error'); }
+    finally { setBusy(false); }
+  };
 
   const load = useCallback(() => {
     setError(null);
@@ -86,7 +98,7 @@ export default function AdminOrders() {
               </thead>
               <tbody>
                 {orders.map(o => (
-                  <OrderRow key={o.id} o={o} expanded={open === o.id} onToggle={() => setOpen(open === o.id ? null : o.id)} onChange={change} />
+                  <OrderRow key={o.id} o={o} expanded={open === o.id} onToggle={() => setOpen(open === o.id ? null : o.id)} onChange={change} onReview={action => setPaymentReview({ order: o, action })} />
                 ))}
               </tbody>
             </table>
@@ -94,6 +106,15 @@ export default function AdminOrders() {
         )}
       </div>
 
+      <ConfirmDialog
+        open={!!paymentReview}
+        title={paymentReview?.action === 'approve' ? 'Verify bank receipt and confirm payment?' : 'Reject this UPI reference?'}
+        message={paymentReview?.action === 'approve' ? `Confirm only after checking that ${rupee(paymentReview.order.totals.total)} was credited to your account with UTR ${paymentReview.order.paymentReference}. A screenshot or UTR alone is not proof of payment.` : 'The order will remain unpaid. The customer can submit a corrected reference. Do not ask them to pay twice.'}
+        confirmLabel={paymentReview?.action === 'approve' ? 'Bank credit verified - approve' : 'Reject reference'}
+        busy={busy}
+        onConfirm={review}
+        onCancel={() => setPaymentReview(null)}
+      />
       <ConfirmDialog
         open={!!confirm}
         title={`Cancel order ${confirm?.order.id}?`}
@@ -108,17 +129,18 @@ export default function AdminOrders() {
   );
 }
 
-function OrderRow({ o, expanded, onToggle, onChange }) {
+function OrderRow({ o, expanded, onToggle, onChange, onReview }) {
   return (
     <>
       <tr className={expanded ? 'row-open' : ''}>
         <td><button className="link-btn" onClick={onToggle}>{expanded ? '▾' : '▸'} {o.id}</button><br /><small className="muted-sm">{formatDate(o.createdAt)}</small></td>
         <td>{o.customer.name}<br /><small className="muted-sm">{o.customer.phone}</small></td>
         <td>{o.items.reduce((s, i) => s + i.qty, 0)}</td>
-        <td>{rupee(o.totals.total)}<br /><small className="muted-sm">{o.paymentMethod} · {o.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}</small></td>
+        <td>{rupee(o.totals.total)}<br /><small className="muted-sm">{o.paymentMethod} · {o.paymentStatus.replaceAll('_', ' ')}</small>{o.paymentReference && <p className="muted-sm">Reference: {o.paymentReference}</p>}{o.paymentStatus === 'refund_required' && <p className="alert">Refund manually through the payment provider/bank. Cancelling does not refund automatically.</p>}</td>
         <td><span className={`status-badge s-${o.status}`}>{STATUS_LABELS[o.status]}</span></td>
         <td className="nowrap">
-          {NEXT[o.status].map(n => (
+          {o.paymentMethod === 'UPI_MANUAL' && o.paymentStatus === 'verification_pending' && o.status === 'pending' && <><button className="btn-sm" onClick={() => onReview('approve')}>Verify UPI</button><button className="btn-sm danger" onClick={() => onReview('reject')}>Reject UTR</button></>}
+          {NEXT[o.status].filter(n => n === 'cancelled' || o.paymentMethod === 'COD' || o.paymentStatus === 'paid').map(n => (
             <button key={n} className={`btn-sm ${n === 'cancelled' ? 'danger' : ''}`} onClick={() => onChange(o, n)}>
               {n === 'cancelled' ? 'Cancel' : `→ ${STATUS_LABELS[n]}`}
             </button>

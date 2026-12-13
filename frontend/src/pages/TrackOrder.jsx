@@ -53,6 +53,7 @@ export default function TrackOrder() {
               <span className={`status-badge s-${order.status}`}>{STATUS_LABELS[order.status]}</span>
             </div>
             <StatusTimeline order={order} />
+            <p className="mt-20"><strong>Payment:</strong> {order.paymentStatus === 'paid' ? 'Verified' : order.paymentStatus === 'verification_pending' ? 'UPI reference awaiting seller verification. Do not pay again.' : order.paymentStatus === 'refund_required' ? 'Refund required. Please contact the store.' : 'Awaiting payment'}</p>
             <hr />
             {order.items.map(i => (
               <div className="summary-row" key={i.productId}><span>{i.name} × {i.qty}</span><span>{rupee(i.lineTotal)}</span></div>

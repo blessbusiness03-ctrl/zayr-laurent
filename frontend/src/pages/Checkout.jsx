@@ -2,14 +2,16 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
-import { useToast } from '../context/ToastContext.jsx';
 import OrderSummary from '../components/OrderSummary.jsx';
 import ProductImage from '../components/ProductImage.jsx';
 import { api } from '../api/client.js';
 import { rupee, estimateTotals } from '../utils/format.js';
 import { useSEO } from '../seo/useSEO.js';
+import PaymentStep from '../components/PaymentStep.jsx';
 
 export const LAST_ORDER_KEY = 'zl-last-order';
+const PAYMENT_SESSION = 'zl-payment-session';
+const CHECKOUT_TOKEN = 'zl-checkout-token';
 
 const STATES = [
   'Andhra Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
@@ -23,13 +25,35 @@ export default function Checkout() {
   useSEO({ title: 'Checkout', noindex: true });
   const { items, subtotal, clear } = useCart();
   const settings = useSettings();
-  const toast = useToast();
   const navigate = useNavigate();
 
   const [form, setForm] = useState(EMPTY);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [method, setMethod] = useState('');
+  const [session, setSession] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(PAYMENT_SESSION)) || null; } catch { return null; }
+  });
+  const options = settings.payments || {};
+  const selectedMethod = method || (options.razorpay ? 'RAZORPAY' : options.manualUpi ? 'UPI_MANUAL' : '');
+  const available = selectedMethod === 'RAZORPAY' ? options.razorpay : options.manualUpi;
+
+  function complete(order) {
+    try {
+      localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: order.id, phone: order.customer.phone }));
+      if (order.paymentStatus === 'paid' || order.status === 'cancelled') {
+        localStorage.removeItem(PAYMENT_SESSION);
+        localStorage.removeItem(CHECKOUT_TOKEN);
+      }
+    } catch { /* Keep the visible order ID usable even if storage is unavailable. */ }
+    clear();
+    navigate(`/order/${order.id}`, { state: { order }, replace: true });
+  }
+
+  if (session) return <PaymentStep session={session} onComplete={complete} onReset={() => {
+    localStorage.removeItem(PAYMENT_SESSION); localStorage.removeItem(CHECKOUT_TOKEN); setSession(null);
+  }} />;
 
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
   const totals = estimateTotals(subtotal, settings);
@@ -45,20 +69,23 @@ export default function Checkout() {
 
   const submit = async e => {
     e.preventDefault();
-    setError('Prepaid checkout is being set up. Please try again later.');
-    return;
+    setError('');
+    if (!available || submitting) return;
     setSubmitting(true);
     try {
+      let token = localStorage.getItem(CHECKOUT_TOKEN);
+      if (!token) { token = crypto.randomUUID(); localStorage.setItem(CHECKOUT_TOKEN, token); }
       const order = await api.createOrder({
         customer: form,
         items: items.map(i => ({ productId: i.id, qty: i.qty })),
-        paymentMethod: 'PREPAID',
+        paymentMethod: selectedMethod,
+        checkoutToken: token,
         notes,
       });
       try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: order.id, phone: order.customer.phone })); } catch { /* ignore */ }
-      clear();
-      toast('Your order has been placed', 'success');
-      navigate(`/order/${order.id}`, { state: { order }, replace: true });
+      const pending = { id: order.id, token };
+      localStorage.setItem(PAYMENT_SESSION, JSON.stringify(pending));
+      setSession(pending);
     } catch (err) {
       setError(err.message);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -94,11 +121,16 @@ export default function Checkout() {
             </div>
 
             <h3 className="panel-title mt-40">Payment</h3>
-            <label className="pay-option active">
-              <input type="radio" checked readOnly />
-              <div><strong>Prepaid payment</strong><small>Payment is required before your order is confirmed.</small></div>
+            <label className={`pay-option ${selectedMethod === 'RAZORPAY' ? 'active' : ''}`}>
+              <input type="radio" name="payment" value="RAZORPAY" checked={selectedMethod === 'RAZORPAY'} onChange={() => setMethod('RAZORPAY')} disabled={!options.razorpay} />
+              <div><strong>Razorpay - UPI / Cards</strong><small>{options.razorpay ? 'Secure online payment with automatic verification.' : 'Currently unavailable'}</small></div>
             </label>
-            <p className="muted-sm">Prepaid checkout is being set up. Ordering will be available once payments are enabled.</p>
+            <label className={`pay-option ${selectedMethod === 'UPI_MANUAL' ? 'active' : ''}`}>
+              <input type="radio" name="payment" value="UPI_MANUAL" checked={selectedMethod === 'UPI_MANUAL'} onChange={() => setMethod('UPI_MANUAL')} disabled={!options.manualUpi} />
+              <div><strong>Direct UPI / QR</strong><small>{options.manualUpi ? 'Pay to our UPI account and submit your UTR for manual verification.' : 'Currently unavailable'}</small></div>
+            </label>
+            <p className="muted-sm">Prepaid orders only. Orders are confirmed after payment verification.</p>
+            {!options.razorpay && !options.manualUpi && <p role="status">Payments are being set up. Please check back shortly.</p>}
           </div>
 
           <OrderSummary totals={totals}>
@@ -111,10 +143,10 @@ export default function Checkout() {
                 </div>
               ))}
             </div>
-            <button className="btn btn-gold btn-block mt-20" disabled title="Prepaid checkout is not available yet">
-              {submitting ? 'Placing your order…' : `Place Order · ${rupee(totals.total)}`}
+            <button className="btn btn-gold btn-block mt-20" disabled={submitting || !available}>
+              {submitting ? 'Preparing payment...' : 'Continue to Payment'}
             </button>
-            <p className="muted-sm center mt-10">No order or payment will be created until prepaid checkout is available.</p>
+            <p className="muted-sm center mt-10">Review the final total on the payment screen before paying.</p>
           </OrderSummary>
         </form>
       </div>

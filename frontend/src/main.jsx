@@ -6,6 +6,7 @@ import { CartProvider } from './context/CartContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
 import './styles/global.css';
+import './styles/futuristic.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

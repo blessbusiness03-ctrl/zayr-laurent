@@ -19,20 +19,20 @@ export default function Home() {
   const hero = pieces.find(p => p.featured && p.stock > 0) || pieces.find(p => p.stock > 0) || pieces[0];
   return <>
     <section className="boutique-hero"><div className="container boutique-grid">
-      <div className="boutique-copy"><p className="eyebrow">Everyday charm. A little extra sparkle.</p>
-        <h1>Your style.<br />Your sparkle.<br /><em>Your jewellery.</em></h1>
+      <div className="boutique-copy"><p className="eyebrow">The next era of everyday jewellery</p>
+        <h1>Made to<br /><em>stand out.</em></h1>
         <p>Little details that make the whole look. Discover fashion jewellery for everyday plans, festive moments and thoughtful gifts.</p>
         <div className="hero-btns"><Link className="btn btn-gold" to="/shop">Explore Jewellery</Link><a className="btn btn-outline" href="#how-to-order">How to Order</a></div>
         <div className="boutique-note"><span>FROM OUR STORE TO YOU</span><p>Choose your favourites. Book directly with us.</p></div>
       </div>
       <div className="boutique-visual">
         {hero ? <Link to={'/product/' + hero.slug} className="boutique-photo"><ProductImage src={hero.image} alt={hero.name} width={1000} priority /><div className="boutique-caption"><div><small>IN THE SPOTLIGHT</small><h2>{hero.name}</h2></div><strong>{rupee(hero.price)}</strong></div></Link> : <div className="boutique-placeholder"><span aria-hidden="true">&#10023;</span><h2>A little sparkle<br />is on its way.</h2><p>Our collection will be available here soon.</p></div>}
-        <span className="boutique-stamp">The jewellery edit</span>
+        <span className="boutique-stamp">A little shine. An entirely new energy.</span>
       </div>
     </div></section>
     <section className="store-benefits"><div className="container"><span>Fashion jewellery</span><span>Order directly from our store</span><span>Prepaid orders only</span><Link to="/track">Track your order</Link></div></section>
     <section className="section" id="collections"><div className="container">
-      <div className="edit-heading"><div><p className="eyebrow">Find your next favourite</p><h2>The jewellery edit</h2></div><Link to="/shop" className="text-link">Shop all jewellery</Link></div>
+      <div className="edit-heading"><div><p className="eyebrow">Curate your own kind of shine</p><h2>Small details. Big energy.</h2></div><Link to="/shop" className="text-link">Shop all jewellery</Link></div>
       {categories.data?.some(c => c.productCount > 0) && <div className="category-pills"><Link to="/shop">All jewellery</Link>{categories.data.filter(c => c.productCount > 0).map(c => <Link key={c.id} to={'/shop?category=' + encodeURIComponent(c.id)}>{c.name}</Link>)}</div>}
       {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> : pieces.length ? <div className="products-grid">{pieces.slice(0,8).map((p,i) => <ProductCard key={p.id} product={p} index={i} />)}</div> : <div className="empty-collection"><h3>New favourites are coming soon</h3><p>Check back for our latest jewellery collection.</p></div>}
     </div></section>

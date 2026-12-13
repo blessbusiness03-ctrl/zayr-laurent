@@ -2,7 +2,7 @@ export const PHONE_RE = /^[6-9]\d{9}$/;          // Indian mobile number
 const PINCODE_RE = /^[1-9]\d{5}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const PAYMENT_METHODS = ['PREPAID'];
+export const PAYMENT_METHODS = ['RAZORPAY', 'UPI_MANUAL'];
 export const MAX_QTY_PER_ITEM = 10;
 
 const str = v => (typeof v === 'string' ? v.trim() : '');
@@ -33,7 +33,7 @@ export function validateOrderInput(body = {}) {
   if (customer.state.length < 2) errors.push('Please select your state.');
   if (!PINCODE_RE.test(customer.pincode)) errors.push('Please enter a valid 6-digit PIN code.');
 
-  const paymentMethod = str(body.paymentMethod) || 'PREPAID';
+  const paymentMethod = str(body.paymentMethod);
   if (!PAYMENT_METHODS.includes(paymentMethod)) errors.push('Only prepaid payments are accepted. Cash on Delivery is not available.');
 
   // Items: same product do baar aaye to jod do

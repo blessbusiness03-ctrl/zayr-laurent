@@ -20,6 +20,14 @@ export const config = {
   cloudinaryUrl: process.env.CLOUDINARY_URL || '',
   cloudinaryFolder: process.env.CLOUDINARY_FOLDER || 'zayr-laurent',
   maxUploadMb: 5,
+  payments: {
+    razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
+    razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
+    upiId: process.env.UPI_ID || '',
+    upiName: process.env.UPI_PAYEE_NAME || '',
+    upiQrUrl: process.env.UPI_QR_URL || '',
+  },
   pricing: {
     freeShippingMin: num(process.env.FREE_SHIPPING_MIN, 25000),
     shippingFee: num(process.env.SHIPPING_FEE, 500),

@@ -21,7 +21,7 @@ router.get('/stats', ah(async (req, res) => {
   const [orders, byStatus, products, lowStock, recent, enquiries] = await Promise.all([
     query(`
       SELECT count(*) AS total,
-             coalesce(sum((totals->>'total')::int) FILTER (WHERE status <> 'cancelled'), 0) AS revenue,
+             coalesce(sum((totals->>'total')::int) FILTER (WHERE status <> 'cancelled' AND payment_status = 'paid'), 0) AS revenue,
              -- "Aaj" India ke time ke hisaab se
              count(*) FILTER (WHERE created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata')) AS today
       FROM orders`),
@@ -83,6 +83,10 @@ router.patch('/orders/:id/status', ah(async (req, res) => {
     if (!rows[0]) throw new HttpError(404, 'Order not found.');
     const order = orderFromRow(rows[0]);
 
+    if (newStatus !== 'cancelled' && order.paymentMethod !== 'COD' && order.paymentStatus !== 'paid') {
+      throw new HttpError(409, 'Verify the prepaid payment before confirming or shipping this order.');
+    }
+
     if (!TRANSITIONS[order.status]?.includes(newStatus)) {
       throw new HttpError(400, `An order cannot move from "${order.status}" to "${newStatus}".`);
     }
@@ -94,7 +98,8 @@ router.patch('/orders/:id/status', ah(async (req, res) => {
       }
     }
     // COD order deliver hua matlab paisa mil gaya
-    const paymentStatus = newStatus === 'delivered' && order.paymentMethod === 'COD' ? 'paid' : order.paymentStatus;
+    const paymentStatus = newStatus === 'cancelled' && order.paymentStatus === 'paid' ? 'refund_required'
+      : newStatus === 'delivered' && order.paymentMethod === 'COD' ? 'paid' : order.paymentStatus;
     const now = new Date().toISOString();
     const history = [...order.statusHistory, { status: newStatus, at: now, note }];
 
@@ -106,6 +111,28 @@ router.patch('/orders/:id/status', ah(async (req, res) => {
   });
 
   res.json(updated);
+}));
+
+router.patch('/orders/:id/payment', ah(async (req, res) => {
+  const action = req.body?.action;
+  if (!['approve', 'reject'].includes(action)) throw new HttpError(400, 'Choose approve or reject.');
+  const result = await tx(async client => {
+    const { rows } = await client.query('SELECT * FROM orders WHERE id=$1 FOR UPDATE', [req.params.id]);
+    const row = rows[0];
+    if (!row || row.payment_method !== 'UPI_MANUAL' || row.status !== 'pending' || row.payment_status !== 'verification_pending') {
+      throw new HttpError(409, 'This order is not awaiting manual payment verification.');
+    }
+    const approved = action === 'approve';
+    const status = approved ? 'confirmed' : 'pending';
+    const note = approved ? `Seller verified UPI reference ${row.payment_reference} against bank receipt` : `Seller rejected UPI reference ${row.payment_reference}. Customer may submit the correct reference.`;
+    const history = [...row.status_history, { status, at: new Date().toISOString(), note }];
+    const { rows: updated } = await client.query(
+      'UPDATE orders SET status=$2, payment_status=$3, payment_reference=$4, status_history=$5, updated_at=now() WHERE id=$1 RETURNING *',
+      [row.id, status, approved ? 'paid' : 'unpaid', approved ? row.payment_reference : null, JSON.stringify(history)]
+    );
+    return orderFromRow(updated[0]);
+  });
+  res.json(result);
 }));
 
 // GET /api/admin/enquiries

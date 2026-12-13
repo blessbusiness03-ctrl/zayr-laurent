@@ -71,3 +71,9 @@ CREATE INDEX IF NOT EXISTS enquiries_created_idx ON enquiries (created_at DESC);
 
 -- Existing orders retain their original payment method.
 ALTER TABLE orders ALTER COLUMN payment_method SET DEFAULT 'PREPAID';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS checkout_token_hash text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS gateway_order_id text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_reference text;
+CREATE UNIQUE INDEX IF NOT EXISTS orders_checkout_token_unique ON orders (checkout_token_hash);
+CREATE UNIQUE INDEX IF NOT EXISTS orders_gateway_unique ON orders (gateway_order_id);
+CREATE UNIQUE INDEX IF NOT EXISTS orders_payment_reference_unique ON orders (payment_reference) WHERE payment_reference IS NOT NULL;
