@@ -17,12 +17,15 @@ export default function ProductCard({ product: p, index = 0 }) {
 
   return (
     <article className="product" style={{ animationDelay: `${index * 0.06}s` }}>
+      <div className="product-card-photo">
       <Link to={`/product/${p.slug}`} className="product-img">
         <ProductImage src={p.image} alt={p.material ? `${p.name} – ${p.material}` : p.name} width={600} />
         {p.tag && <span className="product-tag">{p.tag}</span>}
         {off > 0 && <span className="product-off">-{off}%</span>}
         {outOfStock && <span className="sold-out">Sold Out</span>}
       </Link>
+      <Link className="customise-shortcut" to={`/product/${p.slug}#customise`} aria-label={`Request customisation for ${p.name}`}><span aria-hidden="true">✧</span> Customise</Link>
+      </div>
       <div className="product-body">
         <small>{p.material}</small>
         <h4><Link to={`/product/${p.slug}`}>{p.name}</Link></h4>

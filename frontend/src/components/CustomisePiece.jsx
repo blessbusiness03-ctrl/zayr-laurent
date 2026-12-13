@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { api } from '../api/client.js';
 
 const ideas = {
@@ -9,6 +10,18 @@ const ideas = {
 };
 
 export default function CustomisePiece({ product }) {
+  const panel = useRef(null);
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (hash !== '#customise') return;
+    const element = panel.current;
+    element.open = true;
+    const frame = requestAnimationFrame(() => {
+      element.querySelector('summary').focus({ preventScroll: true });
+      element.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, key, product.id]);
   const [kind, choose] = useState('Finish');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -29,7 +42,7 @@ export default function CustomisePiece({ product }) {
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
-  return <details className="piece-studio">
+  return <details ref={panel} id="customise" className="piece-studio">
     <summary>Customise this piece</summary>
     {sent ? <p role="status">Request received for {product.name}. We’ll contact you to confirm what’s possible, the price and delivery time before you order.</p> :
       <form onSubmit={submit}>
