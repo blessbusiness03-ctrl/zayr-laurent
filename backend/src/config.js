@@ -30,7 +30,7 @@ export const config = {
   },
   pricing: {
     freeShippingMin: num(process.env.FREE_SHIPPING_MIN, 25000),
-    shippingFee: num(process.env.SHIPPING_FEE, 500),
+    shippingFee: 99,
     gstRate: num(process.env.GST_RATE, 0.03),
   },
 };
