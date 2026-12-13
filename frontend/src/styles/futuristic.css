@@ -1,4 +1,14 @@
 /* Midnight editorial storefront. Product images retain their original colours. */
+.piece-studio { margin: 20px 0; padding: 16px 20px; border: 1px solid #84619c; border-radius: 16px; color: #fff4ff; background: radial-gradient(ellipse at top right,#503461,transparent 70%),#211928; }
+.piece-studio summary { cursor: pointer; font-weight: 500; }
+.piece-studio form { display: grid; gap: 16px; margin-top: 20px; }
+.piece-studio fieldset { border: 0; min-width: 0; }
+.piece-studio label, .piece-studio p { color: #eadcf2; }
+.piece-studio input,.piece-studio textarea { color: #302038; }
+.studio-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.studio-options button { cursor: pointer; padding: 7px 14px; background: transparent; color: white; border: 1px solid #947ba2; border-radius: 22px; }
+.studio-options button[aria-pressed=true], .piece-studio .btn { background: #ecd6ff; color: #302038; border-color: #ecd6ff; }
+.piece-studio [role=status] { margin-top: 14px; }
 .payment-step { margin-block: 40px; }
 .payment-step .payment-amount { font-size: 2rem; font-weight: 500; margin: 16px 0; }
 .payment-step .upi-id { font-weight: 500; overflow-wrap: anywhere; padding: 14px; background: var(--gold-pale); border-radius: 10px; margin: 14px 0; }

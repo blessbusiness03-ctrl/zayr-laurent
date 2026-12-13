@@ -20,7 +20,7 @@ export default function AdminEnquiries() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Enquiries</h1><p className="muted-sm">Messages received through the home page contact and appointment form</p></div>
+        <div><h1>Enquiries</h1><p className="muted-sm">Product customisation requests and customer messages</p></div>
         <button className="btn btn-outline btn-sm-pad" onClick={load}>↻ Refresh</button>
       </div>
       {list.length === 0 ? <div className="card state">No enquiries yet.</div> : (
@@ -31,7 +31,7 @@ export default function AdminEnquiries() {
                 <div><strong>{e.name}</strong> <span className="chip sm static">{e.interest || 'General'}</span></div>
                 <small className="muted-sm">{formatDate(e.createdAt)}</small>
               </div>
-              {e.message && <p>{e.message}</p>}
+              {e.message && <p style={{ whiteSpace: 'pre-line' }}>{e.message}</p>}
               <div className="row-actions">
                 <a className="btn-sm" href={`tel:${e.phone}`}>📞 {e.phone}</a>
                 <a className="btn-sm" href={`https://wa.me/91${e.phone}`} target="_blank" rel="noreferrer">WhatsApp</a>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProductImage from '../components/ProductImage.jsx';
 import ProductCard from '../components/ProductCard.jsx';
+import CustomisePiece from '../components/CustomisePiece.jsx';
 import QtyControl from '../components/QtyControl.jsx';
 import { Loader, ErrorBox } from '../components/States.jsx';
 import { useFetch } from '../hooks/useFetch.js';
@@ -150,6 +151,7 @@ export default function ProductDetail() {
               </div>
             )}
 
+            <CustomisePiece key={p.id} product={p} />
             <ul className="assurances">
               {warranty && <li>{warranty}</li>}
               <li>Prepaid orders only</li>
