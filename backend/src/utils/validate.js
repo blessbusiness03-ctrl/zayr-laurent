@@ -1,3 +1,4 @@
+import { cleanHero } from './hero.js';
 export const PHONE_RE = /^[6-9]\d{9}$/;          // Indian mobile number
 const PINCODE_RE = /^[1-9]\d{5}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -92,6 +93,7 @@ function cleanDetails(d, errors) {
   if (d === undefined || d === null) return {};
   if (typeof d !== 'object' || Array.isArray(d)) { errors.push('Jewellery details are in an invalid format.'); return {}; }
   const out = {};
+  if (d.hero) out.hero = cleanHero(d.hero, errors);
   for (const [k, max] of Object.entries(DETAIL_TEXT)) {
     const v = str(d[k]);
     if (!v) continue;

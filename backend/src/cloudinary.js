@@ -23,3 +23,13 @@ export function uploadImage(source, { folder = 'products' } = {}) {
     stream.end(source);
   });
 }
+
+export function uploadModel(buffer, extension) {
+  return new Promise((resolve,reject)=>{
+    const stream=cloudinary.uploader.upload_stream({
+      resource_type:'raw',folder:config.cloudinaryFolder+'/hero',
+      public_id:crypto.randomUUID()+'.'+extension,overwrite:false
+    },(error,result)=>error?reject(error):resolve(result.secure_url));
+    stream.end(buffer);
+  });
+}

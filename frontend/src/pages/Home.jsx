@@ -1,3 +1,4 @@
+import SignatureHero from '../components/SignatureHero.jsx';
 import Studio from '../components/Studio.jsx';
 import { useSaved } from '../components/Saved.jsx';
 import DesignCard from '../components/DesignCard.jsx';
@@ -22,7 +23,9 @@ export default function Home() {
   const recent = useSaved('zl-viewed');
   const occasions = [...new Set(live.flatMap(p => p.details?.occasions || []))];
   return <>
-    <Studio products={pieces} selected={design} onChoose={setDesign} />
+    {import.meta.env.VITE_SIGNATURE_HERO === 'true'
+      ? <SignatureHero products={pieces} study={import.meta.env.MODE === 'study' ? '/crimson-study.glb' : ''} />
+      : <Studio products={pieces} selected={design} onChoose={setDesign} />}
     <section className="catalogue-stage" id="collections"><div className="container lookbook">
       <div className="edit-heading"><h2>Designs to <em>customise</em></h2><Link to="/shop" className="browse-all">View all &rarr;</Link></div>
       {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> :

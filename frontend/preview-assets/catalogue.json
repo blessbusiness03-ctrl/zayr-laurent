@@ -1,0 +1,57 @@
+[
+  {
+    "id": "p-717269c845",
+    "name": "Golden Royale 2-Piece Bracelet Set",
+    "slug": "golden-royale-2-piece-bracelet-set",
+    "price": 499,
+    "stock": 10,
+    "sku": "ZL-AL-BR-CHG-02",
+    "details": {
+      "colours": [
+        "Light Gold"
+      ],
+      "size": "Adjustable"
+    },
+    "material": "Alloy",
+    "featured": false,
+    "images": [
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795850889/zayr-laurent/products/axru48mhuw2r95tqwyjb.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795850900/zayr-laurent/products/ho4chbx9rksrt7b0tkzp.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795852121/zayr-laurent/products/tbkytha6bpqewmj6nfsm.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795851149/zayr-laurent/products/z8aofhvfhr3knswp3e4c.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795851149/zayr-laurent/products/it7pstfthpwl15d5035w.png"
+    ],
+    "image": "https://res.cloudinary.com/meoqg0bo/image/upload/v1795850889/zayr-laurent/products/axru48mhuw2r95tqwyjb.png",
+    "status": "active",
+    "jewelleryType": "artificial",
+    "description": ""
+  },
+  {
+    "id": "preview-crimson",
+    "name": "Crimson Royale 8-Piece Collection",
+    "slug": "crimson-royale-8-piece-collection",
+    "price": 999,
+    "stock": 10,
+    "featured": true,
+    "details": {
+      "colours": [
+        "Red",
+        "Clear"
+      ],
+      "size": "Adjustable"
+    },
+    "images": [
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795713469/zayr-laurent/products/otu7s3lqiqhu2o6xxbpk.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795713549/zayr-laurent/products/fogbdkralniffycreqer.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795713469/zayr-laurent/products/bjpec9cq3csnolbjr404.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795713549/zayr-laurent/products/vp6pzkvhnogzobjbjuld.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795713469/zayr-laurent/products/wqdu7sszyiocqiddonzu.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795713549/zayr-laurent/products/ofjyckxnpumjgmjunq8e.png",
+      "https://res.cloudinary.com/meoqg0bo/image/upload/v1795713549/zayr-laurent/products/jcqcsjwniqvb0tpcyrwq.png"
+    ],
+    "image": "https://res.cloudinary.com/meoqg0bo/image/upload/v1795713469/zayr-laurent/products/otu7s3lqiqhu2o6xxbpk.png",
+    "status": "active",
+    "jewelleryType": "artificial",
+    "description": ""
+  }
+]

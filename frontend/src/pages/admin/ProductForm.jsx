@@ -1,3 +1,4 @@
+import HeroEditor from '../../components/admin/HeroEditor.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api/client.js';
@@ -135,6 +136,7 @@ export default function ProductForm() {
     setErrors(errs);
     if (errs.length) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
 
+    if (status==='active' && form.details?.hero && !window.confirm('Approve the product, hero artwork and available combinations for publication?')) return;
     const payload = {
       ...form,
       status,
@@ -145,7 +147,7 @@ export default function ProductForm() {
       // Fine: clear the artificial details
       ...(isArtificial
         ? { material: artificialMaterial(d), purity: '' }
-        : { details: {} }),
+        : { details: { hero: d.hero } }),
     };
     setSaving(true);
     try {
@@ -243,6 +245,7 @@ export default function ProductForm() {
           </section>
 
           <section className="card">
+            <HeroEditor form={form} update={change=>setForm(f=>({...f,details:{...f.details,hero:change(f.details?.hero||{})}}))}/>
             <h3 className="card-title">Price &amp; Stock</h3>
             <div className="grid-3">
               <label>Selling price (₹) *

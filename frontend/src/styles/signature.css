@@ -1,0 +1,133 @@
+.signature {
+  --ivory:#faf7f2; --golden:#d4af75; --mist:#dcc6f5;
+  isolation:isolate; position:relative; container-type:inline-size; color:var(--ivory);
+  background:#0d0b14; font-family:Poppins,Arial,sans-serif; font-weight:400;
+  transition:background 1s; overflow:clip;
+}
+.signature::before,.signature::after,.sig-dust { position:absolute; inset:0; content:''; z-index:-1; pointer-events:none }
+.signature::before {
+  background:radial-gradient(ellipse 48% 74% at 73% 44%,color-mix(in srgb,var(--tone),#dcc6f5 16%),var(--tone) 32%,transparent 94%),linear-gradient(118deg,#0d0b14 0%,#211329 68%,#0d0b14);
+  animation:sig-breathe 13s ease-in-out infinite alternate;
+}
+.signature::after { background:radial-gradient(ellipse 26% 45% at var(--lamp,70% 40%),#ffe2b111,transparent),linear-gradient(115deg,transparent 35%,#f3cfab06 50%,transparent 64%); }
+.sig-dust i { position:absolute; border-radius:50%; width:2px; height:2px; background:#ffe0ab; box-shadow:0 0 7px #d4af75; animation:sig-drift 14s linear infinite alternate }
+.sig-inner {
+  width:92%; max-width:1640px; margin:auto; display:grid; grid-template-columns:43% 57%;
+  align-items:center; min-height:90svh; padding-block:30px 72px;
+}
+.sig-copy { position:relative; z-index:1; padding-left:5%; text-align:left }
+.sig-kicker { display:flex; gap:15px; align-items:center; font-size:clamp(.65rem,.78cqw,.82rem); letter-spacing:.25em; text-transform:uppercase; color:#e8c994 }
+.sig-kicker::before { content:''; width:36px; height:1px; background:var(--golden) }
+.signature h1 { font:500 clamp(3rem,5.2cqw,6rem)/1.08 'Playfair Display',Georgia,serif; letter-spacing:-.053em; margin:26px 0; color:inherit; text-wrap:balance; overflow-wrap:anywhere; animation:sig-reveal .85s both }
+.signature h1 em { display:block; font:italic 400 .73em/1.15 'Cormorant Garamond',Georgia,serif; letter-spacing:-.032em; margin-top:8px; color:#e7d2f1 }
+.sig-description { max-width:39ch; line-height:1.8; color:#e3dce3; font-size:clamp(.94rem,1.11cqw,1.16rem); animation:sig-reveal .8s .08s both }
+.sig-price { font:500 clamp(1.65rem,2.1cqw,2.4rem) 'Playfair Display',Georgia,serif; margin:25px 0 9px; font-variant-numeric:lining-nums }
+.sig-support { font-size:.84rem; color:#c6bccd; line-height:1.7; max-width:44ch }
+.sig-actions,.sig-tools,.sig-nav { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+.sig-actions { margin-top:30px; animation:sig-reveal .68s .14s both }
+.signature .sig-primary,.signature .sig-secondary {
+  border:1px solid #dac8b766; border-radius:3px; padding:16px clamp(12px,1.55cqw,28px); color:white;
+  font:500 clamp(.67rem,.79cqw,.8rem) Poppins,sans-serif; text-transform:uppercase; letter-spacing:.115em;
+  display:inline-flex; align-items:center; justify-content:center; min-height:50px;
+  transition:translate .24s,background .35s,border-color .3s,box-shadow .3s; cursor:pointer
+}
+.signature .sig-primary { background:#efd7ae; color:#23151a }
+.signature .sig-primary:hover { background:#ffebc8; box-shadow:0 7px 34px #e5b77630 }
+.sig-secondary:hover { border-color:#e8c994; background:#d4af7510 }
+.sig-stage { text-align:center; min-width:0; position:relative }
+.sig-view { display:grid; justify-items:center; align-content:center; gap:8px; width:100%; position:relative }
+.sig-object { width:100%; height:clamp(420px,min(52cqw,65svh),840px); position:relative; touch-action:pan-y pinch-zoom }
+.sig-object::before { content:''; position:absolute; inset:90% 16% 1%; background:radial-gradient(ellipse,#09050ada,transparent 68%); filter:blur(9px) }
+.sig-canvas,.sig-photo { position:absolute; inset:0; width:100%; height:100%; display:block }
+.sig-canvas { opacity:0; pointer-events:none }
+.has-model .sig-canvas { opacity:1; pointer-events:auto; animation:sig-fade 1.1s both }
+.sig-photo.img-wrap { background:none; overflow:visible; user-select:none }
+.sig-photo img { object-fit:contain; pointer-events:none; mask-image:radial-gradient(ellipse 70% 70%,#000 56%,transparent 100%); animation:sig-fade .65s both }
+.sig-tools { justify-content:center }
+.signature button { cursor:pointer }
+.sig-tools button,.sig-nav button,.sig-options button,.sig-hot {
+  color:inherit; border:1px solid #f7e6d438; background:#17111e75; font:400 .8rem Poppins,sans-serif;
+  min-width:42px; min-height:42px; padding:9px 14px; border-radius:30px; backdrop-filter:blur(12px);
+}
+.sig-tools button:hover,.sig-nav button:hover,.sig-hot:hover,.sig-options button[aria-pressed=true] { border-color:#eac890; color:#ffdfa5 }
+.sig-tools button:only-child { padding-inline:22px; letter-spacing:.06em }
+.sig-view small,.study-label { color:#dacdda; font-size:.72rem }
+.study-label { display:block; margin-top:5px; color:#f0cfa4 }
+.sig-hot { position:absolute; right:9%; top:24%; font-size:1.3rem; padding:0 }
+.sig-info { position:absolute; right:5%; top:calc(24% + 48px); padding:14px; max-width:80%; font-size:.8rem; background:#140e1ee8; border:1px solid #ddc19766; border-radius:10px }
+.sig-full { position:fixed; inset:0; background:radial-gradient(ellipse,var(--tone),#0d0b14 72%); z-index:110; height:100dvh }
+.sig-full .sig-object { height:76dvh }
+body:has(.sig-full) .header { visibility:hidden }
+.sig-inspect { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; touch-action:pinch-zoom }
+.sig-nav { position:absolute; bottom:4%; left:max(6.1%,calc(50% - 785px)); font-size:.76rem; font-variant-numeric:tabular-nums }
+.sig-progress { width:100px; height:1px; background:#ead7bd47 }
+.sig-progress i { display:block; background:#f5d79d; height:100%; transform-origin:left }
+.sig-progress .run { animation:sig-progress 8.5s linear both }
+.sig-options { margin-top:18px; font-size:.8rem }
+.sig-options button { margin:6px 5px 0 0 }
+.sig-options i { display:inline-block; width:16px; height:16px; border-radius:50%; vertical-align:middle; border:1px solid #fff8; margin-right:7px }
+.sig-empty { display:grid; place-content:center; min-height:90svh; text-align:center }
+.signature.still::before,.signature.still .sig-dust i { animation-play-state:paused }
+.signature.no-motion *,.signature.no-motion::before { animation:none!important; transition:none!important }
+.signature.no-motion .sig-dust { opacity:.28 }
+.sig-inner.departing { animation:sig-away .33s ease-in both }
+@keyframes sig-away { to { opacity:0; transform:perspective(1400px) translateX(calc(-5% * var(--way))) rotateY(calc(-8deg * var(--way))) } }
+@keyframes sig-progress { from { transform:scaleX(0) } }
+@keyframes sig-reveal { from { opacity:.05; transform:translateY(18px) } }
+@keyframes sig-fade { from { opacity:.1; transform:scale(.95) } }
+@keyframes sig-drift { from { transform:translateY(35px);opacity:.1 } to { transform:translateY(-65px);opacity:.6 } }
+@keyframes sig-breathe { to { transform:scale(1.12) translateX(-2%) } }
+@container (max-width:850px) {
+ .sig-inner { display:flex; flex-direction:column; min-height:auto; padding:12px 0 22px }
+ .sig-stage { order:-1; width:100% }
+ .sig-object { height:min(76cqw,32svh); min-height:220px }
+ .sig-copy { padding:0; text-align:center; margin-top:12px }
+ .sig-kicker,.sig-actions { justify-content:center }
+ .sig-kicker { font-size:.59rem }
+ .sig-kicker::before { display:none }
+ .signature h1 { font-size:clamp(2.4rem,9cqw,3.1rem); margin:10px 0 12px }
+ .signature h1 em { margin-top:4px }
+ .sig-price { margin:10px 0 4px; font-size:1.5rem }
+ .sig-description,.sig-support { margin-inline:auto; font-size:.79rem; line-height:1.55 }
+ .sig-support { font-size:.73rem }
+ .sig-actions { gap:8px; margin-top:16px }
+ .signature .sig-primary,.signature .sig-secondary { padding:12px 10px; letter-spacing:.045em; font-size:.62rem; min-height:44px }
+ .sig-nav { position:static; justify-content:center; padding-bottom:24px }
+ .sig-view { gap:4px }
+ .sig-full .sig-object { height:72dvh }
+}
+
+.sig-compare { border:0; color:#e7d2f1; background:none; text-decoration:underline; text-underline-offset:4px; padding:5px 10px; font-size:.76rem }
+.signature:has(.sig-full) { z-index:200; overflow:visible; container-type:normal }
+.signature:has(.sig-full) .sig-nav,.signature:has(.sig-full) .sig-copy { visibility:hidden }
+.sig-stage:has(.sig-full) { z-index:201 }
+@container (max-width:850px) {
+ .sig-view small:not(.study-label) {display:none}
+ .sig-stage:has(.study-label) .study-label {font-size:.64rem;margin:0}
+ .sig-view:not(.sig-full) .sig-tools:has(button:only-child) {position:relative}
+}
+
+.hero-editor summary { cursor:pointer;font-weight:600 }
+.hero-editor label,.hero-editor p,.hero-editor fieldset {display:block;margin-block:12px}
+.hero-editor fieldset {padding:12px;border:1px solid #d9d1dd}
+.hero-dialog { margin:auto; width:96vw; max-height:96dvh; border:none; background:#faf7f2 }
+.hero-dialog::backdrop {background:#130b1dcc}
+.hero-dialog>div:first-child {position:sticky;top:0;background:white;z-index:3;display:flex;gap:8px;padding:10px}
+.hero-dialog button.btn {padding:8px;font-size:.75rem}
+
+.sig-canvas { cursor:grab }
+.sig-canvas:active { cursor:grabbing }
+.sig-stage:has(.sig-full) .study-label { display:none }
+@media(max-width:850px){
+ .sig-full .sig-object { height:70dvh }
+ .signature .sig-full small { display:block }
+}
+
+.sig-photos { display:flex; justify-content:center }
+.sig-photos button { width:30px; height:36px; border:0; background:none }
+.sig-photos button::after { content:''; display:block; margin:auto; background:#ffffff6e; border-radius:10px; height:6px; width:6px }
+.sig-photos button[aria-pressed=true]::after { background:var(--golden); width:20px }
+@media(prefers-reduced-motion:no-preference) {
+ .sig-secondary { background:linear-gradient(#d4af75,#d4af75) left bottom/0% 1px no-repeat }
+ .sig-secondary:hover { background-size:100% 1px }
+}

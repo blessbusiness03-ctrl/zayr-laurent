@@ -87,6 +87,11 @@ export const api = {
     saveCategory: (key, id, data) => request(`/admin/categories/${enc(id)}`, { method: 'PUT', body: data, adminKey: key }),
     deleteCategory: (key, id) => request(`/admin/categories/${enc(id)}`, { method: 'DELETE', adminKey: key }),
 
+    uploadModel: (adminKey,file) => {
+      const body=new FormData();
+      body.append('model',file);
+      return request('/admin/uploads/model',{method:'POST',adminKey,body});
+    },
     upload: (key, files) => {
       const form = new FormData();
       [...files].forEach(f => form.append('images', f));

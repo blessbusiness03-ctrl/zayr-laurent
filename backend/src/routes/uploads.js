@@ -1,8 +1,9 @@
+import { checkModel } from '../utils/hero.js';
 import { Router } from 'express';
 import multer from 'multer';
 import { config } from '../config.js';
 import { MAX_IMAGES } from '../utils/validate.js';
-import { cloudinaryReady, uploadImage } from '../cloudinary.js';
+import { cloudinaryReady, uploadImage, uploadModel } from '../cloudinary.js';
 
 const router = Router();
 
@@ -43,6 +44,19 @@ router.post('/', (req, res, next) => {
       console.error('✗ Cloudinary upload fail:', e.message || e);
       res.status(502).json({ error: 'The photo could not be uploaded. Please try again shortly.' });
     }
+  });
+});
+
+const receiveModel = multer({storage:multer.memoryStorage(),limits:{fileSize:10*1024*1024,files:1}}).single('model');
+router.post('/model',(req,res)=>{
+  if(!cloudinaryReady())return res.status(503).json({error:'Cloudinary is not configured.'});
+  receiveModel(req,res,async err=>{
+    const ext=req.file?.originalname.split('.').pop().toLowerCase();
+    if(err || !['gltf','glb'].includes(ext))return res.status(400).json({error:'Choose a GLB or embedded GLTF up to 10 MB.'});
+    try {checkModel(req.file.buffer,ext);}
+    catch {return res.status(400).json({error:'Use a self-contained glTF 2.0 model with embedded assets.'});}
+    try {res.status(201).json({url:await uploadModel(req.file.buffer,ext)});}
+    catch {res.status(502).json({error:'Model upload failed. Check Cloudinary settings.'});}
   });
 });
 

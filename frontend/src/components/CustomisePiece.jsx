@@ -4,7 +4,7 @@ import { api } from '../api/client.js';
 
 export default function CustomisePiece({ product, design, onRemove }) {
   const panel = useRef(null);
-  const { hash, key } = useLocation();
+  const { hash, key, state } = useLocation();
   useEffect(() => {
     if (!product || hash !== '#customise') return;
     const element = panel.current;
@@ -15,7 +15,7 @@ export default function CustomisePiece({ product, design, onRemove }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [hash, key, product?.id]);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(product && typeof state?.signatureRequest === 'string' ? state.signatureRequest : '');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
