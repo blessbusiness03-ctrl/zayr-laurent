@@ -1,3 +1,4 @@
+import { useSlides } from '../hooks/useSlides.js';
 import { useState, useEffect, useRef } from 'react';
 import ProductImage from './ProductImage.jsx';
 import { Link } from 'react-router-dom';
@@ -89,6 +90,12 @@ export default function Studio({ products, selected, onChoose }) {
     setId(products[(i+products.length)%products.length].id);
     setIndex(0);
   }
+  const multiple = products.length > 1;
+  const autoplay = multiple || item?.images?.length > 1;
+  const slides = useSlides(!concept && autoplay, () => {
+    if (multiple) selectProduct(position + 1);
+    else setIndex(i => (i + 1) % item.images.length);
+  }, 5500);
   if (concept) return <>
     <button className="return-gallery" onClick={()=>setConcept(false)}> &larr; Back to our jewellery</button>
     <Concept selected={selected} onChoose={onChoose} />
@@ -99,11 +106,12 @@ export default function Studio({ products, selected, onChoose }) {
   const current = index % photos.length;
   const move = step => setIndex((current + step + photos.length) % photos.length);
   const path = '/product/' + item.slug;
-  return <section className="atelier real-studio">
+  const playback = <button {...slides.controls} aria-label={slides.paused ? 'Play slideshow' : 'Pause slideshow'}>{slides.paused ? 'Play' : 'Pause'}</button>;
+  return <section className="atelier real-studio" {...slides.region}>
     <div className="container atelier-grid">
       <div className="intro">
         <p className="kicker">Zayr Laurent / Custom jewellery</p>
-        <h1 aria-live="polite">{item.name}</h1>
+        <h1 aria-live={slides.paused ? "polite" : "off"}>{item.name}</h1>
         <p>{item.stock < 1 && <strong>Sold out. </strong>}Choose a piece and tell us which colours, details or sizes you would like to change.</p>
       </div>
       <div className="display-case">
@@ -126,16 +134,18 @@ export default function Studio({ products, selected, onChoose }) {
         </div>
         {photos.length>1 && <div className="viewer-actions">
           <button onClick={()=>move(-1)} aria-label="Previous photo">&larr;</button>
-          <span aria-live="polite">Photo {current+1} of {photos.length}</span>
+          <span aria-live={slides.paused ? "polite" : "off"}>Photo {current+1} of {photos.length}</span>
           <button onClick={()=>move(1)} aria-label="Next photo">&rarr;</button>
+          {!multiple && playback}
         </div>}
       </div>
       <div className="choices">
         {products.length>1 && <div className="product-picker">
           <div className="viewer-actions">
             <button aria-label="Previous product" onClick={()=>selectProduct(position-1)}>&larr;</button>
-            <span aria-live="polite">Product {position+1} of {products.length}</span>
+            <span aria-live={slides.paused ? "polite" : "off"}>Product {position+1} of {products.length}</span>
             <button aria-label="Next product" onClick={()=>selectProduct(position+1)}>&rarr;</button>
+            {playback}
           </div>
           <div className="pick-set" ref={strip}>{products.map((p,i)=>
           <button key={p.id} aria-label={p.name} title={p.name} aria-pressed={item.id===p.id}

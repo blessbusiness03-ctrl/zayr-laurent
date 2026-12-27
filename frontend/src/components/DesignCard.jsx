@@ -1,15 +1,17 @@
+import { useSlides } from '../hooks/useSlides.js';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ProductImage from './ProductImage.jsx';
 import { Heart } from './Saved.jsx';
 import { rupee } from '../utils/format.js';
 
-export default function DesignCard({ product }) {
+export default function DesignCard({ product, order }) {
   const [index, setIndex] = useState(0);
   const touch = useRef(null);
   const photos = product.images?.length ? product.images : [product.image];
   const path = '/product/' + product.slug;
   const current = index % photos.length;
+  const slides = useSlides(photos.length > 1, () => setIndex(i => (i+1)%photos.length), 4600 + (order % 3)*850);
   function tilt(e) {
     if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -29,7 +31,7 @@ export default function DesignCard({ product }) {
       setIndex((current + photos.length + (dx<0 ? 1 : -1)) % photos.length);
     }
   }
-  return <article className="design-card" onPointerMove={tilt}>
+  return <article className="design-card" {...slides.region} onPointerMove={tilt}>
     <div className="design-shell">
       <div className="design-media">
         <div className="design-frame" onTouchStart={e=>{touch.current=e.touches[0];}} onTouchEnd={swipe}>
@@ -37,7 +39,9 @@ export default function DesignCard({ product }) {
             <ProductImage key={photos[current]} src={photos[current]} alt={product.name + ', photo ' + (current+1)} width={1000} />
           </Link>
           <Heart product={product} />
-          {photos.length>1 && <span className="frame-number" aria-live="polite">{current+1} / {photos.length}</span>}
+          {photos.length>1 && <button className="frame-number" {...slides.controls} aria-label={(slides.paused ? 'Play' : 'Pause') + ' photos of ' + product.name}>
+            <span aria-hidden="true">{slides.paused ? <>&#9654;</> : <>&#10074;&#10074;</>}</span> {current+1} / {photos.length}
+          </button>}
         </div>
         {photos.length>1 && <div className="design-reel" role="group" aria-label={product.name + ' photos'}>
           {photos.map((src,i)=><button key={src+i} aria-label={'Show photo '+(i+1)} aria-pressed={current===i} onClick={()=>setIndex(i)}>

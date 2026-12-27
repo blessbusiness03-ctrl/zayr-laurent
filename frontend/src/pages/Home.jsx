@@ -26,7 +26,7 @@ export default function Home() {
     <section className="catalogue-stage" id="collections"><div className="container lookbook">
       <div className="edit-heading"><h2>Designs to <em>customise</em></h2><Link to="/shop" className="browse-all">View all &rarr;</Link></div>
       {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> :
-        <div className="looks">{pieces.map(p => <DesignCard key={p.id} product={p} />)}</div>}
+        <div className="looks">{pieces.map((p,i) => <DesignCard order={i} key={p.id} product={p} />)}</div>}
       {live.length > 0 && <nav className="look-links" aria-label="More designs">
         {live.some(p => p.price < 499) && <Link to="/shop?edit=budget">Under &#8377;499</Link>}
         {live.some(p => /^best ?seller$/i.test(p.tag)) && <Link to="/shop?edit=best">Best sellers</Link>}

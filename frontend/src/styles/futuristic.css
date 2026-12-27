@@ -230,7 +230,7 @@ body { font-weight:400 }
 }
 .design-frame .save-design { right:12px; top:12px; width:44px; height:44px }
 .design-frame .save-design[aria-pressed=true] { color:#fac8ea }
-.frame-number { left:14px; bottom:14px; padding:5px 13px; font:500 .74rem var(--sans); pointer-events:none }
+.frame-number { left:14px; bottom:14px; padding:5px 13px; font:500 .74rem var(--sans); pointer-events:auto; cursor:pointer; min-height:38px }
 .design-reel { display:flex; flex-direction:column; gap:5px; width:11%; align-self:stretch }
 .design-media:has(.design-reel) { aspect-ratio:1.15 }
 .design-media:has(.design-reel) .design-frame { align-self:center }
@@ -265,4 +265,11 @@ body { font-weight:400 }
  .design-reel button { width:clamp(44px,14%,62px) }
  .design-info { padding:12px 6px 7px }
  .design-actions { margin-top:12px }
+}
+
+.frame-number span { font-size:.68rem; margin-right:6px }
+
+@media(prefers-reduced-motion:no-preference) {
+ .main-shot, .design-frame .img-wrap { animation:slide-photo .55s cubic-bezier(.2,.75,.25,1) }
+ @keyframes slide-photo { from { opacity:.45; transform:translateX(6%) rotateY(-8deg) } to { opacity:1; transform:none } }
 }
