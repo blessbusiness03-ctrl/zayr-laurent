@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import SocialContacts from '../components/SocialContacts.jsx';
-import ProductImage from '../components/ProductImage.jsx';
 import { Loader, ErrorBox } from '../components/States.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -20,7 +19,6 @@ export default function Home() {
   const pieces = products.data || [];
   const recent = useSaved('zl-viewed');
   const live = pieces.filter(p => p.stock > 0);
-  const hero = live.find(p => p.featured) || live[0];
   const occasions = [...new Set(live.flatMap(p => p.details?.occasions || []))];
   const groups = [
     ['Best sellers', live.filter(p => /^best ?seller$/i.test(p.tag))],
@@ -29,31 +27,18 @@ export default function Home() {
     ['Recently viewed', recent.map(id => live.find(p => p.id === id)).filter(Boolean)]
   ];
   return <>
-    <section className="boutique-hero"><div className="container boutique-grid">
-      <div className="boutique-copy"><p className="eyebrow">Zayr Laurent &middot; Custom jewellery</p>
-        <h1>Your idea,<br /><em>made to wear.</em></h1>
-        <p>A name pendant, earrings to match your outfit or a bracelet in your size. Tell us what you have in mind for a personal quote.</p>
+    <section className="studio-hero" aria-labelledby="studio-title">
+      <img src="/custom-jewellery.jpg" alt="" fetchpriority="high" width="2022" height="778" />
+      <div className="studio-copy">
+        <p className="eyebrow">Custom jewellery</p>
+        <h1 id="studio-title">Your idea,<br /><em>made to wear.</em></h1>
+        <p>Choose your colours, finish and fit. Share your idea for a personal quote.</p>
         <div className="hero-btns">
           <a className="btn btn-gold" href="#customise">Design my jewellery</a>
-          <a className="btn btn-outline" href="/shop">Shop now</a>
+          <Link className="studio-shop" to="/shop">Shop designs &rarr;</Link>
         </div>
       </div>
-      <div className="boutique-visual">
-        {hero ? (
-          <Link to={'/product/' + hero.slug + '#customise'} className="boutique-photo">
-            <ProductImage src={hero.image} alt="" width={1000} priority />
-            <div className="boutique-caption">
-              <small>Design inspiration</small>
-              <h2>{hero.name.replace(/(\d+)-(?=piece)/ig, '$1\u2011')}</h2>
-              <span>Customise this design <span aria-hidden="true">&rarr;</span></span>
-            </div>
-          </Link>
-        ) : <div className="pearl-display" aria-hidden="true">
-          {Array.from({ length: 31 }, (_, i) => <i key={i} style={{ transform: 'rotate(' + (i-15)*6 + 'deg)' }} />)}
-          <b>&#10023;</b>
-        </div>}
-      </div>
-    </div></section>
+    </section>
     <section className="container design-request" id="customise">
       <div>
         <p className="eyebrow">Custom jewellery</p>
