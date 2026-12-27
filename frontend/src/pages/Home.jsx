@@ -1,3 +1,4 @@
+import Studio from '../components/Studio.jsx';
 import { Heart, useSaved } from '../components/Saved.jsx';
 import ProductImage from '../components/ProductImage.jsx';
 import { useState } from 'react';
@@ -14,6 +15,7 @@ import CustomisePiece from '../components/CustomisePiece.jsx';
 
 export default function Home() {
   useSEO({ fullTitle: SITE.defaultTitle, path: '/', jsonLd: [storeSchema()] });
+  const [design, setDesign] = useState(null);
   const products = useFetch(() => api.products(), []);
   const pieces = products.data || [];
   const live = pieces.filter(p => p.stock > 0);
@@ -21,19 +23,7 @@ export default function Home() {
   const occasions = [...new Set(live.flatMap(p => p.details?.occasions || []))];
   const featured = live.find(p => p.slug === 'golden-royale-2-piece-bracelet-set');
   return <>
-    <section className="studio-hero" aria-labelledby="studio-title">
-      <img src="/golden-royale.webp" alt="Golden Royale beaded bracelets worn as a pair" fetchpriority="high" />
-      <div className="studio-copy">
-        <p className="eyebrow">Custom jewellery</p>
-        <h1 id="studio-title">Made to match<br /><em>your outfit.</em></h1>
-        <p>Share a link to your outfit. We will suggest bead colours and a finish to go with it.</p>
-        <div className="hero-btns">
-          <a className="btn" href="#customise">Request a custom design</a>
-          <Link className="studio-shop" to="/shop">Shop all jewellery</Link>
-        </div>
-      </div>
-      {featured && <Link className="worn-link" to={'/product/' + featured.slug}>Golden Royale bracelets &nearr;</Link>}
-    </section>
+    <Studio selected={design} onChoose={setDesign} />
     <section className="container lookbook" id="collections">
       <div className="edit-heading"><h2>Designs to customise</h2><Link to="/shop" className="text-link">View all</Link></div>
       {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> :
@@ -64,7 +54,7 @@ export default function Home() {
         <p>Tell us the piece, colour and size. If you need it for an occasion, include the date so we can check the timing.</p>
         <p>We will call to discuss the design and price. There is no charge for a quote.</p>
       </div>
-      <CustomisePiece />
+      <CustomisePiece design={design} onRemove={() => setDesign(null)} />
     </section>
     <section className="container narrow studio-faq" id="about">
       <h2>Custom order questions</h2>

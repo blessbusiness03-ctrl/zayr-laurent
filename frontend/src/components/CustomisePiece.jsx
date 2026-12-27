@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '../api/client.js';
 
-export default function CustomisePiece({ product }) {
+export default function CustomisePiece({ product, design, onRemove }) {
   const panel = useRef(null);
   const { hash, key } = useLocation();
   useEffect(() => {
@@ -23,13 +23,13 @@ export default function CustomisePiece({ product }) {
     event.preventDefault();
     if (busy) return;
     const fields = new FormData(event.currentTarget);
-    if (!note.trim()) { setError('Describe the change you would like.'); return; }
+    if (!design && !note.trim()) { setError('Describe the change you would like.'); return; }
     setBusy(true); setError('');
     try {
       await api.sendEnquiry({
         name: fields.get('name'), phone: fields.get('phone'), interest: 'Jewellery customisation',
         message: [
-          product ? product.name + ' (ID ' + product.id + ')' : 'Original design',
+          product ? product.name + ' (ID ' + product.id + ')' : design ? 'Bracelet preview: ' + design : 'Original design',
           note.trim(),
           fields.get('budget') && 'Budget: INR ' + fields.get('budget'),
           fields.get('reference') && 'Reference: ' + fields.get('reference')
@@ -42,10 +42,11 @@ export default function CustomisePiece({ product }) {
   const content = <>
     {sent ? <p role="status">Request received{product && <span> for {product.name}</span>}. We’ll contact you to confirm what’s possible, the price and delivery time before you order.</p> :
       <form onSubmit={submit}>
-        <label>Your customisation request
+        {design && <p className="design-selection">Bracelet &middot; {design} <button type="button" onClick={onRemove}>Remove</button></p>}
+        <label>{design ? 'Size and extra details (optional)' : 'Your customisation request'}
           <textarea className="input" rows="3" maxLength={420} value={note}
-            placeholder="I like the Golden Royale bracelets. Could you make a pair with green beads for a 6-inch wrist?"
-            onChange={e => setNote(e.target.value)} required />
+            placeholder={design ? 'My wrist measures 16 cm.' : 'Could you make green bracelets for a 6-inch wrist?'}
+            onChange={e => setNote(e.target.value)} required={!design} />
         </label>
         <div className="form-grid">
           <label>Budget in INR (optional)<input className="input" name="budget" type="number" min="1" max="99999999" placeholder="1500" /></label>
