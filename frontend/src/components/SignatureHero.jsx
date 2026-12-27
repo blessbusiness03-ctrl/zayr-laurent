@@ -38,7 +38,7 @@ export default function SignatureHero({ products, study='' }) {
   const sku=choice?.sku && products.find(p=>p.status==='active' && p.sku===choice.sku && p.stock>0);
   const product=sku||item;
   const photo=product?.images?.[picture??(sku?0:choice?.photo??config.photo??0)] || product?.image;
-  const draft=study && !choice && item?.slug==='crimson-royale-8-piece-collection';
+  const draft=study && !choice && !config.model && item?.slug==='crimson-royale-8-piece-collection';
   const model=draft?study:choice ? choice.model || sku?.details?.hero?.model : config.model;
   const motion=!reduced && config.animate!==false;
   const play=motion && visible && !paused && !panel && !explore && !focus;
@@ -117,7 +117,7 @@ export default function SignatureHero({ products, study='' }) {
             {product.images.map((src,i)=><button key={src} aria-label={'View photo '+(i+1)} aria-pressed={src===photo}
               onClick={()=>{setPicture(i);setPaused(true);}} />)}
           </div>}
-          {draft && !photoMode && <small className="study-label">3D study from reference photos &middot; Awaiting approval</small>}
+          {draft && !photoMode && <small className="study-label">Approximate 3D view &middot; See original photo for details</small>}
         </div>
       </div>
       <div className="sig-nav">
