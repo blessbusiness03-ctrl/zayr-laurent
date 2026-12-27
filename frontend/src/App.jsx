@@ -1,3 +1,4 @@
+import AdminReviews from './pages/admin/AdminReviews.jsx';
 import Policies from './pages/Policies.jsx';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="products/new" element={<ProductForm />} />
         <Route path="products/:id" element={<ProductForm />} />
         <Route path="categories" element={<AdminCategories />} />
+        <Route path="reviews" element={<AdminReviews />} />
         <Route path="enquiries" element={<AdminEnquiries />} />
       </Route>
     </Routes>

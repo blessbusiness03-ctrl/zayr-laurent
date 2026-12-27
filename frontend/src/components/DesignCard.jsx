@@ -1,3 +1,4 @@
+import { Rating } from './Reviews.jsx';
 import { useSlides } from '../hooks/useSlides.js';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -51,6 +52,7 @@ export default function DesignCard({ product, order }) {
       </div>
       <div className="design-info">
         <h3><Link to={path}>{product.name}</Link></h3>
+        <Rating product={product} />
         <div className="design-actions">
           <div><small>{product.stock > 0 ? 'As shown' : 'Sold out'}</small><strong>{rupee(product.price)}</strong></div>
           <Link to={path+'#customise'}>Customise <span aria-hidden="true">&#8599;</span></Link>

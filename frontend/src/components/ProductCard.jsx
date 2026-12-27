@@ -1,3 +1,4 @@
+import { Rating } from './Reviews.jsx';
 import { Heart } from './Saved.jsx';
 import { Link } from 'react-router-dom';
 import ProductImage from './ProductImage.jsx';
@@ -30,6 +31,7 @@ export default function ProductCard({ product: p, index = 0 }) {
       <div className="product-body">
         <small>{p.material}</small>
         <h4><Link to={`/product/${p.slug}`}>{p.name}</Link></h4>
+        <Rating product={p} />
         <div className="price">
           {rupee(p.price)}
           {p.mrp > p.price && <del>{rupee(p.mrp)}</del>}

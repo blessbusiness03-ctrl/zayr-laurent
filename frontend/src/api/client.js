@@ -61,9 +61,12 @@ export const api = {
   verifyPayment: (id, checkoutToken, payment) => request(`/orders/${enc(id)}/verify`, { method: 'POST', body: { checkoutToken, ...payment } }),
   submitUpi: (id, checkoutToken, reference) => request(`/orders/${enc(id)}/upi-reference`, { method: 'POST', body: { checkoutToken, reference } }),
   trackOrder: (id, phone) => request(`/orders/${enc(id)}${qs({ phone })}`),
+  rate: (id,body) => request('/products/'+enc(id)+'/reviews',{method:'POST',body}),
   sendEnquiry: payload => request('/enquiries', { method: 'POST', body: payload }),
 
   admin: {
+    reviews: adminKey => request('/admin/reviews',{adminKey}),
+    publish: (adminKey,id,approved) => request('/admin/reviews/'+enc(id),{adminKey,method:'PATCH',body:{approved}}),
     stats: key => request('/admin/stats', { adminKey: key }),
 
     orders: (key, params = {}) => request(`/admin/orders${qs(params)}`, { adminKey: key }),

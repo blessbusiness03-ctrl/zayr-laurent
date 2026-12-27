@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import StatusTimeline from '../components/StatusTimeline.jsx';
 import { api } from '../api/client.js';
@@ -56,7 +57,7 @@ export default function TrackOrder() {
             <p className="mt-20"><strong>Payment:</strong> {order.paymentStatus === 'paid' ? 'Verified' : order.paymentStatus === 'verification_pending' ? 'UPI reference awaiting seller verification. Do not pay again.' : order.paymentStatus === 'refund_required' ? 'Refund required. Please contact the store.' : 'Awaiting payment'}</p>
             <hr />
             {order.items.map(i => (
-              <div className="summary-row" key={i.productId}><span>{i.name} × {i.qty}</span><span>{rupee(i.lineTotal)}</span></div>
+              <div className="summary-row" key={i.productId}><span>{i.name}{order.status === 'delivered' && i.slug && <><br/><Link className="text-link" to={'/product/'+i.slug+'#reviews'}>Rate this product</Link></>} × {i.qty}</span><span>{rupee(i.lineTotal)}</span></div>
             ))}
             <div className="summary-row total"><span>Total</span><span>{rupee(order.totals.total)}</span></div>
             <p className="muted-sm mt-10">Order date: {formatDate(order.createdAt)}</p>

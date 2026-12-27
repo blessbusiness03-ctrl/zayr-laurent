@@ -9,6 +9,8 @@ export function productFromRow(r) {
     id: r.id,
     slug: r.slug,
     sku: r.sku,
+    ratingCount: Number(r.rating_count || 0),
+    rating: Number(r.rating || 0),
     name: r.name,
     category: r.category,
     material: r.material,

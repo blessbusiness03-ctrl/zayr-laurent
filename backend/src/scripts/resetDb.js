@@ -13,7 +13,7 @@ const { pool, tx, initDb, insertSeed } = await import('../db.js');
 
 await initDb(); // tables pakka bani hon
 await tx(async client => {
-  await client.query('TRUNCATE orders, enquiries, products, categories');
+  await client.query('TRUNCATE product_reviews, orders, enquiries, products, categories');
   await insertSeed(client);
 });
 console.log('✓ Database reset:', new URL(config.databaseUrl).host);

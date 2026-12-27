@@ -142,4 +142,16 @@ router.get('/enquiries', ah(async (req, res) => {
   res.json(rows.map(enquiryFromRow));
 }));
 
+router.get('/reviews', ah(async (req,res) => {
+  const { rows } = await query(`SELECT r.id,p.name,r.stars,r.body,r.approved
+    FROM product_reviews r JOIN products p ON p.id=r.product_id
+    WHERE r.body<>'' ORDER BY r.created_at DESC`);
+  res.json(rows);
+}));
+router.patch('/reviews/:id', ah(async (req,res) => {
+  if (typeof req.body?.approved !== 'boolean') throw new HttpError(400,'Invalid review status.');
+  await query('UPDATE product_reviews SET approved=$1 WHERE id=$2',[req.body.approved, req.params.id]);
+  res.json({ok:true});
+}));
+
 export default router;

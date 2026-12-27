@@ -77,3 +77,14 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_reference text;
 CREATE UNIQUE INDEX IF NOT EXISTS orders_checkout_token_unique ON orders (checkout_token_hash);
 CREATE UNIQUE INDEX IF NOT EXISTS orders_gateway_unique ON orders (gateway_order_id);
 CREATE UNIQUE INDEX IF NOT EXISTS orders_payment_reference_unique ON orders (payment_reference) WHERE payment_reference IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS product_reviews (
+  id text PRIMARY KEY,
+  product_id text NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  order_id text NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  stars integer NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  body text NOT NULL DEFAULT '',
+  approved boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (product_id, order_id)
+);

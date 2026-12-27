@@ -1,3 +1,4 @@
+import Reviews, { Rating } from '../components/Reviews.jsx';
 import Delivery from '../components/Delivery.jsx';
 import { remember, Heart } from '../components/Saved.jsx';
 import { sizeHelp } from '../components/SocialContacts.jsx';
@@ -132,6 +133,7 @@ export default function ProductDetail() {
           <div className="pdp-info">
             {p.tag && <span className="pill">{p.tag}</span>}
             <div className="design-title"><h1>{p.name}</h1><Heart product={p} /></div>
+            <a href="#reviews"><Rating product={p} />Read or write a review &darr;</a>
             <div className="pdp-price">
               {rupee(p.price)}
               {p.mrp > p.price && <><del>{rupee(p.mrp)}</del><span className="off">{off}% OFF</span></>}
@@ -198,6 +200,7 @@ export default function ProductDetail() {
           </div>
         </div>
 
+        <Reviews key={p.id} product={p} />
         {related.data?.filter(r => r.id !== p.id && r.stock > 0).length > 0 && (
           <div className="mt-80">
             <div className="section-head"><h2>You May Also Like</h2></div>

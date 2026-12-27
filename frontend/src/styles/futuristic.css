@@ -273,3 +273,12 @@ body { font-weight:400 }
  .main-shot, .design-frame .img-wrap { animation:slide-photo .55s cubic-bezier(.2,.75,.25,1) }
  @keyframes slide-photo { from { opacity:.45; transform:translateX(6%) rotateY(-8deg) } to { opacity:1; transform:none } }
 }
+
+.rating { margin:8px 0; font-size:.86rem; font-weight:500 }
+.rating span { color:#976011 }
+.design-info .rating span { color:#ffda86 }
+.reviews { margin:48px 0; scroll-margin-top:96px; overflow-wrap:anywhere }
+.reviews article { border-top:1px solid var(--line); padding:18px 0 }
+.reviews details { margin-top:18px }
+.reviews summary { color:var(--gold); font-weight:500; cursor:pointer }
+.reviews form { display:grid; gap:14px; max-width:520px; margin-block:18px }

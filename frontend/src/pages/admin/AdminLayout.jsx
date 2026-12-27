@@ -13,6 +13,7 @@ const NAV = [
   { to: '/admin/orders', label: 'Orders', icon: '▤' },
   { to: '/admin/products', label: 'Products', icon: '◆' },
   { to: '/admin/categories', label: 'Categories', icon: '▦' },
+  { to: '/admin/reviews', label: 'Reviews', icon: '\u2605' },
   { to: '/admin/enquiries', label: 'Enquiries', icon: '✉' },
 ];
 
