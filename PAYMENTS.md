@@ -14,7 +14,7 @@ The server creates the Razorpay order using stored product prices, verifies the 
 
 ## Direct UPI / QR
 
-Set `UPI_ID` and `UPI_PAYEE_NAME` to the real merchant account. Optionally set `UPI_QR_URL` to an HTTPS image of the same merchant's verified QR. Confirm that scanning it pays the displayed UPI ID. The customer can also open a UPI app using the payment link or copy the displayed UPI ID. The payment screen shows the exact server-calculated total and order ID.
+Set `UPI_ID` and `UPI_PAYEE_NAME` to the real merchant account. The server generates a QR for each order using the same payment link. Confirm that scanning it pays the displayed UPI ID. The customer can also open a UPI app using the payment link or copy the displayed UPI ID. The payment screen shows the exact server-calculated total and order ID.
 
 Customers submit a 12-digit UPI reference. This sets `verification_pending`, not `paid`. In Admin → Orders, compare the amount and UTR with the actual credit in the merchant bank/UPI account, then select **Verify UPI**. A reference or screenshot alone is not proof. Rejecting an incorrect reference allows the customer to submit a corrected one from Checkout on the original browser. Do not ask for a second payment if money was already received.
 

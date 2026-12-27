@@ -1,3 +1,4 @@
+import { upiInstructions } from '../utils/upi.js';
 import { Router } from 'express';
 import { query, tx } from '../db.js';
 import { orderFromRow } from '../models.js';
@@ -112,9 +113,7 @@ router.post('/:id/payment', ah(async (req, res) => {
     if (row.status === 'cancelled' || row.payment_status !== 'unpaid') return { order };
     if (row.payment_method === 'UPI_MANUAL') {
       if (!paymentOptions().manualUpi) throw new HttpError(409, 'Manual UPI is currently unavailable.');
-      const p = config.payments;
-      const params = new URLSearchParams({ pa: p.upiId, pn: p.upiName, am: Number(row.totals.total).toFixed(2), cu: 'INR', tn: row.id });
-      return { order, upi: { id: p.upiId, name: p.upiName, uri: `upi://pay?${params}`, qrUrl: /^https:\/\//.test(p.upiQrUrl) ? p.upiQrUrl : '' } };
+      return { order, upi: await upiInstructions(config.payments, order) };
     }
     if (row.payment_method !== 'RAZORPAY') throw new HttpError(400, 'Unsupported payment method.');
     if (!row.gateway_order_id) {

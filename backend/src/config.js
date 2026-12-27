@@ -24,9 +24,8 @@ export const config = {
     razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
     razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
-    upiId: process.env.UPI_ID || '',
-    upiName: process.env.UPI_PAYEE_NAME || '',
-    upiQrUrl: process.env.UPI_QR_URL || '',
+    upiId: (process.env.UPI_ID || '').trim(),
+    upiName: (process.env.UPI_PAYEE_NAME || '').trim(),
   },
   pricing: {
     freeShippingMin: num(process.env.FREE_SHIPPING_MIN, 25000),
