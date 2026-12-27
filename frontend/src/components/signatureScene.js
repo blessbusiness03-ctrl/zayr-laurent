@@ -3,39 +3,61 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-function polishCrystals(model) {
-  model.traverse(({material:m})=>{
-    if(!m?.isMeshPhysicalMaterial || !['Red crystal','Clear crystal'].includes(m.name))return;
-    const red=m.name==='Red crystal';
-    m.color.set(red?0xaa0018:0xdce8f5);
+export function polishCrystals(model, crimson=false) {
+  const processed=new Map();
+  function polish(source) {
+    if(!source?.isMeshStandardMaterial)return source;
+    if(processed.has(source))return processed.get(source);
+    const label=source.name.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[^a-z]+/gi,' ');
+    const gem=/\b(crystals?|glass|diamonds?|gems?|gemstones?|ruby|rubies|sapphires?|emeralds?|zircon(?:ia)?|quartz|rhinestones?|amethyst|moissanite|topaz)\b/i;
+    if(/\b(gold|silver|metal|brass|platinum|chain|setting|prongs?)\b/i.test(label) ||
+       (!gem.test(label) && !(source.transmission>0 && source.metalness<.5)))return source;
+    const m=source.isMeshPhysicalMaterial?source:new T.MeshPhysicalMaterial();
+    if(m!==source){
+      T.MeshStandardMaterial.prototype.copy.call(m,source);
+      m.defines.PHYSICAL='';
+    }
+    processed.set(source,m);
+    if(crimson)m.color.set(m.name==='Red crystal'?0xaa0018:0xdce8f5);
+    const clear=Math.min(m.color.r,m.color.g,m.color.b)>.5;
     m.metalness=0;
     m.roughness=.045;
-    m.transmission=red?.34:.58;
+    m.transmission=clear?.58:.34;
+    m.ior=1.68;
     m.clearcoat=.32;
     m.clearcoatRoughness=.055;
     m.envMapIntensity=1.45;
-    // Approximate light returning from the back facets of each instanced bead.
+    // Only the built-in beads have known per-instance centres.
+    if(crimson)m.defines.CRIMSON_BEADS=1;
     m.onBeforeCompile=shader=>{
       shader.vertexShader='varying vec3 beadRadius;\n'+shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-         beadRadius = normalMatrix * mat3(instanceMatrix) * position;`);
+         #if defined(CRIMSON_BEADS) && defined(USE_INSTANCING)
+           beadRadius = normalMatrix * mat3(instanceMatrix) * position;
+         #else
+           beadRadius = vec3(0.);
+         #endif`);
       shader.fragmentShader='varying vec3 beadRadius;\n'+shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `#ifdef ENVMAP_TYPE_CUBE_UV
           vec3 insideRay = refract(-normalize(vViewPosition),normal,1.0/1.68);
-          vec3 radiusDir = normalize(beadRadius);
+          vec3 radiusDir = dot(beadRadius,beadRadius)>0.0 ? normalize(beadRadius) : normal;
           vec3 backFace = reflect(radiusDir,insideRay);
           vec3 bounce = reflect(insideRay,normalize(backFace + .65*(normal-radiusDir)));
           vec3 direction = inverseTransformDirection(bounce,viewMatrix);
           vec3 lightReturn = textureCubeUV(envMap,envMapRotation * direction,.065).rgb;
-          float clearBead = step(.5,diffuseColor.g);
+          float clearBead = step(.5,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));
           vec3 contrast = pow(clamp(lightReturn,0.0,3.0),vec3(1.65));
           outgoingLight = totalSpecular + (outgoingLight-totalSpecular)*mix(.38,.14,clearBead)
             + diffuseColor.rgb * contrast * mix(1.05,.46,clearBead);
         #endif
         #include <opaque_fragment>`);
     };
+    return m;
+  }
+  model.traverse(mesh=>{
+    if(mesh.isMesh)mesh.material=Array.isArray(mesh.material)?mesh.material.map(polish):polish(mesh.material);
   });
 }
 
@@ -143,7 +165,7 @@ export function mount(canvas, url, state, ready, fail) {
   });
   new GLTFLoader(manager).loadAsync(url).then(asset=>{
     if(disposed){release(asset.scene);return;}
-    if(/\/crimson-study(?:-[\w-]+)?\.glb$/.test(url))polishCrystals(asset.scene);
+    polishCrystals(asset.scene,/^\/assets\/crimson-study-[\w-]+\.glb$/.test(url));
     const box=new T.Box3().setFromObject(asset.scene);
     const size=box.getSize(new T.Vector3());
     const max=Math.max(size.x,size.y,size.z);
