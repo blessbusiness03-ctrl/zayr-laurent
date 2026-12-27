@@ -1,3 +1,4 @@
+import { delivery } from '../components/Delivery.jsx';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
@@ -35,7 +36,9 @@ export default function Checkout() {
   const [session, setSession] = useState(() => {
     try { return JSON.parse(localStorage.getItem(PAYMENT_SESSION)) || null; } catch { return null; }
   });
+  const [requested, setRequested] = useState(false);
   const options = settings.payments || {};
+  const requestOnly = settings.payments && !options.razorpay && !options.manualUpi;
   const selectedMethod = method || (options.razorpay ? 'RAZORPAY' : options.manualUpi ? 'UPI_MANUAL' : '');
   const available = selectedMethod === 'RAZORPAY' ? options.razorpay : options.manualUpi;
 
@@ -55,8 +58,18 @@ export default function Checkout() {
     localStorage.removeItem(PAYMENT_SESSION); localStorage.removeItem(CHECKOUT_TOKEN); setSession(null);
   }} />;
 
-  const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
+  const set = k => e => {
+    const value = e.target.value;
+    const area = k === 'pincode' && delivery(value);
+    setForm(f => ({ ...f, [k]: value, city: area?.city || f.city, state: area?.state || f.state }));
+  };
   const totals = estimateTotals(subtotal, settings);
+
+  if (requested) return <section className="section page-top container center" role="status">
+    <h2>Booking request received</h2>
+    <p>We will contact you on {form.phone} to confirm availability, delivery and payment. No stock has been reserved yet.</p>
+    <Link className="btn btn-gold mt-20" to="/shop">Continue shopping</Link>
+  </section>;
 
   if (items.length === 0) {
     return (
@@ -67,12 +80,29 @@ export default function Checkout() {
     );
   }
 
+  if (!settings.payments) return <div className="section container center" role="status">{settings.failed
+    ? <><p>Checkout settings could not load.</p><button className="btn btn-outline" onClick={settings.retry}>Try Again</button></>
+    : 'Loading checkout...'}</div>;
   const submit = async e => {
     e.preventDefault();
     setError('');
-    if (!available || submitting) return;
+    if (delivery(form.pincode).unsupported) { window.scrollTo(0, 0); return setError('Delivery is unavailable for this PIN code.'); }
+    if ((!requestOnly && !available) || submitting) return;
     setSubmitting(true);
     try {
+      if (requestOnly) {
+        const message = [
+          ...items.map(i => i.qty + ' x ' + i.name + (i.size ? ' / ' + i.size : '') + ' (' + i.slug + ')'),
+          'Delivery: ' + form.city + ', ' + form.state + ' ' + form.pincode,
+          notes.trim()
+        ].join('\n');
+        if (message.length > 1000) throw new Error('Please shorten your notes or split this request into smaller bookings.');
+        await api.sendEnquiry({ name: form.name, phone: form.phone, interest: 'Booking request', message });
+        setRequested(true);
+        clear();
+        window.scrollTo(0, 0);
+        return;
+      }
       let token = localStorage.getItem(CHECKOUT_TOKEN);
       if (!token) { token = crypto.randomUUID(); localStorage.setItem(CHECKOUT_TOKEN, token); }
       const order = await api.createOrder({
@@ -99,7 +129,7 @@ export default function Checkout() {
       <div className="container">
         <div className="section-head"><h2>Checkout</h2></div>
 
-        {error && <div className="alert">{error}</div>}
+        {error && <div role="alert" className="alert">{error}</div>}
 
         <form className="checkout-grid" onSubmit={submit}>
           <div className="panel">
@@ -107,8 +137,11 @@ export default function Checkout() {
             <div className="form-grid">
               <label>Full name*<input className="input" value={form.name} onChange={set('name')} required minLength={2} autoComplete="name" /></label>
               <label>Mobile number*<input className="input" type="tel" value={form.phone} onChange={set('phone')} required placeholder="10-digit mobile number" autoComplete="tel" /></label>
+              {!requestOnly && <>
               <label className="span-2">Email (for order updates)<input className="input" type="email" value={form.email} onChange={set('email')} autoComplete="email" /></label>
               <label className="span-2">Address*<textarea className="input" rows="3" value={form.address} onChange={set('address')} required minLength={8} autoComplete="street-address" /></label>
+              </>}
+              <label>PIN code*<input className="input" value={form.pincode} onChange={set('pincode')} required inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} autoComplete="postal-code" /></label>
               <label>City*<input className="input" value={form.city} onChange={set('city')} required autoComplete="address-level2" /></label>
               <label>State*
                 <select className="input" value={form.state} onChange={set('state')} required>
@@ -116,21 +149,21 @@ export default function Checkout() {
                   {STATES.map(s => <option key={s}>{s}</option>)}
                 </select>
               </label>
-              <label>PIN code*<input className="input" value={form.pincode} onChange={set('pincode')} required inputMode="numeric" maxLength={6} autoComplete="postal-code" /></label>
               <label className="span-2">Order notes (optional)<textarea className="input" rows="2" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Gift wrap, ring size, etc." /></label>
             </div>
 
+            {requestOnly ? <p className="mt-20">Send a booking request. We will call to confirm stock, address and payment before placing your order.</p> : <>
             <h3 className="panel-title mt-40">Payment</h3>
-            <label className={`pay-option ${selectedMethod === 'RAZORPAY' ? 'active' : ''}`}>
+            {options.razorpay && <label className={`pay-option ${selectedMethod === 'RAZORPAY' ? 'active' : ''}`}>
               <input type="radio" name="payment" value="RAZORPAY" checked={selectedMethod === 'RAZORPAY'} onChange={() => setMethod('RAZORPAY')} disabled={!options.razorpay} />
               <div><strong>Razorpay - UPI / Cards</strong><small>{options.razorpay ? 'Secure online payment with automatic verification.' : 'Currently unavailable'}</small></div>
-            </label>
-            <label className={`pay-option ${selectedMethod === 'UPI_MANUAL' ? 'active' : ''}`}>
+            </label>}
+            {options.manualUpi && <label className={`pay-option ${selectedMethod === 'UPI_MANUAL' ? 'active' : ''}`}>
               <input type="radio" name="payment" value="UPI_MANUAL" checked={selectedMethod === 'UPI_MANUAL'} onChange={() => setMethod('UPI_MANUAL')} disabled={!options.manualUpi} />
               <div><strong>Direct UPI / QR</strong><small>{options.manualUpi ? 'Pay to our UPI account and submit your UTR for manual verification.' : 'Currently unavailable'}</small></div>
-            </label>
+            </label>}
             <p className="muted-sm">Prepaid orders only. Orders are confirmed after payment verification.</p>
-            {!options.razorpay && !options.manualUpi && <p role="status">Payments are being set up. Please check back shortly.</p>}
+            </>}
           </div>
 
           <OrderSummary totals={totals}>
@@ -138,15 +171,16 @@ export default function Checkout() {
               {items.map(i => (
                 <div className="mini-item" key={i.id}>
                   <ProductImage src={i.image} alt={i.name} className="thumb" />
-                  <span>{i.name} × {i.qty}</span>
+                  <span>{i.name}{i.size && " / " + i.size} × {i.qty}</span>
                   <span>{rupee(i.price * i.qty)}</span>
                 </div>
               ))}
             </div>
-            <button className="btn btn-gold btn-block mt-20" disabled={submitting || !available}>
-              {submitting ? 'Preparing payment...' : 'Continue to Payment'}
+            <Link className="text-link" to="/policies" target="_blank">Shipping, returns and terms</Link>
+            <button className="btn btn-gold btn-block mt-20" disabled={submitting || (!requestOnly && !available)}>
+              {requestOnly ? (submitting ? 'Sending...' : 'Request booking') : submitting ? 'Preparing payment...' : 'Continue to Payment'}
             </button>
-            <p className="muted-sm center mt-10">Review the final total on the payment screen before paying.</p>
+            <p className="muted-sm center mt-10">{requestOnly ? 'Estimated total. No payment is taken now.' : 'Review the final total on the payment screen before paying.'}</p>
           </OrderSummary>
         </form>
       </div>

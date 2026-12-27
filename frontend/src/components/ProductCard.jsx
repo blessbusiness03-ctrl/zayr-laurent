@@ -1,3 +1,4 @@
+import { Heart } from './Saved.jsx';
 import { Link } from 'react-router-dom';
 import ProductImage from './ProductImage.jsx';
 import { useCart } from '../context/CartContext.jsx';
@@ -24,7 +25,7 @@ export default function ProductCard({ product: p, index = 0 }) {
         {off > 0 && <span className="product-off">-{off}%</span>}
         {outOfStock && <span className="sold-out">Sold Out</span>}
       </Link>
-      <Link className="customise-shortcut" to={`/product/${p.slug}#customise`} aria-label={`Request customisation for ${p.name}`}><span aria-hidden="true">✧</span> Customise</Link>
+      <Heart product={p} />
       </div>
       <div className="product-body">
         <small>{p.material}</small>
@@ -33,6 +34,7 @@ export default function ProductCard({ product: p, index = 0 }) {
           {rupee(p.price)}
           {p.mrp > p.price && <del>{rupee(p.mrp)}</del>}
         </div>
+        <Link className="btn btn-gold btn-block" to={`/product/${p.slug}#customise`} aria-label={`Customise ${p.name}`}>✧ Customise</Link>
         <button className="btn btn-outline add-btn" onClick={handleAdd} disabled={outOfStock}>
           {outOfStock ? 'Sold Out' : 'Add to Cart'}
         </button>

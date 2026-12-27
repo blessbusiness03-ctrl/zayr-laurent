@@ -38,6 +38,7 @@ export default function OrderSuccess() {
           <p className="muted">{order.status === 'cancelled' ? 'Your order was cancelled.' : order.paymentStatus === 'paid' ? 'Your payment is verified and your order is confirmed.' : order.paymentStatus === 'verification_pending' ? 'Your payment reference was received. Your order will be confirmed after we verify the bank receipt. Do not pay again.' : 'Your order is awaiting prepaid payment. It is not confirmed yet.'}</p>
           {order.paymentStatus === 'refund_required' && <p className="alert">Payment was received for a cancelled order. Please contact the store for your refund.</p>}
           {order.paymentStatus === 'unpaid' && order.status !== 'cancelled' && <Link to="/checkout" className="btn btn-gold mt-20">Continue Payment</Link>}
+          <p><Link to="/track" className="text-link">Track order</Link> &middot; <Link className="text-link" to="/policies#refunds">Cancellation and refund help</Link></p>
           <div className="order-id">Order ID: <strong>{order.id}</strong></div>
           <p className="muted-sm">Please keep this safe — you will need it to track your order.</p>
         </div>

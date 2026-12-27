@@ -31,7 +31,7 @@ export function CartProvider({ children }) {
         return prev.map(i => (i.id === product.id ? { ...i, stock: product.stock, qty: Math.min(i.qty + qty, limit(product)) } : i));
       }
       const { id, slug, name, price, image, material, stock } = product;
-      return [...prev, { id, slug, name, price, image, material, stock, qty: Math.min(qty, limit(product)) }];
+      return [...prev, { id, slug, name, price, image, material, stock, size: product.details?.size, qty: Math.min(qty, limit(product)) }];
     });
   }, []);
 

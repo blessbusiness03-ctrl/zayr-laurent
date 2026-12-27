@@ -1,3 +1,4 @@
+import Policies from './pages/Policies.jsx';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
@@ -23,6 +24,7 @@ export default function App() {
       {/* Customer wali website */}
       <Route element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="policies" element={<Policies />} />
         <Route path="shop" element={<Shop />} />
         <Route path="product/:slug" element={<ProductDetail />} />
         <Route path="cart" element={<Cart />} />

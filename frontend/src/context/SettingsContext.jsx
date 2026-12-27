@@ -8,11 +8,20 @@ const SettingsContext = createContext(DEFAULTS);
 export function SettingsProvider({ children }) {
   const [settings, setSettings] = useState(DEFAULTS);
 
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    api.settings().then(setSettings).catch(() => {});
-  }, []);
+    let active = true;
+    api.settings().then(data => {
+      if (!data?.payments) throw new Error();
+      if (active) setSettings(data);
+    }).catch(() => {
+      if (active) setSettings({ ...DEFAULTS, failed: true });
+    });
+    return () => { active = false; };
+  }, [attempt]);
+  const retry = () => { setSettings(DEFAULTS); setAttempt(n => n + 1); };
 
-  return <SettingsContext.Provider value={settings}>{children}</SettingsContext.Provider>;
+  return <SettingsContext.Provider value={{ ...settings, retry }}>{children}</SettingsContext.Provider>;
 }
 
 export const useSettings = () => useContext(SettingsContext);

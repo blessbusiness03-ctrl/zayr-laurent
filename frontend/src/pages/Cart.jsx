@@ -37,7 +37,7 @@ export default function Cart() {
               <div className="line" key={i.id}>
                 <ProductImage src={i.image} alt={i.name} className="thumb lg" />
                 <div className="line-info">
-                  <Link to={`/product/${i.slug}`}><h4>{i.name}</h4></Link>
+                  <Link to={`/product/${i.slug}`}><h4>{i.name}{i.size && " / " + i.size}</h4></Link>
                   <small className="muted-sm">{i.material}</small>
                   <QtyControl value={i.qty} onChange={q => setQty(i.id, q)} max={Math.min(MAX_QTY, i.stock ?? MAX_QTY)} />
                 </div>

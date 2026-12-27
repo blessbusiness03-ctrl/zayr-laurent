@@ -20,12 +20,14 @@ export default function PaymentStep({ session, onComplete, onReset }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mustCheck, setMustCheck] = useState(false);
   const [reference, setReference] = useState('');
   async function refresh() {
     setBusy(true); setError('');
     try {
       const result = await api.payment(session.id, session.token);
       setData(result);
+      setMustCheck(false);
       if (result.order.paymentStatus === 'paid' && result.order.status !== 'cancelled') onComplete(result.order);
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
@@ -45,10 +47,10 @@ export default function PaymentStep({ session, onComplete, onReset }) {
         theme: { color: '#852d48' },
         handler: async response => {
           try { onComplete(await api.verifyPayment(session.id, session.token, response)); }
-          catch (e) { setError(e.message + ' If money was debited, check payment status before retrying.'); }
+          catch (e) { setMustCheck(true); setError(e.message + ' If money was debited, check payment status before retrying.'); }
           finally { setBusy(false); }
         },
-        modal: { ondismiss: () => { setBusy(false); setError('Payment window closed. If money was debited, check status before paying again.'); } },
+        modal: { ondismiss: () => { setMustCheck(true); setBusy(false); setError('Payment window closed. If money was debited, check status before paying again.'); } },
       });
       checkout.on('payment.failed', () => { setBusy(false); setError('Payment was not completed. You can retry on this order.'); });
       checkout.open();
@@ -70,7 +72,7 @@ export default function PaymentStep({ session, onComplete, onReset }) {
     {order && <p className="payment-amount">{rupee(order.totals.total)}</p>}
     {error && <p className="alert" role="alert">{error}</p>}
     {order?.status === 'cancelled' ? <><p>This order was cancelled. Do not pay for it.{order.paymentStatus === 'refund_required' && ' Payment was received; contact the store for a refund.'}</p><button className="btn btn-outline" onClick={onReset}>Return to cart</button></> : <>
-      {data?.razorpay && <><p>Pay securely with UPI, debit or credit card through Razorpay.</p><button className="btn btn-gold mt-20" disabled={busy} onClick={pay}>Pay {rupee(order.totals.total)}</button></>}
+      {data?.razorpay && <><p>Choose from the available methods in Razorpay.</p><button className="btn btn-gold mt-20" disabled={busy || mustCheck} onClick={pay}>Pay {rupee(order.totals.total)}</button></>}
       {data?.upi && <div className="manual-upi">
         <p>Pay exactly <strong>{rupee(order.totals.total)}</strong> to <strong>{data.upi.name}</strong>.</p>
         <p className="upi-id">{data.upi.id}</p>

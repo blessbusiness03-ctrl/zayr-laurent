@@ -30,7 +30,7 @@ export default function CartDrawer() {
               <div className="cart-item" key={i.id}>
                 <ProductImage src={i.image} alt={i.name} className="thumb" />
                 <div>
-                  <Link to={`/product/${i.slug}`} onClick={closeDrawer}><h6>{i.name}</h6></Link>
+                  <Link to={`/product/${i.slug}`} onClick={closeDrawer}><h6>{i.name}{i.size && " / " + i.size}</h6></Link>
                   <div className="muted-sm">{rupee(i.price)}</div>
                   <QtyControl value={i.qty} onChange={q => setQty(i.id, q)} max={Math.min(MAX_QTY, i.stock ?? MAX_QTY)} />
                 </div>

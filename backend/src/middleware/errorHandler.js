@@ -20,6 +20,9 @@ export function errorHandler(err, req, res, next) {
   if (err.type === 'entity.too.large') {
     return res.status(413).json({ error: 'The request is too large.' });
   }
+  if (req.path.startsWith('/api/products')) {
+    console.error(JSON.stringify({ event: 'catalogue_failure', code: err.code || 'unknown' }));
+  }
   // PostgreSQL error codes
   if (err.code === '23505') {
     return res.status(409).json({ error: UNIQUE_MESSAGES[err.constraint] || 'This information already exists.' });

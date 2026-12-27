@@ -1,4 +1,4 @@
-const instagram = (import.meta.env.VITE_INSTAGRAM_HANDLE || 'crystal.bloom012').trim().replace(/^@/, '');
+const instagram = (import.meta.env.VITE_INSTAGRAM_HANDLE || '').trim().replace(/^@/, '');
 const whatsapp = (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/[\s()+-]/g, '');
 
 function facebookPage(value) {
@@ -9,7 +9,14 @@ function facebookPage(value) {
   return '';
 }
 
+const email = import.meta.env.VITE_SUPPORT_EMAIL?.trim();
+const phone = import.meta.env.VITE_SUPPORT_PHONE?.replace(/[ ()-]/g, '');
+export const sizeHelp = name => /^[1-9]\d{7,14}$/.test(whatsapp)
+  ? 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent('Please help me choose a size for ' + name) : '';
+
 const contacts = [
+  { name: 'Email', label: email, href: /^[^\s@]+@[^\s@]+$/.test(email || '') && 'mailto:' + email },
+  { name: 'Call', label: phone, href: /^\+?\d{10,15}$/.test(phone || '') && 'tel:' + phone },
   { name: 'Instagram', label: '@' + instagram, href: /^[\w.]{1,30}$/.test(instagram) && 'https://www.instagram.com/' + instagram + '/' },
   { name: 'WhatsApp', label: 'Chat with us', href: /^[1-9]\d{7,14}$/.test(whatsapp) && 'https://wa.me/' + whatsapp },
   { name: 'Facebook', label: 'Visit our page', href: facebookPage(import.meta.env.VITE_FACEBOOK_PAGE) },

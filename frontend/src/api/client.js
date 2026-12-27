@@ -1,7 +1,7 @@
 // Backend se baat karne ka ek hi jagah. Saari requests /api par jaati hain
 // (development mein Vite proxy inhe localhost:5000 par bhejta hai).
 
-const BASE = import.meta.env.VITE_API_URL || '/api';
+const BASE = (import.meta.env?.VITE_API_URL || '/api').replace(/\/+$/, '');
 
 async function request(path, { method = 'GET', body, adminKey } = {}) {
   const headers = {};
@@ -12,6 +12,7 @@ async function request(path, { method = 'GET', body, adminKey } = {}) {
   let res;
   try {
     res = await fetch(`${BASE}${path}`, {
+      ...(method === 'GET' && typeof AbortSignal !== 'undefined' && AbortSignal.timeout && { signal: AbortSignal.timeout(30000) }),
       method,
       headers,
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
@@ -37,11 +38,24 @@ const qs = params => {
 
 const enc = encodeURIComponent;
 
+async function catalogue(path, list = true) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const data = await request(path);
+      if (list ? !Array.isArray(data) : !data?.id) throw new Error('Catalogue unavailable. Please retry.');
+      return data;
+    } catch (error) {
+      if (attempt || (error.status && error.status < 500)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 900));
+    }
+  }
+}
+
 export const api = {
   settings: () => request('/settings'),
-  products: (params = {}) => request(`/products${qs(params)}`),
-  categories: () => request('/products/categories'),
-  product: slug => request(`/products/${enc(slug)}`),
+  products: (params = {}) => catalogue(`/products${qs(params)}`),
+  categories: () => catalogue('/products/categories'),
+  product: slug => catalogue(`/products/${enc(slug)}`, false),
   createOrder: payload => request('/orders', { method: 'POST', body: payload }),
   payment: (id, checkoutToken) => request(`/orders/${enc(id)}/payment`, { method: 'POST', body: { checkoutToken } }),
   verifyPayment: (id, checkoutToken, payment) => request(`/orders/${enc(id)}/verify`, { method: 'POST', body: { checkoutToken, ...payment } }),

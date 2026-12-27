@@ -1,112 +1,113 @@
-/* Midnight editorial storefront. Product images retain their original colours. */
 .social-contacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .social-contacts a { border: 1px solid currentColor; border-radius: 14px; padding: 8px 12px; font-size: .875rem; }
 .social-contacts span { display: block; overflow-wrap: anywhere; }
-.product-card-photo { position: relative; }
-.customise-shortcut { position: absolute; bottom: 10px; right: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 4px 12px; border-radius: 20px; border: 1px solid #dac6ec; background: #26172f; color: white; font-size: .875rem; font-weight: 500; }
-.customise-shortcut:hover, .customise-shortcut:focus-visible { background: #543567; }
-#customise { scroll-margin-top: 96px; }
-.piece-studio { margin: 20px 0; padding: 16px 20px; border: 1px solid #84619c; border-radius: 16px; color: #fff4ff; background: radial-gradient(ellipse at top right,#503461,transparent 70%),#211928; }
-.piece-studio summary { cursor: pointer; font-weight: 500; }
-.piece-studio form { display: grid; gap: 16px; margin-top: 20px; }
-.piece-studio fieldset { border: 0; min-width: 0; }
-.piece-studio label, .piece-studio p { color: #eadcf2; }
-.piece-studio input,.piece-studio textarea { color: #302038; }
-.studio-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.studio-options button { cursor: pointer; padding: 7px 14px; background: transparent; color: white; border: 1px solid #947ba2; border-radius: 22px; }
-.studio-options button[aria-pressed=true], .piece-studio .btn { background: #ecd6ff; color: #302038; border-color: #ecd6ff; }
-.piece-studio [role=status] { margin-top: 14px; }
 .payment-step { margin-block: 40px; }
 .payment-step .payment-amount { font-size: 2rem; font-weight: 500; margin: 16px 0; }
 .payment-step .upi-id { font-weight: 500; overflow-wrap: anywhere; padding: 14px; background: var(--gold-pale); border-radius: 10px; margin: 14px 0; }
 .payment-step .upi-qr { width: min(260px, 100%); height: auto; background: white; padding: 12px; border-radius: 12px; margin: 20px auto; }
 .payment-step .btn + .btn { margin-left: 12px; }
 .pay-option { margin-bottom: 12px; }
-.boutique-hero {
-  position: relative;
-  isolation: isolate;
-  background: radial-gradient(ellipse at 77% 35%, #5e28675c, transparent 52%),
-    radial-gradient(ellipse at 8% 100%, #45306a66, transparent 48%), #100d18;
-  padding: 94px 0 90px;
-  color: #f4eefb;
+
+:root { --gold:#82314b; --dark:#321d26; --bg:#fffcfa; --gold-pale:#faefeb; }
+body { font-weight:400 }
+.header { background:var(--bg) }
+.top-strip { background:#512135; font-size:.8rem; letter-spacing:.08em }
+.boutique-hero { background:linear-gradient(115deg,#fff7ed,#f1d6d3); padding:44px 0 }
+.boutique-copy h1 { font-size:clamp(3rem,5.5vw,5.4rem); line-height:1.02; letter-spacing:-.04em; margin-bottom:22px }
+.boutique-photo { max-width:430px; margin:auto; border-radius:50% 50% 14px 14px; border:5px solid white }
+.boutique-photo > .img-wrap { aspect-ratio:1.15 }
+.boutique-caption { background:white; padding:14px 18px }
+.boutique-caption h2 { font-size:1.35rem }
+.pearl-display { position:relative; width:min(90%,400px); aspect-ratio:1.12; margin:auto; background:radial-gradient(ellipse at top,#a65767,#4e152c); border-radius:50% 50% 6px 6px; overflow:hidden; box-shadow:0 20px 40px #5e233329 }
+.pearl-display i { position:absolute; top:22%; left:46%; width:8%; height:46%; transform-origin:50% 0 }
+.pearl-display i::after { content:''; position:absolute; bottom:0; width:100%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 36% 30%,white,#fbeeda 32%,#c59876 72%,#fff); box-shadow:2px 5px 6px #24071866 }
+.pearl-display b { position:absolute; top:68%; left:42%; width:16%; aspect-ratio:1; display:grid; place-items:center; transform:rotate(45deg); background:linear-gradient(120deg,#064337,#28806c,#042e28); border:4px double #ffd082; border-radius:0 50% 50%; color:#ffe4af; font-size:2rem }
+.share-piece { background:none; border:none; cursor:pointer; margin:20px 0 }
+.product { display:flex; flex-direction:column }
+.product-body { flex:1; display:flex; flex-direction:column; overflow-wrap:anywhere }
+.product-body .price { margin-bottom:16px }
+.product-body .btn-gold { margin-top:auto }
+.product .add-btn { margin-top:8px }
+@media(max-width:760px) {
+ .products-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+ .product-body { padding:10px }
+ .product-body h4 { font-size:1.1rem }
+ .product .btn { font-size:.76rem; white-space:normal }
+ .price { flex-wrap:wrap }
+ .boutique-hero { padding:30px 0 }
+ .boutique-copy h1 { font-size:clamp(2.6rem,11vw,4rem) }
+ .hero-btns .btn { padding:12px 14px; letter-spacing:0 }
+ .pearl-display { width:70% }
+ .edit-heading { gap:8px }
 }
-.boutique-hero::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; opacity: .24;
-  background-image: linear-gradient(#b4a0ce15 1px, transparent 1px), linear-gradient(90deg, #b4a0ce15 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: linear-gradient(to bottom, black, transparent);
+.product-card-photo { position:relative }
+.piece-studio { scroll-margin-top:100px; margin:0 0 20px; padding:16px; background:var(--gold-pale); border:1px solid var(--line); border-radius:12px }
+.piece-studio summary { cursor:pointer; font-weight:500; color:var(--gold) }
+.piece-studio form { display:grid; gap:16px; margin-top:16px }
+.piece-studio [role=status] { margin-top:12px }
+
+.design-request { display:grid; grid-template-columns:2fr 3fr; align-items:start; gap:6%; padding-block:64px; border-bottom:1px solid var(--line) }
+.design-request h2 { margin-bottom:20px }
+.design-request p + p { margin-top:16px }
+.design-request .piece-studio { margin:0; padding:clamp(16px,3vw,36px) }
+.design-request form { margin:0 }
+.piece-studio summary { font-size:1.15rem }
+.piece-studio label { display:grid; gap:6px; min-width:0 }
+.piece-studio .input { min-width:0; width:100% }
+@media(max-width:850px) {
+ .design-request { grid-template-columns:1fr; gap:24px; padding-block:36px }
+ .piece-studio .form-grid { grid-template-columns:1fr }
 }
-.boutique-grid { gap: 80px; }
-.boutique-copy { position: relative; z-index: 2; }
-.boutique-copy .eyebrow { color: #d7b9ef; font-size: .8rem; letter-spacing: .22em; }
-.boutique-copy h1 { color: #fff8ff; font-size: clamp(4rem, 7.7vw, 7rem); line-height: .98; margin: 28px 0; letter-spacing: -.055em; }
-.boutique-copy h1 em { color: #dab5f5; background: linear-gradient(100deg, #f4d4ee, #c6a4ff 65%, #b2d9ed); background-clip: text; -webkit-text-fill-color: transparent; }
-.boutique-copy > p:not(.eyebrow) { color: #bdb1cd; font-size: 1.1rem; line-height: 1.85; }
-.boutique-hero .btn-gold { background: #ead8ff; border-color: #ead8ff; color: #241330; box-shadow: 0 0 32px #b880ec24; }
-.boutique-hero .btn-gold:hover { background: #fff; border-color: white; box-shadow: 0 0 40px #b880ec50; }
-.boutique-hero .btn-outline { color: #f0e5f9; border-color: #a28bb35e; background: #ffffff05; }
-.boutique-hero .btn-outline:hover { background: #ffffff12; border-color: #d8b3f5; }
-.boutique-note { border-color: #c9a9df26; }
-.boutique-note span { color: #d3bddf; font-size: .75rem; letter-spacing: .2em; }
-.boutique-note p { color: #a99db9; }
-.boutique-visual::before, .boutique-visual::after {
-  content: ''; position: absolute; inset: -24px -35px 30px;
-  border: 1px solid #caa1ee40; border-radius: 50%; pointer-events: none; z-index: -1;
-  transform: rotate(-24deg); box-shadow: 0 0 35px #bd74dd10;
+
+:root { --bg:#faf7f2; --dark:#222; --text:#31272a; --gold:#501c2a; --gold-pale:#f3e4e1; --muted:#65545b; --serif:'Playfair Display',Georgia,serif; --sans:Poppins,Arial,sans-serif }
+.price,.pdp-price,.line-price,.total { font-family:Inter,Arial,sans-serif; font-weight:600 }
+.header .logo-mark { color:#936c25 }
+.header .logo-text b { font-size:1.15rem; letter-spacing:.08em }
+.header .logo-text small { letter-spacing:.23em }
+.header .menu { gap:18px }
+.menu a { font-size:.77rem; letter-spacing:.055em }
+.saved-link,.save-design { font:26px/1 Georgia,serif }
+.save-design { background:white; color:var(--gold); border:1px solid var(--line); width:40px; height:40px; border-radius:50%; cursor:pointer; flex:none }
+.product-card-photo .save-design { position:absolute; bottom:8px; right:8px; z-index:3 }
+.design-title { display:flex; gap:10px; justify-content:space-between; align-items:center }
+.design-group { margin-top:32px }
+.design-group h3 { font-size:1.65rem; margin-bottom:20px }
+.studio-faq { padding-bottom:60px; scroll-margin-top:96px }
+.studio-faq p { margin:16px 0 }
+.studio-faq section { margin:32px 0; scroll-margin-top:96px }
+.studio-faq details { padding:16px 0; border-top:1px solid var(--line) }
+.studio-faq summary { cursor:pointer; font-weight:500; margin-bottom:8px }
+.zoom-photo { background:white; width:100%; position:relative; cursor:zoom-in; border:0 }
+.zoom-photo span { position:absolute; bottom:14px; right:14px; background:white; padding:4px 12px; border-radius:20px }
+.zoom-photo img { object-fit:contain }
+.lightbox { margin:auto; max-width:96vw; max-height:96dvh; border:0; overflow:auto }
+.lightbox::backdrop { background:#16080bc9 }
+.lightbox img { max-width:none; min-width:100%; width:max(900px,90vw) }
+.lightbox button { position:sticky; left:0; top:0 }
+.delivery { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:end; margin:24px 0 }
+.delivery p { grid-column:1/-1 }
+.category-pills a[aria-current] { border-color:var(--gold); background:var(--gold-pale) }
+.pdp > *, .product, .form-grid > *, .checkout-grid > *, .shop-controls > * { min-width:0 }
+@media(max-width:1000px) {
+ .header .nav { gap:4px; width:calc(100% - 24px) }
+ .header .nav-actions { gap:0 }
+ .header .logo { gap:5px }
+ .header .logo-text b { font-size:.95rem }
+ .header .logo-text small { font-size:.45rem }
+ .header .menu { gap:10px }
+ .header .menu a { font-size:.7rem }
 }
-.boutique-visual::after { inset: 15px -54px 65px; transform: rotate(24deg); border-color: #bfa3f523; }
-.boutique-photo { border-radius: 180px 180px 24px 24px; border: 1px solid #dcc4f258; background: #211829; box-shadow: 0 30px 100px #0007, 0 0 60px #bd80e719; transition: transform .5s, box-shadow .5s; }
-.boutique-photo:hover { transform: translateY(-6px); box-shadow: 0 35px 100px #0008, 0 0 70px #bd80e730; }
-.boutique-photo > .img-wrap { background: #f0ebf2; }
-.boutique-caption { padding: 24px; background: linear-gradient(120deg, #302039, #1d1727); }
-.boutique-caption small { color: #d3abe9; }
-.boutique-caption h2 { color: #fcf4ff; }
-.boutique-caption > strong { color: #ead5ff; }
-.boutique-stamp { color: #ad9bbf; font-size: 1.15rem; margin-top: 22px; }
-.boutique-placeholder { color: #c8b4d7; background: radial-gradient(circle, #593964, #20152e 70%); border-color: #b991d147; }
-.boutique-placeholder h2 { color: #fff; }
-.boutique-placeholder > span { color: #e2bfff; text-shadow: 0 0 45px #da9cff; }
-.store-benefits { background: #1a1423; color: #d3c4df; border-color: #32243e; }
-.store-benefits .container { font-size: .85rem; letter-spacing: .035em; }
-.store-benefits a { color: #e0b7ff; }
-#collections { background: radial-gradient(ellipse at 100% 0%, #efe6fa, transparent 55%), #fcfaff; }
-.category-pills a { transition: background .2s, border-color .2s, transform .2s; }
-.category-pills a:hover { transform: translateY(-2px); }
-.product { border-color: #e5ddec; border-radius: 18px; transition: transform .3s, box-shadow .3s, border-color .3s; }
-.product:hover { transform: translateY(-6px); border-color: #b799d0; box-shadow: 0 18px 45px #38204c12; }
-.product-img .img-wrap { background: #f1edf5; }
-.product .add-btn { border-radius: 10px; border-color: #d8c9e4; color: #54336a; }
-.product .add-btn:hover { background: #32213e; border-color: #32213e; color: white; }
-.brand-story { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 110%, #6b397280, transparent 65%), #130e1d; padding: 100px 20px; }
-.brand-story::before { content: ''; position: absolute; width: 620px; height: 620px; border: 1px solid #b389cf22; border-radius: 50%; left: calc(50% - 310px); top: -400px; pointer-events: none; }
-.brand-story .eyebrow { color: #d3b4e6; }
-.brand-story h2 { font-size: clamp(3rem, 6vw, 5rem); letter-spacing: -.025em; }
-.brand-story p:not(.eyebrow) { color: #bfb0cd; }
-.brand-story .btn { color: #30203e; background: #ead8ff; border-color: #ead8ff; }
-.booking-steps > div { border: 1px solid #e7dfed; padding: 28px; border-radius: 18px; background: linear-gradient(130deg, #fff, #f7f2fa); }
-#contact { background: #f1eaf7; }
-.contact-form { box-shadow: 0 18px 50px #43265c09; border-radius: 20px; }
-.footer { background: #100d18; color: #bfb0cc; }
-.footer h5, .footer .logo-mark { color: #d9bbed; }
-.footer .logo-text small { color: #c5a1dd; }
-@media (max-width: 960px) {
-  .boutique-grid { gap: 44px; }
-  .boutique-copy h1 { font-size: clamp(3.6rem, 8vw, 5.5rem); }
+@media(max-width:760px) {
+ .header .menu a { font-size:1rem }
+ .header .icon-btn { width:38px; height:44px; padding:5px }
+ .header .logo-mark { width:28px; height:28px }
+ .header .logo-text b { font-size:clamp(.72rem,3.4vw,.95rem); letter-spacing:.02em }
+ .header .logo-text small { letter-spacing:.09em }
+ .pdp-actions { position:sticky; bottom:0; background:var(--bg); padding:10px 0 calc(10px + env(safe-area-inset-bottom)); z-index:4; gap:6px }
+ .pdp-actions .btn { padding:12px 8px; flex:1; font-size:.75rem; letter-spacing:0 }
+ .pdp-actions .qty button { width:28px }
+ .pdp-info:focus-within .pdp-actions { position:static }
+ .product-body .btn { min-height:42px }
+ .shop-controls { flex-wrap:wrap }
+ .shop-controls .input { max-width:100% }
 }
-@media (max-width: 760px) {
-  .boutique-hero { padding: 52px 0 48px; }
-  .boutique-copy h1 { font-size: clamp(3.9rem, 15vw, 6rem); }
-  .boutique-copy .eyebrow { font-size: .75rem; letter-spacing: .12em; }
-  .boutique-grid { gap: 48px; }
-  .boutique-visual { width: calc(100% - 24px); }
-  .boutique-visual::before { inset: -14px -18px 30px; }
-  .boutique-visual::after { inset: 10px -25px 55px; }
-  .boutique-caption { padding: 20px 16px; }
-  .brand-story { padding: 72px 20px; }
-  .store-benefits .container { font-size: .8rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .boutique-photo:hover, .product:hover, .category-pills a:hover { transform: none; }
-}
-.customise-shortcut { transform: scale(.75); transform-origin: bottom right; }
-.customise-shortcut::after { content: ''; position: absolute; right: 0; bottom: 0; width: 133.3334%; height: 133.3334%; }

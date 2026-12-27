@@ -238,6 +238,7 @@ export default function ProductForm() {
 
           <section className="card">
             <h3 className="card-title">Photos <small className="muted-sm">({form.images.length}/8)</small></h3>
+            <p>For key designs, add 5 to 7 photos including a worn view, clasp, close-up and scale reference.</p>
             <ImageUploader images={form.images} onChange={imgs => set('images', imgs)} />
           </section>
 
@@ -314,6 +315,11 @@ export default function ProductForm() {
                 <ChipSelect label="Colour" options={COLOURS} value={d.colours || []} onChange={v => setDetail('colours', v)} placeholder="e.g. Maroon" />
 
                 <div className="grid-3">
+                  <label>Size group (same code for separate listings of each size)
+                    <input className="input" {...bindDetail('family')} placeholder="Example BR-01" maxLength={80} />
+                  </label>
+                  <label>Dimensions with units<input className="input" {...bindDetail('dimensions')} /></label>
+                  <label>Product video (10 to 15 seconds, HTTPS MP4 URL)<input type="url" pattern="https://.+" className="input" {...bindDetail('video')} /></label>
                   <label>Size / Length
                     <input className="input" list="sizes" {...bindDetail('size')} placeholder="Adjustable, 6–8 inch" />
                   </label>

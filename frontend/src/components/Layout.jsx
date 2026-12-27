@@ -10,7 +10,7 @@ export default function Layout() {
   // Naye page par upar se shuru karein (#section link ho to wahan scroll karein)
   useEffect(() => {
     if (hash) {
-      const el = document.querySelector(hash);
+      const el = document.getElementById(hash.slice(1));
       if (el) return el.scrollIntoView({ behavior: 'smooth' });
     }
     window.scrollTo(0, 0);
@@ -18,7 +18,7 @@ export default function Layout() {
 
   return (
     <>
-      <div className="top-strip">Your everyday jewellery edit &nbsp; / &nbsp; Book online &middot; Prepaid orders only</div>
+      <div className="top-strip">Zayr Laurent &nbsp; &#10022; &nbsp; Custom designs &middot; Prepaid orders only</div>
       <Header />
       <main>
         <Outlet />

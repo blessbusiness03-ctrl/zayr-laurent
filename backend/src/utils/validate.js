@@ -83,7 +83,7 @@ function cleanImages(list, errors, max = MAX_IMAGES) {
 
 // ---------- Jewellery details (artificial ke liye) ----------
 export const JEWELLERY_TYPES = ['artificial', 'fine'];
-const DETAIL_TEXT = { baseMetal: 60, plating: 60, size: 80, closure: 60, setIncludes: 160, warranty: 100, care: 1500 };
+const DETAIL_TEXT = { baseMetal: 60, plating: 60, size: 80, family: 80, dimensions: 120, video: 500, closure: 60, setIncludes: 160, warranty: 100, care: 1500 };
 const DETAIL_LIST = { stones: 12, colours: 12, occasions: 8 };
 const DETAIL_FLAGS = ['antiTarnish', 'nickelFree', 'hypoallergenic', 'adjustable', 'waterResistant'];
 

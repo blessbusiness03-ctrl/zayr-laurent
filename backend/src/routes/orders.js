@@ -68,7 +68,7 @@ router.post('/', limitCheckout, ah(async (req, res) => {
         throw new HttpError(409, p.stock === 0 ? `${p.name} is currently out of stock.` : `Only ${p.stock} of ${p.name} remaining.`);
       }
       return {
-        productId: p.id, slug: p.slug, name: p.name, image: p.images?.[0] || '', material: p.material,
+        productId: p.id, slug: p.slug, name: p.name + (p.details?.size ? ' / ' + p.details.size : ''), image: p.images?.[0] || '', material: p.material,
         price: p.price, qty, lineTotal: p.price * qty,
       };
     });

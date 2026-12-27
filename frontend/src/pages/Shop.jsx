@@ -1,3 +1,4 @@
+import { useSaved } from '../components/Saved.jsx';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
@@ -25,14 +26,18 @@ export default function Shop() {
   const category = params.get('category') || 'all';
   const sort = params.get('sort') || '';
   const q = params.get('q') || '';
+  const saved = useSaved();
+  const wishlist = params.has('saved');
   const [search, setSearch] = useState(q);
+
+  useEffect(() => setSearch(q), [q]);
 
   // Type karna band karne ke 350ms baad search chalayein
   useEffect(() => {
     const t = setTimeout(() => update('q', search.trim()), 350);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  }, [search, category, sort, wishlist]);
 
   function update(key, value) {
     const next = new URLSearchParams(params);
@@ -40,20 +45,21 @@ export default function Shop() {
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
   }
 
-  const { data, loading, error, reload } = useFetch(
+  const { data: results, loading, error, reload } = useFetch(
     () => api.products({ category: category === 'all' ? undefined : category, sort, q }),
     [category, sort, q]
   );
 
+  const data = (results || []).filter(p => !wishlist || saved.includes(p.id));
   const catName = category !== 'all' ? (cats.data || []).find(c => c.id === category)?.name : null;
-  const heading = catName ? `${catName}` : 'Shop All Jewellery';
+  const heading = wishlist ? "Wishlist" : catName ? `${catName}` : 'Shop All Jewellery';
   const path = catName ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
   useSEO({
     title: catName ? catName + ' | Fashion Jewellery' : 'Shop Fashion Jewellery',
     description: catName ? (CATEGORY_COPY[category] || 'Explore ' + catName + ' at ' + SITE.name) : SITE.description,
     path,
     image: data?.[0]?.image,
-    noindex: Boolean(q), // search results Google mein nahi
+    noindex: Boolean(q) || wishlist, // search results Google mein nahi
     jsonLd: [breadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Shop', path: '/shop' },
@@ -79,7 +85,8 @@ export default function Shop() {
             ))}
           </div>
           <div className="shop-controls">
-            <input className="input" type="search" aria-label="Search jewellery" placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} />
+            <input autoFocus={params.has('search')} list="matches" className="input" type="search" aria-label="Search jewellery" placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} />
+            <datalist id="matches">{q && data.filter(p => p.stock > 0).slice(0,6).map(p => <option key={p.id} value={p.name} />)}</datalist>
             <select aria-label="Sort products" className="input" value={sort} onChange={e => update('sort', e.target.value)}>
               <option value="">Sort: Newest First</option>
               <option value="price-asc">Price: Low to High</option>
@@ -89,7 +96,7 @@ export default function Shop() {
         </div>
 
         {loading ? <Loader /> : error ? <ErrorBox error={error} onRetry={reload} /> : data.length === 0 ? (
-          <div className="state">No pieces found. Try adjusting your filters.</div>
+          <div className="state">{wishlist && !saved.length ? 'Tap the heart on a design to save it here.' : 'No matching pieces. Try another search.'} <a className="text-link" href="/shop">All designs</a></div>
         ) : (
           <>
             <p className="muted-sm mb-20">{data.length} products</p>

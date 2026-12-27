@@ -5,9 +5,9 @@ import { useCart } from '../context/CartContext.jsx';
 
 const links = [
   { to: '/', label: 'Home', end: true },
-  { to: '/shop', label: 'Shop' },
+  { to: '/#customise', label: 'Customise' },
+  { to: '/shop', label: 'Designs' },
   { to: '/track', label: 'Track Order' },
-  { to: '/#about', label: 'About' },
   { to: '/#contact', label: 'Contact' },
 ];
 
@@ -40,6 +40,10 @@ export default function Header() {
         </nav>
 
         <div className="nav-actions">
+          <Link className="icon-btn" to="/shop?search=1" aria-label="Search designs" onClick={close}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+          </Link>
+          <Link className="icon-btn saved-link" to="/shop?saved=1" aria-label="Wishlist" onClick={close}>&#9825;</Link>
           <button className="icon-btn" onClick={openDrawer} aria-label={`Cart (${count} items)`}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M6 7h12l-1 13H7L6 7z" /><path d="M9 7a3 3 0 0 1 6 0" />

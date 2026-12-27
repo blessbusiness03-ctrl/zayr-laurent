@@ -20,7 +20,7 @@ export default function AdminEnquiries() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Enquiries</h1><p className="muted-sm">Product customisation requests and customer messages</p></div>
+        <div><h1>Enquiries</h1><p className="muted-sm">Bookings, customisation requests and customer messages</p></div>
         <button className="btn btn-outline btn-sm-pad" onClick={load}>↻ Refresh</button>
       </div>
       {list.length === 0 ? <div className="card state">No enquiries yet.</div> : (

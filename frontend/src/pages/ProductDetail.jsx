@@ -1,3 +1,6 @@
+import Delivery from '../components/Delivery.jsx';
+import { remember, Heart } from '../components/Saved.jsx';
+import { sizeHelp } from '../components/SocialContacts.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProductImage from '../components/ProductImage.jsx';
@@ -20,6 +23,7 @@ export default function ProductDetail() {
   const navigate = useNavigate();
   const { add } = useCart();
   const toast = useToast();
+  const [zoom, setZoom] = useState(false);
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
 
@@ -29,7 +33,8 @@ export default function ProductDetail() {
     [p?.category]
   );
 
-  useEffect(() => { setQty(1); setActive(0); }, [slug]);
+  useEffect(() => { if (p?.id) remember(p.id); }, [p?.id]);
+  useEffect(() => { setZoom(false); setQty(1); setActive(0); }, [slug]);
 
   // SEO: product ka title, description, share photo aur Google ke liye Product schema
   useSEO(
@@ -77,7 +82,7 @@ export default function ProductDetail() {
         ['Base Material', d.baseMetal],
         ['Stones', d.stones?.join(', ')],
         ['Colour', d.colours?.join(', ')],
-        ['Size', d.size],
+        ['Size', d.size], ['Dimensions', d.dimensions],
         ['Closure', d.closure],
         ['Weight', weight],
         ['Includes', d.setIncludes],
@@ -90,6 +95,7 @@ export default function ProductDetail() {
         ['Availability', availability],
       ]
   ).filter(([, v]) => v);
+  const sizes = d.family && related.data?.filter(r => r.details?.family === d.family && r.details.size);
   const flags = isArtificial ? FLAGS.filter(f => d[f.id]) : [];
 
   const addToCart = () => { add(p, qty); toast(`${p.name} has been added to your cart`, 'success'); };
@@ -104,7 +110,14 @@ export default function ProductDetail() {
 
         <div className="pdp">
           <div className="gallery">
+            <button className="zoom-photo" aria-label="Zoom product photo" onClick={() => setZoom(true)}>
             <ProductImage src={(p.images?.length ? p.images : [p.image])[active] || p.image} alt={`${p.name}${p.material ? ` – ${p.material}` : ''} | ${SITE.name}`} className="pdp-img" width={1000} priority />
+            <span>Zoom +</span></button>
+            {zoom && <dialog className="lightbox" ref={el => { if (el && !el.open) el.showModal(); }} onClose={() => setZoom(false)}>
+              <button className="btn btn-gold" onClick={() => setZoom(false)}>Close</button>
+              <img src={p.images?.[active] || p.image} alt={p.name} />
+            </dialog>}
+            {/^https:\/\//.test(d.video || '') && <video controls playsInline preload="none" width="100%" src={d.video} />}
             {p.images?.length > 1 && (
               <div className="gallery-thumbs">
                 {p.images.map((src, i) => (
@@ -118,12 +131,13 @@ export default function ProductDetail() {
 
           <div className="pdp-info">
             {p.tag && <span className="pill">{p.tag}</span>}
-            <h1>{p.name}</h1>
+            <div className="design-title"><h1>{p.name}</h1><Heart product={p} /></div>
             <div className="pdp-price">
               {rupee(p.price)}
               {p.mrp > p.price && <><del>{rupee(p.mrp)}</del><span className="off">{off}% OFF</span></>}
             </div>
-            <p className="muted-sm">Taxes and delivery charges are shown at checkout.</p>
+            <p className="muted-sm">Price shown for this design. Personalised pieces are quoted separately.</p>
+            <CustomisePiece key={p.id} product={p} />
 
             {p.description && <RichText className="pdp-desc" text={p.description} />}
 
@@ -143,19 +157,36 @@ export default function ProductDetail() {
               <p className="occasions"><span>Occasion:</span> {d.occasions.join(' · ')}</p>
             )}
 
+            {sizes?.length > 0 && <div className="category-pills">{sizes.map(r => r.stock > 0 ?
+              <Link key={r.id} aria-current={r.id === p.id ? 'page' : undefined} to={'/product/' + r.slug}>{r.details.size}</Link>
+              : <del key={r.id}>{r.details.size} sold out</del>)}</div>}
+            <details className="care"><summary>Size guide</summary>
+              Measure the inside diameter of a well-fitting ring or bangle in millimetres, excluding the metal rim. Compare it with the listed dimensions or send us your measurement.
+            </details>
+            <p><a className="text-link" href={sizeHelp(p.name) || '/#contact'}>Ask about size</a> &middot; <Link className="text-link" to="/policies#returns">Returns</Link></p>
+            <Delivery price={p.price * qty} />
             {!outOfStock && (
               <div className="pdp-actions">
                 <QtyControl value={qty} onChange={v => setQty(Math.max(1, Math.min(v, max)))} max={max} />
                 <button className="btn btn-outline" onClick={addToCart}>Add to Cart</button>
-                <button className="btn btn-gold" onClick={buyNow}>Book Now</button>
+                <button className="btn btn-gold" onClick={buyNow}>Buy Now</button>
               </div>
             )}
 
-            <CustomisePiece key={p.id} product={p} />
+            <button className="text-link share-piece" onClick={async () => {
+              try {
+                if (navigator.share) await navigator.share({ title: p.name, url: location.href });
+                else {
+                  await navigator.clipboard.writeText(location.href);
+                  toast('Product link copied', 'success');
+                }
+              } catch (err) {
+                if (err.name !== 'AbortError') toast('Copy the link from your address bar to share.', 'error');
+              }
+            }}>Share this design &nearr;</button>
             <ul className="assurances">
               {warranty && <li>{warranty}</li>}
-              <li>Prepaid orders only</li>
-              <li>Track your booking with your order ID</li>
+              <li>Check your cart and delivery details before booking.</li>
             </ul>
 
             {(isArtificial || d.care) && (
@@ -167,11 +198,11 @@ export default function ProductDetail() {
           </div>
         </div>
 
-        {related.data?.filter(r => r.id !== p.id).length > 0 && (
+        {related.data?.filter(r => r.id !== p.id && r.stock > 0).length > 0 && (
           <div className="mt-80">
             <div className="section-head"><h2>You May Also Like</h2></div>
             <div className="products-grid">
-              {related.data.filter(r => r.id !== p.id).slice(0, 4).map((r, i) => <ProductCard key={r.id} product={r} index={i} />)}
+              {related.data.filter(r => r.id !== p.id && r.stock > 0).slice(0, 4).map((r, i) => <ProductCard key={r.id} product={r} index={i} />)}
             </div>
           </div>
         )}
