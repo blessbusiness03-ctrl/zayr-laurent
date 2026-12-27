@@ -3,6 +3,42 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+function polishCrystals(model) {
+  model.traverse(({material:m})=>{
+    if(!m?.isMeshPhysicalMaterial || !['Red crystal','Clear crystal'].includes(m.name))return;
+    const red=m.name==='Red crystal';
+    m.color.set(red?0xaa0018:0xdce8f5);
+    m.metalness=0;
+    m.roughness=.045;
+    m.transmission=red?.34:.58;
+    m.clearcoat=.32;
+    m.clearcoatRoughness=.055;
+    m.envMapIntensity=1.45;
+    // Approximate light returning from the back facets of each instanced bead.
+    m.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 beadRadius;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+         beadRadius = normalMatrix * mat3(instanceMatrix) * position;`);
+      shader.fragmentShader='varying vec3 beadRadius;\n'+shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `#ifdef ENVMAP_TYPE_CUBE_UV
+          vec3 insideRay = refract(-normalize(vViewPosition),normal,1.0/1.68);
+          vec3 radiusDir = normalize(beadRadius);
+          vec3 backFace = reflect(radiusDir,insideRay);
+          vec3 bounce = reflect(insideRay,normalize(backFace + .65*(normal-radiusDir)));
+          vec3 direction = inverseTransformDirection(bounce,viewMatrix);
+          vec3 lightReturn = textureCubeUV(envMap,envMapRotation * direction,.065).rgb;
+          float clearBead = step(.5,diffuseColor.g);
+          vec3 contrast = pow(clamp(lightReturn,0.0,3.0),vec3(1.65));
+          outgoingLight = totalSpecular + (outgoingLight-totalSpecular)*mix(.38,.14,clearBead)
+            + diffuseColor.rgb * contrast * mix(1.05,.46,clearBead);
+        #endif
+        #include <opaque_fragment>`);
+    };
+  });
+}
+
 function release(scene) {
   const assets=new Set();
   scene.traverse(o=>{
@@ -107,6 +143,7 @@ export function mount(canvas, url, state, ready, fail) {
   });
   new GLTFLoader(manager).loadAsync(url).then(asset=>{
     if(disposed){release(asset.scene);return;}
+    if(/\/crimson-study(?:-[\w-]+)?\.glb$/.test(url))polishCrystals(asset.scene);
     const box=new T.Box3().setFromObject(asset.scene);
     const size=box.getSize(new T.Vector3());
     const max=Math.max(size.x,size.y,size.z);
