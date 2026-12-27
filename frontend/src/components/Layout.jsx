@@ -18,7 +18,7 @@ export default function Layout() {
 
   return (
     <>
-      <div className="top-strip">Zayr Laurent &nbsp; &#10022; &nbsp; Custom designs &middot; Prepaid orders only</div>
+      <div className="top-strip">Custom quotes are free &middot; Prepaid orders only</div>
       <Header />
       <main>
         <Outlet />

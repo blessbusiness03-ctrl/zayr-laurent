@@ -1,8 +1,8 @@
-import { useSaved } from '../components/Saved.jsx';
+import { Heart, useSaved } from '../components/Saved.jsx';
+import ProductImage from '../components/ProductImage.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
-import ProductCard from '../components/ProductCard.jsx';
 import SocialContacts from '../components/SocialContacts.jsx';
 import { Loader, ErrorBox } from '../components/States.jsx';
 import { useFetch } from '../hooks/useFetch.js';
@@ -15,55 +15,59 @@ import CustomisePiece from '../components/CustomisePiece.jsx';
 export default function Home() {
   useSEO({ fullTitle: SITE.defaultTitle, path: '/', jsonLd: [storeSchema()] });
   const products = useFetch(() => api.products(), []);
-  const categories = useFetch(() => api.categories(), []);
   const pieces = products.data || [];
-  const recent = useSaved('zl-viewed');
   const live = pieces.filter(p => p.stock > 0);
+  const recent = useSaved('zl-viewed');
   const occasions = [...new Set(live.flatMap(p => p.details?.occasions || []))];
-  const groups = [
-    ['Best sellers', live.filter(p => /^best ?seller$/i.test(p.tag))],
-    ['New arrivals', live.slice(0,4)],
-    ['Under \u20b9499', live.filter(p => p.price < 499)],
-    ['Recently viewed', recent.map(id => live.find(p => p.id === id)).filter(Boolean)]
-  ];
+  const featured = live.find(p => p.slug === 'golden-royale-2-piece-bracelet-set');
   return <>
     <section className="studio-hero" aria-labelledby="studio-title">
-      <img src="/custom-jewellery.jpg" alt="" fetchpriority="high" width="2022" height="778" />
+      <img src="/golden-royale.webp" alt="Golden Royale beaded bracelets worn as a pair" fetchpriority="high" />
       <div className="studio-copy">
         <p className="eyebrow">Custom jewellery</p>
-        <h1 id="studio-title">Your idea,<br /><em>made to wear.</em></h1>
-        <p>Choose your colours, finish and fit. Share your idea for a personal quote.</p>
+        <h1 id="studio-title">Made to match<br /><em>your outfit.</em></h1>
+        <p>Share a link to your outfit. We will suggest bead colours and a finish to go with it.</p>
         <div className="hero-btns">
-          <a className="btn btn-gold" href="#customise">Design my jewellery</a>
-          <Link className="studio-shop" to="/shop">Shop designs &rarr;</Link>
+          <a className="btn" href="#customise">Request a custom design</a>
+          <Link className="studio-shop" to="/shop">Shop all jewellery</Link>
         </div>
       </div>
+      {featured && <Link className="worn-link" to={'/product/' + featured.slug}>Golden Royale bracelets &nearr;</Link>}
+    </section>
+    <section className="container lookbook" id="collections">
+      <div className="edit-heading"><h2>Designs to customise</h2><Link to="/shop" className="text-link">View all</Link></div>
+      {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> :
+        <div className="looks">{live.slice(0,4).map(p => (
+          <article key={p.id}>
+            <Heart product={p} />
+            <Link to={'/product/' + p.slug}>
+              <ProductImage src={p.images?.[3] && p.id === featured?.id ? p.images[3] : p.image} alt={p.name} width={960} />
+              <h3>{p.name}</h3>
+            </Link>
+            <div><span>As shown &middot; &#8377;{Number(p.price).toLocaleString('en-IN')}</span>
+              <Link className="text-link" to={'/product/' + p.slug + '#customise'}>Customise &rarr;</Link>
+            </div>
+          </article>
+        ))}</div>}
+      {live.length > 0 && <nav className="look-links" aria-label="More designs">
+        {live.some(p => p.price < 499) && <Link to="/shop?edit=budget">Under &#8377;499</Link>}
+        {live.some(p => /^best ?seller$/i.test(p.tag)) && <Link to="/shop?edit=best">Best sellers</Link>}
+        {recent.some(id => live.some(p => p.id === id)) && <Link to="/shop?edit=recent">Recently viewed</Link>}
+        {occasions.map(o => <Link key={o} to={'/shop?q=' + encodeURIComponent(o)}>{o}</Link>)}
+      </nav>}
+      {!products.loading && !products.error && !live.length && <a href="#customise" className="text-link">Start with your own design</a>}
     </section>
     <section className="container design-request" id="customise">
       <div>
-        <p className="eyebrow">Custom jewellery</p>
-        <h2>Start with your idea</h2>
-        <p>Share your design, size and preferred finish. You can include a reference link or a date you need it by.</p>
-        <p>We will contact you to discuss the details, price and delivery time before you decide. No payment is needed for a quote.</p>
+        <p className="eyebrow">Personal requests</p>
+        <h2>What would you like us to make?</h2>
+        <p>Tell us the piece, colour and size. If you need it for an occasion, include the date so we can check the timing.</p>
+        <p>We will call to discuss the design and price. There is no charge for a quote.</p>
       </div>
       <CustomisePiece />
     </section>
-    <section className="section" id="collections"><div className="container">
-      <div className="edit-heading"><div><h2>Designs to personalise</h2></div><Link to="/shop" className="text-link">View all designs</Link></div>
-      {categories.data?.some(c => live.some(p => p.category === c.id)) && <div className="category-pills"><Link to="/shop">All jewellery</Link>{categories.data.filter(c => live.some(p => p.category === c.id)).map(c => <Link key={c.id} to={'/shop?category=' + encodeURIComponent(c.id)}>{c.name}</Link>)}</div>}
-      {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> : <>
-        {groups.map(([title, items]) => items.length > 0 && <div key={title} className="design-group">
-          <h3>{title}</h3>
-          <div className="products-grid">{items.slice(0,4).map((p,i) => <ProductCard key={p.id} product={p} index={i} />)}</div>
-        </div>)}
-        {!!occasions.length && <div className="design-group"><h3>Shop by occasion</h3><div className="category-pills">{occasions.map(o => <Link key={o} to={'/shop?q=' + encodeURIComponent(o)}>{o}</Link>)}</div></div>}
-        {!live.length && <p>No ready-made pieces are available right now. <a href="#customise" className="text-link">Request a design</a></p>}
-      </>}
-    </div></section>
     <section className="container narrow studio-faq" id="about">
-      <p className="eyebrow">Why Zayr Laurent</p>
-      <h2>Love it. Shop it. Wear it.</h2>
-      <p>Start with a sketch, a favourite colour or a piece from our collection. We discuss the design, fit and quote with you before you choose to order.</p>
+      <h2>Custom order questions</h2>
       <details><summary>Can I request changes to an existing design?</summary>Select Customise on the piece and describe your changes. Include your budget and any reference link.</details>
       <details><summary>Does a quote reserve my jewellery?</summary>No. A request starts a conversation. Orders are prepaid and require payment verification.</details>
       <details><summary>How can I follow up?</summary>Use the contact form below with your design name or <Link className="text-link" to="/track">track an order</Link> using your order ID and mobile number.</details>
@@ -99,7 +103,7 @@ function Contact() {
       <div className="container contact">
         <Reveal className="contact-info">
           <p className="eyebrow">Get in Touch</p>
-          <h2>A little help choosing?</h2><p>Ask about a product, size or an existing order. Leave your mobile number and we will get back to you.</p>
+          <h2>Talk to us</h2><p>Ask about a product, size or an existing order. Leave your mobile number and we will get back to you.</p>
           <SocialContacts />
         </Reveal>
         <Reveal as="form" className="contact-form" onSubmit={submit}>

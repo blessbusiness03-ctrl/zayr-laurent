@@ -99,32 +99,51 @@ body { font-weight:400 }
  .shop-controls .input { max-width:100% }
 }
 
+
 .studio-hero {
-  position:relative; isolation:isolate; background:#faeddd; display:grid;
-  align-items:center; min-height:max(38.48vw,400px);
+  position:relative; isolation:isolate; background:#281610; display:grid;
+  align-items:center; min-height:clamp(480px,43vw,780px); color:#fff8ef;
 }
-.studio-hero > img {
-  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1;
-  object-position:38% center;
+.studio-hero > img, .studio-hero::before { position:absolute; inset:0; width:100%; height:100% }
+.studio-hero > img { z-index:-2; object-fit:cover; object-position:center 48%; width:79%; left:auto }
+.studio-hero::before { content:''; z-index:-1; background:linear-gradient(90deg,#281610 21%,rgba(40,22,16,.86) 32%,transparent 61%),linear-gradient(0deg,#16090077,transparent 19%) }
+.studio-copy { margin-left:max(6vw,(100vw - 1200px)/2); width:min(42vw,570px); padding:48px 0 }
+.studio-copy .eyebrow { color:#f3d1a4; letter-spacing:.22em; margin-bottom:20px }
+.studio-copy h1 { color:inherit; font-size:clamp(3rem,5.25vw,5rem); font-weight:500; letter-spacing:-.045em; line-height:1.09 }
+.studio-copy h1 + p { max-width:38ch; margin:24px 0 32px; font-size:clamp(.94rem,1.12vw,1.08rem) }
+.studio-copy .hero-btns { align-items:center; gap:24px }
+.studio-copy .btn { background:#fff9ee; color:#361b12; border:none; border-radius:3px; font-size:.78rem; padding:16px 20px }
+.studio-copy .btn:hover { background:#f4d5aa }
+.studio-shop,.worn-link { font-size:.86rem; text-decoration:underline; text-underline-offset:6px; padding-block:10px }
+.worn-link { position:absolute; bottom:18px; right:5%; color:white; text-shadow:0 1px 4px #211 }
+.lookbook { padding-block:clamp(40px,5vw,80px); border-bottom:1px solid var(--line) }
+.lookbook h2,.design-request h2,.studio-faq h2 { font-size:clamp(1.85rem,3.1vw,2.8rem); letter-spacing:-.03em; font-weight:500 }
+.looks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px }
+.looks .img-wrap { aspect-ratio:1; overflow:hidden }
+.looks img { object-fit:contain }
+.looks h3 { font-size:clamp(1.3rem,2vw,1.75rem); margin:18px 0 10px }
+.looks article > div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:.9rem }
+#about { padding-top:60px }
+#about h2 { margin-bottom:24px }
+@media(max-width:850px) {
+ .studio-hero { display:block; min-height:0 }
+ .studio-hero > img { position:static; width:100%; height:clamp(300px,85vw,480px); display:block }
+ .studio-hero::before { display:none }
+ .studio-copy { width:auto; margin:0; padding:28px 6vw 12px }
+ .studio-copy .eyebrow { margin-bottom:12px; font-size:.65rem }
+ .studio-copy h1 { font-size:clamp(2.45rem,10vw,3.6rem) }
+ .studio-copy h1 + p { margin:16px 0 20px; max-width:50ch }
+ .studio-copy .hero-btns { gap:8px 18px }
+ .studio-copy .btn { padding:14px 12px; font-size:.7rem }
+ .studio-shop { font-size:.76rem }
+ .worn-link { position:static; display:inline-block; margin:0 6vw 16px; color:#f3d1a4; font-size:.76rem }
+ .looks { gap:32px; grid-template-columns:1fr }
 }
-.studio-copy { margin-left:7vw; width:36vw; padding:32px 0 }
-.studio-copy .eyebrow { letter-spacing:.23em; font-size:clamp(.65rem,.85vw,.85rem) }
-.studio-copy h1 { font-size:clamp(2.8rem,5vw,6rem); letter-spacing:-.045em; line-height:1.06; color:#311d1b }
-.studio-copy em { color:var(--gold); font-weight:500 }
-.studio-copy h1 + p { max-width:39ch; margin:1.45em 0 1.7em; font-size:clamp(.9rem,1.14vw,1.15rem) }
-.studio-copy .hero-btns { align-items:center; gap:clamp(14px,2vw,36px) }
-.studio-copy .btn { border-radius:6px; padding:15px 1.6vw; font-size:clamp(.7rem,.87vw,.88rem); letter-spacing:.04em }
-.studio-shop { font-weight:500; color:var(--gold); font-size:clamp(.8rem,1vw,1rem); padding:10px 0; text-decoration:underline; text-underline-offset:5px }
-@media(max-width:1000px) {
- .studio-copy { margin-left:4vw; width:40vw }
- .studio-copy .hero-btns { gap:12px }
-}
-@media(max-width:800px) {
- .studio-hero { display:block; min-height:0; background:linear-gradient(#f7e3ca,#fff6ed) }
- .studio-hero > img { position:static; width:100%; height:68vw; object-position:right center; mask-image:linear-gradient(black 89%,transparent) }
- .studio-copy { width:auto; margin:0 auto; padding:22px 16px 36px; text-align:center }
- .studio-copy h1 { font-size:clamp(2.6rem,10vw,3.6rem) }
- .studio-copy h1 + p { margin:16px auto 20px }
- .studio-copy .hero-btns { justify-content:center; gap:16px }
- .studio-copy .btn { padding:14px }
-}
+
+.looks article { position:relative }
+.looks .save-design { position:absolute; right:14px; top:14px; z-index:1 }
+.look-links { display:flex; flex-wrap:wrap; gap:12px 24px; margin-top:32px }
+.look-links a { color:var(--gold); border-bottom:1px solid #b79779; font-size:.9rem }
+
+.header .hamburger { align-items:center; justify-content:center }
+@media(max-width:480px) { .header .logo-text b {font-size:.96rem} .header .logo-text small {font-size:.52rem} }

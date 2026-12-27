@@ -44,7 +44,7 @@ export default function CustomisePiece({ product }) {
       <form onSubmit={submit}>
         <label>Your customisation request
           <textarea className="input" rows="3" maxLength={420} value={note}
-            placeholder="For example, a rose gold finish with the initials FS."
+            placeholder="I like the Golden Royale bracelets. Could you make a pair with green beads for a 6-inch wrist?"
             onChange={e => setNote(e.target.value)} required />
         </label>
         <div className="form-grid">
@@ -53,7 +53,6 @@ export default function CustomisePiece({ product }) {
           <label>Your name<input name="name" className="input" autoComplete="name" required minLength={2} maxLength={80} /></label>
           <label>Mobile number<input name="phone" className="input" type="tel" autoComplete="tel-national" inputMode="numeric" pattern="[6-9][0-9]{9}" placeholder="10-digit number" required /></label>
         </div>
-        <p>We’ll check your design and quote the final price before you pay.</p>
         {error && <p role="alert">{error}</p>}
         <button className="btn btn-gold" disabled={busy}>{busy ? 'Sending…' : 'Request a custom quote'}</button>
       </form>}

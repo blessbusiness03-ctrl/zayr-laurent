@@ -26,6 +26,8 @@ export default function Shop() {
   const category = params.get('category') || 'all';
   const sort = params.get('sort') || '';
   const q = params.get('q') || '';
+  const recent = useSaved('zl-viewed');
+  const edit = params.get('edit');
   const saved = useSaved();
   const wishlist = params.has('saved');
   const [search, setSearch] = useState(q);
@@ -50,16 +52,23 @@ export default function Shop() {
     [category, sort, q]
   );
 
-  const data = (results || []).filter(p => !wishlist || saved.includes(p.id));
+  const data = (results || []).filter(p => {
+    if (wishlist && !saved.includes(p.id)) return false;
+    if (edit === 'recent') return recent.includes(p.id);
+    if (edit === 'best') return p.stock > 0 && /^best ?seller$/i.test(p.tag);
+    if (edit === 'budget') return p.stock > 0 && p.price < 499;
+    return true;
+  });
   const catName = category !== 'all' ? (cats.data || []).find(c => c.id === category)?.name : null;
-  const heading = wishlist ? "Wishlist" : catName ? `${catName}` : 'Shop All Jewellery';
+  const editName = { recent: 'Recently viewed', budget: 'Under INR 499', best: 'Best sellers' }[edit];
+  const heading = typeof editName === 'string' ? editName : wishlist ? "Wishlist" : catName ? `${catName}` : 'Shop All Jewellery';
   const path = catName ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
   useSEO({
     title: catName ? catName + ' | Fashion Jewellery' : 'Shop Fashion Jewellery',
     description: catName ? (CATEGORY_COPY[category] || 'Explore ' + catName + ' at ' + SITE.name) : SITE.description,
     path,
     image: data?.[0]?.image,
-    noindex: Boolean(q) || wishlist, // search results Google mein nahi
+    noindex: Boolean(q) || wishlist || Boolean(edit), // search results Google mein nahi
     jsonLd: [breadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Shop', path: '/shop' },
@@ -76,6 +85,7 @@ export default function Shop() {
           {catName && CATEGORY_COPY[category] && <p className="muted mt-10">{CATEGORY_COPY[category]}</p>}
         </div>
 
+        {edit && <a className="text-link" href="/shop">All designs</a>}
         <div className="shop-toolbar">
           <div className="filters">
             {CATS.map(c => (
