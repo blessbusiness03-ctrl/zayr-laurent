@@ -183,7 +183,7 @@ export default function ProductDetail() {
               } catch (err) {
                 if (err.name !== 'AbortError') toast('Copy the link from your address bar to share.', 'error');
               }
-            }}>Share this design &nearr;</button>
+            }}>Share this design &#8599;</button>
             <ul className="assurances">
               {warranty && <li>{warranty}</li>}
               <li>Check your cart and delivery details before booking.</li>

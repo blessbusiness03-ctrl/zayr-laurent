@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
+import ProductImage from './ProductImage.jsx';
 import { Link } from 'react-router-dom';
 
 const stones = { Amethyst:'#9253ef', Emerald:'#048863', Ruby:'#ca1243', Sapphire:'#215fed' };
 const finishes = { Gold:'#ffc364', Silver:'#dce7fa', 'Rose gold':'#fa9676' };
-export default function Studio({ onChoose, selected }) {
+function Concept({ onChoose, selected }) {
   const [stone,setStone]=useState('Amethyst');
   const [metal,setMetal]=useState('Gold');
   const [paused,setPaused]=useState(false);
@@ -28,7 +29,7 @@ export default function Studio({ onChoose, selected }) {
   return <section className="atelier">
     <div className="container atelier-grid">
       <div className="intro">
-        <p className="kicker">Zayr Laurent / Design studio</p>
+        <p className="kicker">Sample bracelet / 3D concept</p>
         <h1>Design your<br/><em>bracelet.</em></h1>
         <p>{fallback ? 'Pick a colour and finish for a custom quote.' : 'Turn the bracelet, change the stones and choose a finish.'}</p>
       </div>
@@ -66,6 +67,69 @@ export default function Studio({ onChoose, selected }) {
           <Link to="/shop">Shop all designs</Link>
         </div>
         <small>Concept preview. We confirm materials and pricing with you.</small>
+      </div>
+    </div>
+  </section>;
+}
+
+export default function Studio({ products, selected, onChoose }) {
+  const [concept,setConcept] = useState(false);
+  const [id,setId] = useState(null);
+  const [index,setIndex] = useState(0);
+  const origin = useRef(null);
+  const item = products.find(p=>p.id===id) || products.find(p=>p.featured) || products[0];
+  if (concept) return <>
+    <button className="return-gallery" onClick={()=>setConcept(false)}> &larr; Back to our jewellery</button>
+    <Concept selected={selected} onChoose={onChoose} />
+  </>;
+  if (!item) return <section className="atelier gallery-wait"><h1>Custom jewellery</h1>
+    <a href="#customise">Request a design</a></section>;
+  const photos = item.images?.length ? item.images : [item.image];
+  const current = index % photos.length;
+  const move = step => setIndex((current + step + photos.length) % photos.length);
+  const path = '/product/' + item.slug;
+  return <section className="atelier real-studio">
+    <div className="container atelier-grid">
+      <div className="intro">
+        <p className="kicker">Zayr Laurent / Custom jewellery</p>
+        <h1 aria-live="polite">{item.name}</h1>
+        <p>Choose a piece and tell us which colours, details or sizes you would like to change.</p>
+      </div>
+      <div className="display-case">
+        <div className="photo-stage" tabIndex={0} role="group" aria-label="Product photos. Swipe or use arrow keys."
+          onPointerDown={e=>{origin.current=[e.clientX,e.clientY];e.currentTarget.setPointerCapture(e.pointerId);}}
+          onPointerCancel={()=>{origin.current=null;}}
+          onPointerUp={e=>{
+            if (!origin.current) return;
+            const dx=e.clientX-origin.current[0], dy=e.clientY-origin.current[1];
+            if (Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)) move(dx<0?1:-1);
+            origin.current=null;
+          }}
+          onKeyDown={e=>{
+            if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}
+          }}>
+          {photos.length>1 && [-1,1].map(side=><div className={side===1?'wing right':'wing left'} key={side} aria-hidden="true">
+            <ProductImage src={photos[(current+side+photos.length)%photos.length]} alt="" width={420} />
+          </div>)}
+          <ProductImage key={photos[current]} className="main-shot" src={photos[current]} alt={item.name+' photo '+(current+1)} width={1080} priority />
+        </div>
+        {photos.length>1 && <div className="viewer-actions">
+          <button onClick={()=>move(-1)} aria-label="Previous photo">&larr;</button>
+          <span aria-live="polite">Photo {current+1} of {photos.length}</span>
+          <button onClick={()=>move(1)} aria-label="Next photo">&rarr;</button>
+        </div>}
+      </div>
+      <div className="choices">
+        {products.length>1 && <div className="pick-set">{products.map(p=>
+          <button key={p.id} aria-label={p.name} title={p.name} aria-pressed={item.id===p.id}
+            onClick={()=>{setId(p.id);setIndex(0);}}>
+            <ProductImage src={p.image} width={140} alt="" />
+          </button>)}</div>}
+        <div className="hero-btns">
+          <Link className="btn" to={path+'#customise'}>Customise this set</Link>
+          <Link to={path}>View details &rarr;</Link>
+        </div>
+        <button className="concept-link" onClick={()=>setConcept(true)}>Try a sample bracelet in 3D &#8599;</button>
       </div>
     </div>
   </section>;

@@ -23,7 +23,7 @@ export default function Home() {
   const occasions = [...new Set(live.flatMap(p => p.details?.occasions || []))];
   const featured = live.find(p => p.slug === 'golden-royale-2-piece-bracelet-set');
   return <>
-    <Studio selected={design} onChoose={setDesign} />
+    <Studio products={live} selected={design} onChoose={setDesign} />
     <section className="container lookbook" id="collections">
       <div className="edit-heading"><h2>Designs to customise</h2><Link to="/shop" className="text-link">View all</Link></div>
       {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> :
