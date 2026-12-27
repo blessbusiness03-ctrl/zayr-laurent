@@ -77,7 +77,18 @@ export default function Studio({ products, selected, onChoose }) {
   const [id,setId] = useState(null);
   const [index,setIndex] = useState(0);
   const origin = useRef(null);
-  const item = products.find(p=>p.id===id) || products.find(p=>p.featured) || products[0];
+  const strip = useRef(null);
+  const item = products.find(p=>p.id===id) || products.find(p=>p.featured && p.stock>0) || products.find(p=>p.stock>0) || products[0];
+  const position = products.indexOf(item);
+  useEffect(()=>{
+    const row = strip.current;
+    const button = row?.children[position];
+    if (button) row.scrollLeft = button.offsetLeft - (row.clientWidth-button.offsetWidth)/2;
+  },[position,concept]);
+  function selectProduct(i) {
+    setId(products[(i+products.length)%products.length].id);
+    setIndex(0);
+  }
   if (concept) return <>
     <button className="return-gallery" onClick={()=>setConcept(false)}> &larr; Back to our jewellery</button>
     <Concept selected={selected} onChoose={onChoose} />
@@ -93,7 +104,7 @@ export default function Studio({ products, selected, onChoose }) {
       <div className="intro">
         <p className="kicker">Zayr Laurent / Custom jewellery</p>
         <h1 aria-live="polite">{item.name}</h1>
-        <p>Choose a piece and tell us which colours, details or sizes you would like to change.</p>
+        <p>{item.stock < 1 && <strong>Sold out. </strong>}Choose a piece and tell us which colours, details or sizes you would like to change.</p>
       </div>
       <div className="display-case">
         <div className="photo-stage" tabIndex={0} role="group" aria-label="Product photos. Swipe or use arrow keys."
@@ -120,13 +131,19 @@ export default function Studio({ products, selected, onChoose }) {
         </div>}
       </div>
       <div className="choices">
-        {products.length>1 && <div className="pick-set">{products.map(p=>
+        {products.length>1 && <div className="product-picker">
+          <div className="viewer-actions">
+            <button aria-label="Previous product" onClick={()=>selectProduct(position-1)}>&larr;</button>
+            <span aria-live="polite">Product {position+1} of {products.length}</span>
+            <button aria-label="Next product" onClick={()=>selectProduct(position+1)}>&rarr;</button>
+          </div>
+          <div className="pick-set" ref={strip}>{products.map((p,i)=>
           <button key={p.id} aria-label={p.name} title={p.name} aria-pressed={item.id===p.id}
-            onClick={()=>{setId(p.id);setIndex(0);}}>
+            onClick={()=>selectProduct(i)}>
             <ProductImage src={p.image} width={140} alt="" />
-          </button>)}</div>}
+          </button>)}</div></div>}
         <div className="hero-btns">
-          <Link className="btn" to={path+'#customise'}>Customise this set</Link>
+          <Link className="btn" to={path+'#customise'}>Customise this design</Link>
           <Link to={path}>View details &rarr;</Link>
         </div>
         <button className="concept-link" onClick={()=>setConcept(true)}>Try a sample bracelet in 3D &#8599;</button>

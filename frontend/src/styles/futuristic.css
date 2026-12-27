@@ -202,3 +202,16 @@ body { font-weight:400 }
  .real-studio .choices .hero-btns { gap:15px }
 }
 @media(prefers-reduced-motion:reduce) { .photo-stage .main-shot { animation:none } }
+
+.real-studio .choices { min-width:0; width:100% }
+.product-picker { width:100%; min-width:0 }
+.product-picker .viewer-actions { margin:0 0 10px; justify-content:flex-start }
+.product-picker .pick-set { position:relative; scrollbar-width:thin; padding-bottom:5px }
+@media(max-width:850px) {
+ .product-picker .viewer-actions { justify-content:center }
+ .product-picker .pick-set { width:max-content; margin:auto }
+}
+@media(min-width:760px) {
+ .full-catalogue { grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:32px 22px }
+ .full-catalogue h3 { font-size:1.35rem }
+}

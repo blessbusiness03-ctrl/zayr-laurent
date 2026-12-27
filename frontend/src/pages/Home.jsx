@@ -21,20 +21,19 @@ export default function Home() {
   const live = pieces.filter(p => p.stock > 0);
   const recent = useSaved('zl-viewed');
   const occasions = [...new Set(live.flatMap(p => p.details?.occasions || []))];
-  const featured = live.find(p => p.slug === 'golden-royale-2-piece-bracelet-set');
   return <>
-    <Studio products={live} selected={design} onChoose={setDesign} />
+    <Studio products={pieces} selected={design} onChoose={setDesign} />
     <section className="container lookbook" id="collections">
       <div className="edit-heading"><h2>Designs to customise</h2><Link to="/shop" className="text-link">View all</Link></div>
       {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> :
-        <div className="looks">{live.slice(0,4).map(p => (
+        <div className={pieces.length > 4 ? "looks full-catalogue" : "looks"}>{pieces.map(p => (
           <article key={p.id}>
             <Heart product={p} />
             <Link to={'/product/' + p.slug}>
-              <ProductImage src={p.images?.[3] && p.id === featured?.id ? p.images[3] : p.image} alt={p.name} width={960} />
+              <ProductImage src={p.image} alt={p.name} width={960} />
               <h3>{p.name}</h3>
             </Link>
-            <div><span>As shown &middot; &#8377;{Number(p.price).toLocaleString('en-IN')}</span>
+            <div><span>{p.stock > 0 ? 'As shown' : 'Sold out'} &middot; &#8377;{Number(p.price).toLocaleString('en-IN')}</span>
               <Link className="text-link" to={'/product/' + p.slug + '#customise'}>Customise &rarr;</Link>
             </div>
           </article>
@@ -45,7 +44,7 @@ export default function Home() {
         {recent.some(id => live.some(p => p.id === id)) && <Link to="/shop?edit=recent">Recently viewed</Link>}
         {occasions.map(o => <Link key={o} to={'/shop?q=' + encodeURIComponent(o)}>{o}</Link>)}
       </nav>}
-      {!products.loading && !products.error && !live.length && <a href="#customise" className="text-link">Start with your own design</a>}
+      {!products.loading && !products.error && !pieces.length && <a href="#customise" className="text-link">Start with your own design</a>}
     </section>
     <section className="container design-request" id="customise">
       <div>
