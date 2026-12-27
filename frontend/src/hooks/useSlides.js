@@ -29,10 +29,11 @@ export function useSlides(enabled, advance, delay) {
   const stop = e => { if (!e.target.closest('[data-playback]')) pause(true); };
   return {
     paused,
+    running: !paused && !hover,
     controls: { 'data-playback': '', onClick: () => { setHover(false); pause(v => !v); } },
     region: {
       ref,
-      onPointerMove: e => { if (e.pointerType === 'mouse') setHover(true); },
+      onPointerMove: e => { if (e.pointerType === 'mouse') setHover(!!e.target.closest('button,a,.design-frame')); },
       onPointerLeave: () => setHover(false),
       onPointerDown: stop,
       onFocus: stop

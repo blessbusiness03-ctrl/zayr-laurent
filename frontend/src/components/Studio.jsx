@@ -1,3 +1,4 @@
+import { rupee, imgUrl } from '../utils/format.js';
 import { useSlides } from '../hooks/useSlides.js';
 import { useState, useEffect, useRef } from 'react';
 import ProductImage from './ProductImage.jsx';
@@ -78,86 +79,91 @@ export default function Studio({ products, selected, onChoose }) {
   const [id,setId] = useState(null);
   const [index,setIndex] = useState(0);
   const origin = useRef(null);
-  const strip = useRef(null);
+  const [direction,setDirection]=useState(1);
+  const seen = useRef(new Map());
   const item = products.find(p=>p.id===id) || products.find(p=>p.featured && p.stock>0) || products.find(p=>p.stock>0) || products[0];
   const position = products.indexOf(item);
-  useEffect(()=>{
-    const row = strip.current;
-    const button = row?.children[position];
-    if (button) row.scrollLeft = button.offsetLeft - (row.clientWidth-button.offsetWidth)/2;
-  },[position,concept]);
-  function selectProduct(i) {
-    setId(products[(i+products.length)%products.length].id);
-    setIndex(0);
-  }
+  const photos = item?.images?.length ? item.images : [item?.image];
+  const current = index % photos.length;
   const multiple = products.length > 1;
-  const autoplay = multiple || item?.images?.length > 1;
-  const slides = useSlides(!concept && autoplay, () => {
-    if (multiple) selectProduct(position + 1);
-    else setIndex(i => (i + 1) % item.images.length);
-  }, 5500);
+  const autoplay = multiple || photos.length > 1;
+  const next = products[(position+1)%products.length];
+  function nextPhoto(p) {
+    return ((seen.current.get(p.id) ?? -1)+1) % (p.images?.length || 1);
+  }
+  function movePhoto(step) {
+    setDirection(step);
+    setIndex((current+step+photos.length)%photos.length);
+  }
+  function changeDesign(step, automatic=false) {
+    if (!multiple) return movePhoto(step);
+    const target=products[(position+step+products.length)%products.length];
+    seen.current.set(item.id,current);
+    setDirection(step);
+    setId(target.id);
+    setIndex(automatic ? nextPhoto(target) : 0);
+  }
+  const slides = useSlides(!concept && autoplay, () => changeDesign(1,true), 5500);
+  useEffect(()=>{
+    if (!next || concept || !autoplay || slides.paused) return;
+    const n = multiple ? nextPhoto(next) : (current+1)%photos.length;
+    const image = new Image();
+    image.src = imgUrl(next.images?.[n] || next.image,1200);
+  }, [next,concept,autoplay,current,multiple,photos.length,slides.paused]);
   if (concept) return <>
     <button className="return-gallery" onClick={()=>setConcept(false)}> &larr; Back to our jewellery</button>
     <Concept selected={selected} onChoose={onChoose} />
   </>;
   if (!item) return <section className="atelier gallery-wait"><h1>Custom jewellery</h1>
     <a href="#customise">Request a design</a></section>;
-  const photos = item.images?.length ? item.images : [item.image];
-  const current = index % photos.length;
-  const move = step => setIndex((current + step + photos.length) % photos.length);
   const path = '/product/' + item.slug;
-  const playback = <button {...slides.controls} aria-label={slides.paused ? 'Play slideshow' : 'Pause slideshow'}>{slides.paused ? 'Play' : 'Pause'}</button>;
-  return <section className="atelier real-studio" {...slides.region}>
-    <div className="container atelier-grid">
-      <div className="intro">
-        <p className="kicker">Zayr Laurent / Custom jewellery</p>
-        <h1 aria-live={slides.paused ? "polite" : "off"}>{item.name}</h1>
-        <p>{item.stock < 1 && <strong>Sold out. </strong>}Choose a piece and tell us which colours, details or sizes you would like to change.</p>
+  const title = item.name.split(/\s+(?=\d+[- ]piece\b)/i);
+  return <section className="real-studio" aria-label="Featured jewellery" aria-roledescription="carousel"
+    {...slides.region} style={{'--from':direction*100+'%'}}>
+    <div className="ambient" aria-hidden="true">
+      <ProductImage src={photos[current]} width={1200} alt="" />
+    </div>
+    <div className="container hero-layout">
+      <div className="hero-story">
+        <p className="hero-label">Custom jewellery</p>
+        <div className="hero-description" key={item.id} aria-live={slides.paused?'polite':'off'}>
+          <h1>{title[0]}{title[1] && <em>{title[1]}</em>}</h1>
+          <p><strong>{rupee(item.price)}</strong> {item.stock < 1 ? 'Sold out' : 'As shown'}</p>
+        </div>
+        <p className="hero-note">Choose your colours, size and finish for a personalised quote.</p>
+        <div className="hero-links">
+          <Link className="btn" to={path+'#customise'}>Customise this design</Link>
+          <Link to={path}>View details &#8599;</Link>
+        </div>
+        <button className="concept-link" onClick={()=>setConcept(true)}>Explore the 3D bracelet studio &rarr;</button>
       </div>
-      <div className="display-case">
-        <div className="photo-stage" tabIndex={0} role="group" aria-label="Product photos. Swipe or use arrow keys."
+      <div className="hero-showcase">
+        <div className="hero-photo" tabIndex={0} role="group" aria-label="Swipe or use arrow keys to change designs"
           onPointerDown={e=>{origin.current=[e.clientX,e.clientY];e.currentTarget.setPointerCapture(e.pointerId);}}
           onPointerCancel={()=>{origin.current=null;}}
           onPointerUp={e=>{
             if (!origin.current) return;
-            const dx=e.clientX-origin.current[0], dy=e.clientY-origin.current[1];
-            if (Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)) move(dx<0?1:-1);
+            const dx=e.clientX-origin.current[0],dy=e.clientY-origin.current[1];
+            if(Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)) changeDesign(dx<0?1:-1);
             origin.current=null;
           }}
           onKeyDown={e=>{
-            if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}
+            if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();changeDesign(e.key==='ArrowLeft'?-1:1);}
           }}>
-          {photos.length>1 && [-1,1].map(side=><div className={side===1?'wing right':'wing left'} key={side} aria-hidden="true">
-            <ProductImage src={photos[(current+side+photos.length)%photos.length]} alt="" width={420} />
-          </div>)}
-          <ProductImage key={photos[current]} className="main-shot" src={photos[current]} alt={item.name+' photo '+(current+1)} width={1080} priority />
+          <ProductImage key={item.id+'-'+current} src={photos[current]} alt={item.name+' photo '+(current+1)} width={1200} priority />
         </div>
-        {photos.length>1 && <div className="viewer-actions">
-          <button onClick={()=>move(-1)} aria-label="Previous photo">&larr;</button>
-          <span aria-live={slides.paused ? "polite" : "off"}>Photo {current+1} of {photos.length}</span>
-          <button onClick={()=>move(1)} aria-label="Next photo">&rarr;</button>
-          {!multiple && playback}
+        {photos.length>1 && <div className="hero-dots" role="group" aria-label="Product photos">
+          {photos.map((src,i)=><button key={i} aria-pressed={i===current} aria-label={'Show photo '+(i+1)} onClick={()=>movePhoto(i-current)} />)}
         </div>}
       </div>
-      <div className="choices">
-        {products.length>1 && <div className="product-picker">
-          <div className="viewer-actions">
-            <button aria-label="Previous product" onClick={()=>selectProduct(position-1)}>&larr;</button>
-            <span aria-live={slides.paused ? "polite" : "off"}>Product {position+1} of {products.length}</span>
-            <button aria-label="Next product" onClick={()=>selectProduct(position+1)}>&rarr;</button>
-            {playback}
-          </div>
-          <div className="pick-set" ref={strip}>{products.map((p,i)=>
-          <button key={p.id} aria-label={p.name} title={p.name} aria-pressed={item.id===p.id}
-            onClick={()=>selectProduct(i)}>
-            <ProductImage src={p.image} width={140} alt="" />
-          </button>)}</div></div>}
-        <div className="hero-btns">
-          <Link className="btn" to={path+'#customise'}>Customise this design</Link>
-          <Link to={path}>View details &rarr;</Link>
-        </div>
-        <button className="concept-link" onClick={()=>setConcept(true)}>Try a sample bracelet in 3D &#8599;</button>
-      </div>
+      {autoplay && <div className="slide-nav">
+        <button aria-label="Previous slide" onClick={()=>changeDesign(-1)}>&larr;</button>
+        <button aria-label="Next slide" onClick={()=>changeDesign(1)}>&rarr;</button>
+        <span>{String((multiple?position:current)+1).padStart(2,'0')}</span>
+        <div className="slide-meter" aria-hidden="true"><i key={item.id+'-'+current+'-'+slides.running} className={slides.running?'running':''} /></div>
+        <span>{String(multiple?products.length:photos.length).padStart(2,'0')}</span>
+        <button {...slides.controls} aria-label={slides.paused?'Play slideshow':'Pause slideshow'}>{slides.paused?'Play':'Pause'}</button>
+      </div>}
     </div>
   </section>;
 }
