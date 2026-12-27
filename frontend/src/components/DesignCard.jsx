@@ -1,0 +1,57 @@
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import ProductImage from './ProductImage.jsx';
+import { Heart } from './Saved.jsx';
+import { rupee } from '../utils/format.js';
+
+export default function DesignCard({ product }) {
+  const [index, setIndex] = useState(0);
+  const touch = useRef(null);
+  const photos = product.images?.length ? product.images : [product.image];
+  const path = '/product/' + product.slug;
+  const current = index % photos.length;
+  function tilt(e) {
+    if (e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    const style = e.currentTarget.style;
+    style.setProperty('--rx', (0.5-y)*7+'deg');
+    style.setProperty('--ry', (x-0.5)*8+'deg');
+    style.setProperty('--spot', x*100+'% '+y*100+'%');
+  }
+  function swipe(e) {
+    if (!touch.current) return;
+    const dx = e.changedTouches[0].clientX - touch.current.clientX;
+    const dy = e.changedTouches[0].clientY - touch.current.clientY;
+    touch.current = null;
+    if (Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) {
+      setIndex((current + photos.length + (dx<0 ? 1 : -1)) % photos.length);
+    }
+  }
+  return <article className="design-card" onPointerMove={tilt}>
+    <div className="design-shell">
+      <div className="design-media">
+        <div className="design-frame" onTouchStart={e=>{touch.current=e.touches[0];}} onTouchEnd={swipe}>
+          <Link to={path}>
+            <ProductImage key={photos[current]} src={photos[current]} alt={product.name + ', photo ' + (current+1)} width={1000} />
+          </Link>
+          <Heart product={product} />
+          {photos.length>1 && <span className="frame-number" aria-live="polite">{current+1} / {photos.length}</span>}
+        </div>
+        {photos.length>1 && <div className="design-reel" role="group" aria-label={product.name + ' photos'}>
+          {photos.map((src,i)=><button key={src+i} aria-label={'Show photo '+(i+1)} aria-pressed={current===i} onClick={()=>setIndex(i)}>
+            <ProductImage src={src} alt="" width={144} />
+          </button>)}
+        </div>}
+      </div>
+      <div className="design-info">
+        <h3><Link to={path}>{product.name}</Link></h3>
+        <div className="design-actions">
+          <div><small>{product.stock > 0 ? 'As shown' : 'Sold out'}</small><strong>{rupee(product.price)}</strong></div>
+          <Link to={path+'#customise'}>Customise <span aria-hidden="true">&#8599;</span></Link>
+        </div>
+      </div>
+    </div>
+  </article>;
+}

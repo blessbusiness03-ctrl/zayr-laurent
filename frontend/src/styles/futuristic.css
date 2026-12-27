@@ -100,23 +100,12 @@ body { font-weight:400 }
 }
 
 
-.lookbook { padding-block:clamp(40px,5vw,80px); border-bottom:1px solid var(--line) }
 .lookbook h2,.design-request h2,.studio-faq h2 { font-size:clamp(1.85rem,3.1vw,2.8rem); letter-spacing:-.03em; font-weight:500 }
-.looks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px }
-.looks .img-wrap { aspect-ratio:1; overflow:hidden }
-.looks img { object-fit:contain }
-.looks h3 { font-size:clamp(1.3rem,2vw,1.75rem); margin:18px 0 10px }
-.looks article > div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:.9rem }
 #about { padding-top:60px }
 #about h2 { margin-bottom:24px }
 @media(max-width:850px) {
- .looks { gap:32px; grid-template-columns:1fr }
 }
 
-.looks article { position:relative }
-.looks .save-design { position:absolute; right:14px; top:14px; z-index:1 }
-.look-links { display:flex; flex-wrap:wrap; gap:12px 24px; margin-top:32px }
-.look-links a { color:var(--gold); border-bottom:1px solid #b79779; font-size:.9rem }
 
 .header .hamburger { align-items:center; justify-content:center }
 @media(max-width:480px) { .header .logo-text b {font-size:.96rem} .header .logo-text small {font-size:.52rem} }
@@ -152,9 +141,6 @@ body { font-weight:400 }
 .choices small { font-size:.72rem; color:#c8bddf }
 .design-selection { padding:14px; border-radius:12px; background:white }
 .design-selection button { border:none; text-decoration:underline; background:none; cursor:pointer }
-.looks .img-wrap { border-radius:18px }
-.looks img { transition:transform .45s }
-.looks a:hover img { transform:scale(1.045) }
 @media(max-width:850px) {
  .atelier-grid { display:flex; flex-direction:column; padding-block:32px; text-align:center }
  .intro,.choices { align-self:center }
@@ -211,7 +197,72 @@ body { font-weight:400 }
  .product-picker .viewer-actions { justify-content:center }
  .product-picker .pick-set { width:max-content; margin:auto }
 }
-@media(min-width:760px) {
- .full-catalogue { grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:32px 22px }
- .full-catalogue h3 { font-size:1.35rem }
+
+
+.catalogue-stage {
+  background:radial-gradient(ellipse at 8% 28%,#32264d66,transparent 50%),linear-gradient(150deg,#17132a,#0e0c18 68%,#201734);
+  border-top:1px solid #dbc8ff29; color:#faf8ff;
+}
+.lookbook { padding-block:clamp(42px,5vw,78px) }
+.lookbook .edit-heading { align-items:center; flex-direction:row; margin-bottom:32px }
+.lookbook h2,.lookbook h3 { color:inherit }
+.lookbook h2 em { color:#d3baff }
+.browse-all,.look-links a,.lookbook .text-link { color:#e6dafe; font-size:.9rem; white-space:nowrap; padding:10px 0 }
+.browse-all:hover,.look-links a:hover { text-decoration:underline; text-underline-offset:6px }
+.lookbook .state,.lookbook .state button { color:white }
+.looks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(22px,2.6vw,38px) }
+.design-card { perspective:1250px; min-width:0 }
+.design-shell {
+  padding:12px; border-radius:26px;
+  background:linear-gradient(135deg,#302b42,#1a1728 65%,#242035) padding-box,
+    linear-gradient(125deg,#eaddff85,#75639044 42%,#ae86e988) border-box;
+  border:1px solid transparent; box-shadow:0 22px 42px #07050f55;
+}
+.design-media { position:relative; display:flex; gap:12px }
+.design-frame { position:relative; flex:1; min-width:0; touch-action:pan-y pinch-zoom }
+.design-frame .img-wrap,.design-reel .img-wrap { aspect-ratio:1; border-radius:16px; background:#100f17 }
+.design-frame img { object-fit:contain }
+.design-frame a { display:block }
+.design-reel button:focus-visible { outline-offset:-2px }
+.design-frame .save-design,.frame-number {
+  position:absolute; background:#130f23c9; color:white; border:1px solid #ffffff55;
+  backdrop-filter:blur(12px); border-radius:40px;
+}
+.design-frame .save-design { right:12px; top:12px; width:44px; height:44px }
+.design-frame .save-design[aria-pressed=true] { color:#fac8ea }
+.frame-number { left:14px; bottom:14px; padding:5px 13px; font:500 .74rem var(--sans); pointer-events:none }
+.design-reel { display:flex; flex-direction:column; gap:5px; width:11%; align-self:stretch }
+.design-media:has(.design-reel) { aspect-ratio:1.15 }
+.design-media:has(.design-reel) .design-frame { align-self:center }
+.design-reel { height:100%; min-height:0; overflow:auto; scrollbar-width:thin }
+.design-reel button { flex:none; width:100%; background:none; padding:3px; border:1px solid transparent; border-radius:13px; cursor:pointer; opacity:.7 }
+.design-reel button[aria-pressed=true],.design-reel button:hover { border-color:#e4ceff; opacity:1 }
+.design-reel .img-wrap { border-radius:9px }
+.design-info { padding:20px 12px 10px }
+.design-info h3 { text-wrap:balance; font:500 clamp(1.35rem,2vw,1.85rem)/1.23 var(--serif); overflow-wrap:anywhere }
+.design-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:18px }
+.design-actions small { display:block; font-size:.75rem; color:#c6bfd4 }
+.design-actions strong { font:600 1.25rem Inter,sans-serif }
+.design-actions a { display:flex; align-items:center; gap:16px; min-height:46px; padding:0 21px; background:linear-gradient(105deg,#f7f0ff,#ceb1ff); color:#201337; font-weight:500; border-radius:32px; font-size:.9rem }
+.design-actions a:hover { background:white }
+.design-actions span { font-size:1.2rem }
+.look-links { display:flex; flex-wrap:wrap; gap:6px 24px; margin-top:28px }
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .design-shell { transition:transform .24s ease-out,box-shadow .24s; transform-style:preserve-3d }
+ .design-card:hover .design-shell { transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px); box-shadow:0 24px 54px #080512a6,0 0 32px #ab78ff22 }
+ .design-card:hover .design-shell::after { content:''; position:absolute; inset:0; border-radius:inherit; background:radial-gradient(circle at var(--spot,50% 50%),#fff1,transparent 42%); pointer-events:none }
+ .design-card:hover .design-info { transform:translateZ(14px) }
+}
+@media(max-width:760px) {
+ .looks { grid-template-columns:1fr }
+ .lookbook .edit-heading { margin-bottom:20px }
+ .lookbook h2 { font-size:1.7rem }
+ .design-shell { padding:9px; border-radius:22px }
+ .design-media { flex-direction:column; gap:8px }
+ .design-media:has(.design-reel) { aspect-ratio:auto }
+ .design-media .design-frame { width:100%; flex:auto }
+ .design-reel { width:100%; height:auto; flex-direction:row; gap:4px }
+ .design-reel button { width:clamp(44px,14%,62px) }
+ .design-info { padding:12px 6px 7px }
+ .design-actions { margin-top:12px }
 }

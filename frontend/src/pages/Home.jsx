@@ -1,6 +1,6 @@
 import Studio from '../components/Studio.jsx';
-import { Heart, useSaved } from '../components/Saved.jsx';
-import ProductImage from '../components/ProductImage.jsx';
+import { useSaved } from '../components/Saved.jsx';
+import DesignCard from '../components/DesignCard.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
@@ -23,21 +23,10 @@ export default function Home() {
   const occasions = [...new Set(live.flatMap(p => p.details?.occasions || []))];
   return <>
     <Studio products={pieces} selected={design} onChoose={setDesign} />
-    <section className="container lookbook" id="collections">
-      <div className="edit-heading"><h2>Designs to customise</h2><Link to="/shop" className="text-link">View all</Link></div>
+    <section className="catalogue-stage" id="collections"><div className="container lookbook">
+      <div className="edit-heading"><h2>Designs to <em>customise</em></h2><Link to="/shop" className="browse-all">View all &rarr;</Link></div>
       {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> :
-        <div className={pieces.length > 4 ? "looks full-catalogue" : "looks"}>{pieces.map(p => (
-          <article key={p.id}>
-            <Heart product={p} />
-            <Link to={'/product/' + p.slug}>
-              <ProductImage src={p.image} alt={p.name} width={960} />
-              <h3>{p.name}</h3>
-            </Link>
-            <div><span>{p.stock > 0 ? 'As shown' : 'Sold out'} &middot; &#8377;{Number(p.price).toLocaleString('en-IN')}</span>
-              <Link className="text-link" to={'/product/' + p.slug + '#customise'}>Customise &rarr;</Link>
-            </div>
-          </article>
-        ))}</div>}
+        <div className="looks">{pieces.map(p => <DesignCard key={p.id} product={p} />)}</div>}
       {live.length > 0 && <nav className="look-links" aria-label="More designs">
         {live.some(p => p.price < 499) && <Link to="/shop?edit=budget">Under &#8377;499</Link>}
         {live.some(p => /^best ?seller$/i.test(p.tag)) && <Link to="/shop?edit=best">Best sellers</Link>}
@@ -45,7 +34,7 @@ export default function Home() {
         {occasions.map(o => <Link key={o} to={'/shop?q=' + encodeURIComponent(o)}>{o}</Link>)}
       </nav>}
       {!products.loading && !products.error && !pieces.length && <a href="#customise" className="text-link">Start with your own design</a>}
-    </section>
+    </div></section>
     <section className="container design-request" id="customise">
       <div>
         <p className="eyebrow">Personal requests</p>
