@@ -14,10 +14,6 @@ body { font-weight:400 }
 .top-strip { background:#512135; font-size:.8rem; letter-spacing:.08em }
 .boutique-hero { background:linear-gradient(115deg,#fff7ed,#f1d6d3); padding:44px 0 }
 .boutique-copy h1 { font-size:clamp(3rem,5.5vw,5.4rem); line-height:1.02; letter-spacing:-.04em; margin-bottom:22px }
-.boutique-photo { max-width:430px; margin:auto; border-radius:50% 50% 14px 14px; border:5px solid white }
-.boutique-photo > .img-wrap { aspect-ratio:1.15 }
-.boutique-caption { background:white; padding:14px 18px }
-.boutique-caption h2 { font-size:1.35rem }
 .pearl-display { position:relative; width:min(90%,400px); aspect-ratio:1.12; margin:auto; background:radial-gradient(ellipse at top,#a65767,#4e152c); border-radius:50% 50% 6px 6px; overflow:hidden; box-shadow:0 20px 40px #5e233329 }
 .pearl-display i { position:absolute; top:22%; left:46%; width:8%; height:46%; transform-origin:50% 0 }
 .pearl-display i::after { content:''; position:absolute; bottom:0; width:100%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 36% 30%,white,#fbeeda 32%,#c59876 72%,#fff); box-shadow:2px 5px 6px #24071866 }

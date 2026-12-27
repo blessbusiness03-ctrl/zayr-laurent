@@ -39,7 +39,16 @@ export default function Home() {
         </div>
       </div>
       <div className="boutique-visual">
-        {hero ? <Link to={'/product/' + hero.slug + '#customise'} className="boutique-photo"><ProductImage src={hero.image} alt={hero.name} width={1000} priority /><div className="boutique-caption"><div><small>DESIGN INSPIRATION</small><h2>{hero.name}</h2></div><strong>Customise &rarr;</strong></div></Link> : <div className="pearl-display" aria-hidden="true">
+        {hero ? (
+          <Link to={'/product/' + hero.slug + '#customise'} className="boutique-photo">
+            <ProductImage src={hero.image} alt="" width={1000} priority />
+            <div className="boutique-caption">
+              <small>Design inspiration</small>
+              <h2>{hero.name.replace(/(\d+)-(?=piece)/ig, '$1\u2011')}</h2>
+              <span>Customise this design <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </Link>
+        ) : <div className="pearl-display" aria-hidden="true">
           {Array.from({ length: 31 }, (_, i) => <i key={i} style={{ transform: 'rotate(' + (i-15)*6 + 'deg)' }} />)}
           <b>&#10023;</b>
         </div>}
