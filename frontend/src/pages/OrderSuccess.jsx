@@ -26,6 +26,30 @@ export default function OrderSuccess() {
     api.trackOrder(id, saved.phone).then(setOrder).catch(setError);
   }, [id, order]);
 
+  useEffect(() => {
+    if (order?.paymentStatus !== 'verification_pending' || order.status === 'cancelled') return;
+    let active = true;
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const latest = await api.trackOrder(id, order.customer.phone);
+        if (active && (latest.paymentStatus !== order.paymentStatus || latest.status !== order.status)) setOrder(latest);
+      } catch { /* Keep the pending state if the service is unavailable. */ }
+    }, 10000);
+    return () => { active = false; clearInterval(timer); };
+  }, [id, order]);
+
+  useEffect(() => {
+    if (!order || (order.paymentStatus !== 'paid' && order.status !== 'cancelled')) return;
+    try {
+      const session = JSON.parse(localStorage.getItem('zl-payment-session'));
+      if (session?.id === order.id) {
+        localStorage.removeItem('zl-payment-session');
+        localStorage.removeItem('zl-checkout-token');
+      }
+    } catch { /* Storage disabled */ }
+  }, [order]);
+
   if (error) return <section className="section page-top container"><ErrorBox error={error} /><div className="center"><Link to="/track" className="btn btn-gold">Track Order</Link></div></section>;
   if (!order) return <section className="section page-top"><Loader /></section>;
 
@@ -33,8 +57,8 @@ export default function OrderSuccess() {
     <section className="section page-top">
       <div className="container narrow">
         <div className="success-head">
-          <div className="success-icon">✓</div>
-          <h2>Thank you, {order.customer.name}</h2>
+          {order.paymentStatus === 'paid' && order.status !== 'cancelled' && <div className="success-icon">&#10003;</div>}
+          <h2 role="status">{order.status === 'cancelled' ? 'Order cancelled' : order.paymentStatus === 'paid' ? 'Payment successful' : order.paymentStatus === 'verification_pending' ? 'Payment verification pending' : 'Payment pending'}</h2>
           <p className="muted">{order.status === 'cancelled' ? 'Your order was cancelled.' : order.paymentStatus === 'paid' ? 'Your payment is verified and your order is confirmed.' : order.paymentStatus === 'verification_pending' ? 'Your payment reference was received. Your order will be confirmed after we verify the bank receipt. Do not pay again.' : 'Your order is awaiting prepaid payment. It is not confirmed yet.'}</p>
           {order.paymentStatus === 'refund_required' && <p className="alert">Payment was received for a cancelled order. Please contact the store for your refund.</p>}
           {order.paymentStatus === 'unpaid' && order.status !== 'cancelled' && <Link to="/checkout" className="btn btn-gold mt-20">Continue Payment</Link>}

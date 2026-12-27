@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { api } from '../../api/client.js';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAdmin } from '../../context/AdminContext.jsx';
 import { LogoMark } from '../../components/Logo.jsx';
@@ -51,6 +52,7 @@ export default function AdminLayout() {
           <Link to="/admin/products/new" className="btn btn-gold btn-sm-pad">+ New Product</Link>
         </header>
         <div className="admin-content">
+          <PaymentAlerts />
           <Outlet />
         </div>
       </div>
@@ -85,4 +87,26 @@ function AdminLogin() {
       </form>
     </div>
   );
+}
+
+function PaymentAlerts() {
+  const { adminKey } = useAdmin();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let active = true;
+    let timer;
+    async function refresh() {
+      try {
+        const list = await api.admin.orders(adminKey, { paymentStatus: 'verification_pending' });
+        if (active) setCount(list.filter(order => order.status === 'pending').length);
+      } catch { /* Keep the last known count during network outages. */ }
+      if (active) timer = setTimeout(refresh, 15000);
+    }
+    refresh();
+    return () => { active = false; clearTimeout(timer); };
+  }, [adminKey]);
+  return <div role="status">{count > 0 && <p className="notice mb-20">
+    <Link className="text-link" to="/admin/payments?paymentStatus=verification_pending">{count} UPI payment reference(s) to verify</Link>
+    {' '}Check the bank credit before approving.
+  </p>}</div>;
 }

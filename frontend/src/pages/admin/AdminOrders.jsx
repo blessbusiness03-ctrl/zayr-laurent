@@ -33,6 +33,19 @@ export default function AdminOrders({ payments = false }) {
   const [busy, setBusy] = useState(false);
   const [paymentReview, setPaymentReview] = useState(null);
 
+  useEffect(() => {
+    if (!payments || busy || paymentReview) return;
+    let active = true;
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const list = await api.admin.orders(adminKey, { paymentStatus: status, q });
+        if (active) setOrders(list);
+      } catch { /* Manual refresh still reports errors. */ }
+    }, 15000);
+    return () => { active = false; clearInterval(timer); };
+  }, [payments, busy, paymentReview, adminKey, status, q]);
+
   const review = async () => {
     setBusy(true);
     try {
