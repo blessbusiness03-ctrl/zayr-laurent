@@ -1,4 +1,4 @@
-import {artwork,colours} from '../utils/palette.js';
+﻿import {artwork,colours} from '../utils/palette.js';
 import {useCart} from '../context/CartContext.jsx';
 import {measure} from '../analytics.js';
 import { Rating } from './Reviews.jsx';
@@ -39,7 +39,7 @@ export default function DesignCard({ product, order }) {
   const art=artwork(product);
   if(art)return <article className="campaign-card" style={colours(product)}>
     <Link to={path} onClick={()=>measure('select_item',[product])}>
-      <div className={'editorial '+art} role="img" aria-label={product.name+' styled showcase'} />
+      <div className={'zl-artwork '+art} role="img" aria-label={product.name+' styled showcase'} />
       <strong>{rupee(product.price)}</strong><h3>{product.name.split(/\s+(?=\d+-Piece)/i)[0]}</h3>
       <span>{product.stock?product.name.split(/\s+(?=\d+-Piece)/i)[1]:'Sold out'}</span>
     </Link><Heart product={product}/>
@@ -73,3 +73,4 @@ export default function DesignCard({ product, order }) {
     </div>
   </article>;
 }
+

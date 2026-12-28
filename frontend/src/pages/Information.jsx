@@ -1,4 +1,4 @@
-import {Link,useParams} from 'react-router-dom';
+﻿import {Link,useParams} from 'react-router-dom';
 import {Contact} from './Home.jsx';
 import {Business} from '../components/Business.jsx';
 import {useSettings} from '../context/SettingsContext.jsx';
@@ -23,6 +23,28 @@ export default function Information({page}){
  useSEO({fullTitle:meta.includes('Zayr Laurent')?meta:undefined,title:meta,description,path,noindex:!!slug&&!article,image:article?.image||profile.shareUrl,
  jsonLd:[breadcrumbSchema([{name:'Home',path:'/'},{name:title,path}]),...(article?[articleSchema(article)]:[])]});
  if(slug&&!article)return <section className="container section">{guides.loading?'Loading guide...':<Link to="/guides">Browse available guides</Link>}</section>;
+ if(page==='custom-jewellery')return <section className="quote-page">
+   <div className="quote-layout">
+     <div className="quote-story">
+       <div className="quote-photo" role="img" aria-label="Crimson and clear crystal bracelet with a floral charm"/>
+       <div className="quote-intro">
+         <span>THE CUSTOM STUDIO</span>
+         <h1>Custom <em>jewellery</em></h1>
+         <p>Choose a colour, adjust the fit or create a matching set. Share your idea and we’ll call you with a free quote.</p>
+         <a href="#quote-form">Start your design &darr;</a>
+       </div>
+     </div>
+     <div className="quote-panel" id="quote-form"><h2>Tell us about your design</h2>
+       <p>For bracelets, include your wrist size in centimetres. If you have a date in mind, mention it here.</p>
+       <CustomisePiece/>
+     </div>
+     <div className="quote-help">
+       <details><summary>When will my design be ready?</summary>{profile.customTime||'Share your event date so we can check timing before you order.'}</details>
+       <details><summary>Does a quote place an order?</summary>No. You can review the design, price and timing before deciding.</details>
+       <nav className="read-next"><Link to="/shop">Explore jewellery</Link><Link to="/contact">Contact our team</Link></nav>
+     </div>
+   </div>
+ </section>;
  return <><section className="container section narrow studio-faq editorial">
  <Link className="eyebrow" to="/">Zayr Laurent</Link><h1>{title}</h1><p>{description}</p>
  {section&&<>
@@ -33,12 +55,7 @@ export default function Information({page}){
  {section==='Privacy'&&<p>We use contact, order and design details to respond and fulfil requests. This browser stores your bag, recent designs, wishlist and checkout state. Optional shopping analytics can be switched off in the footer. Hosting, media and payment services may process requests and use cookies when enabled. A service enquiry does not opt you into marketing. Contact us with privacy or retention questions.</p>}
  {section==='Terms'&&<p>Check stock, specifications and your total including GST and shipping before booking. A design request is a request for a quote. Confirm pricing, availability, delivery arrangements and rights to use any reference images before ordering.</p>}
  </>}
- {page==='custom-jewellery'&&<>
-  <h2>What would you change?</h2>
-  <p>Ask for a bracelet to fit your wrist, a different bead colour or earrings to match an outfit. Include your wrist measurement in centimetres, budget and an optional reference link.</p>
-  <details><summary>When will my design be ready?</summary>{profile.customTime||'Share your event date so we can check feasibility and timing before you order.'}</details>
-  <details><summary>Does a quote place an order?</summary>No. Review the design, price and timing before deciding.</details>
-  <CustomisePiece/></>}
+ 
  {page==='about'&&<>
  {Object.entries({description:'Our jewellery',story:'Our story',mission:'Our mission',philosophy:'Our design approach',collection:'Collections',quality:'Quality checks',packaging:'Packaging',commitment:'Customer care'}).map(([k,label])=>profile[k]&&<section key={k}><h2>{label}</h2><p>{profile[k]}</p></section>)}
  <h2>Designed around you</h2><p>Start with a piece from the collection or describe an idea of your own. Ask about colour, fit and matching pieces. Review the quote before you order.</p>
