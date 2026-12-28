@@ -1,3 +1,4 @@
+import {sale} from '../analytics.js';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import StatusTimeline from '../components/StatusTimeline.jsx';
@@ -23,7 +24,7 @@ export default function OrderSuccess() {
       setError(new Error('To view your order, please enter your Order ID and mobile number on the Track Order page.'));
       return;
     }
-    api.trackOrder(id, saved.phone).then(setOrder).catch(setError);
+    api.trackOrder(id, saved.phone).then(result=>{setOrder(result);sale(result);}).catch(setError);
   }, [id, order]);
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export default function OrderSuccess() {
       if (document.hidden) return;
       try {
         const latest = await api.trackOrder(id, order.customer.phone);
+        if(active)sale(latest);
         if (active && (latest.paymentStatus !== order.paymentStatus || latest.status !== order.status)) setOrder(latest);
       } catch { /* Keep the pending state if the service is unavailable. */ }
     }, 10000);

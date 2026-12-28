@@ -5,10 +5,11 @@ import { useCart } from '../context/CartContext.jsx';
 
 const links = [
   { to: '/', label: 'Home', end: true },
-  { to: '/#customise', label: 'Customise' },
+  { to: '/custom-jewellery', label: 'Customise' },
   { to: '/shop', label: 'Designs' },
+  {to:'/guides',label:'Guides'},{to:'/about',label:'About'},
   { to: '/track', label: 'Track Order' },
-  { to: '/#contact', label: 'Contact' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 export default function Header() {

@@ -1,3 +1,4 @@
+import {measure} from '../analytics.js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const STORAGE_KEY = 'zl-cart-v2';
@@ -25,6 +26,7 @@ export function CartProvider({ children }) {
   const limit = p => Math.min(MAX_QTY, p.stock ?? MAX_QTY);
 
   const add = useCallback((product, qty = 1) => {
+    if(product.stock>0)measure('add_to_cart',[{id:product.id,price:product.price,qty}]);
     setItems(prev => {
       const existing = prev.find(i => i.id === product.id);
       if (existing) {
@@ -41,7 +43,7 @@ export function CartProvider({ children }) {
     );
   }, []);
 
-  const remove = useCallback(id => setItems(prev => prev.filter(i => i.id !== id)), []);
+  const remove = useCallback(id => {measure("remove_from_cart",items.filter(i=>i.id===id)); setItems(prev => prev.filter(i => i.id !== id));}, [items]);
   const clear = useCallback(() => setItems([]), []);
 
   const value = useMemo(() => ({

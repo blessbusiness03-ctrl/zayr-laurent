@@ -1,3 +1,4 @@
+import {Business} from '../components/Business.jsx';
 import { Link } from 'react-router-dom';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { rupee } from '../utils/format.js';
@@ -6,7 +7,7 @@ import { useSEO } from '../seo/useSEO.js';
 export const topics = ['Shipping', 'Returns', 'Refunds', 'Cancellation', 'Privacy', 'Terms'];
 
 export default function Policies() {
-  useSEO({ title: 'Shipping, returns and store terms', path: '/policies' });
+  useSEO({ title: 'Store information',description:'Read about shipping, returns, cancellations, privacy and prepaid orders.',path:'/policies' });
   const s = useSettings();
   const env = import.meta.env;
   const copy = [
@@ -18,7 +19,7 @@ export default function Policies() {
     env.VITE_TERMS || 'Orders are prepaid. A quote or booking request does not confirm an order. Confirm the final design, dimensions, price and delivery arrangements before payment.'
   ];
   return <section className="section container narrow studio-faq">
-    <h1>Store information</h1>
+    <h1>Store information</h1><Business/>
     <p>{env.VITE_BUSINESS_NAME || 'Zayr Laurent'} {env.VITE_BUSINESS_ADDRESS} {env.VITE_GSTIN && 'GSTIN ' + env.VITE_GSTIN}</p>
     {topics.map((name,i) => <section key={name} id={name.toLowerCase()}>
       <h2>{name}</h2>

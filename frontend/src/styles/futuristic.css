@@ -93,7 +93,7 @@ body { font-weight:400 }
  .pdp-actions { position:sticky; bottom:0; background:var(--bg); padding:10px 0 calc(10px + env(safe-area-inset-bottom)); z-index:4; gap:6px }
  .pdp-actions .btn { padding:12px 8px; flex:1; font-size:.75rem; letter-spacing:0 }
  .pdp-actions .qty button { width:28px }
- .pdp-info:focus-within .pdp-actions { position:static }
+ .pdp-info:has(input:focus, textarea:focus, select:focus) .pdp-actions { position:static }
  .product-body .btn { min-height:42px }
  .shop-controls { flex-wrap:wrap }
  .shop-controls .input { max-width:100% }
@@ -302,4 +302,14 @@ body { font-weight:400 }
  .hero-links .btn { font-size:.72rem; padding:14px 16px }
  .hero-links a + a { font-size:.8rem }
  .slide-nav { align-self:center; margin-top:14px; gap:9px }
+}
+
+@media(max-width:365px){
+ .header .nav .logo{min-width:0;flex:1;gap:4px}
+ .header .nav .logo svg,.header .nav .logo img{width:26px;height:26px;flex-shrink:0}
+ .header .nav .logo-text{min-width:0}
+ .header .nav .logo-text b{font-size:.78rem;letter-spacing:.015em}
+ .header .nav .logo-text small{font-size:.42rem;letter-spacing:.12em}
+ .header .nav .nav-actions{flex-shrink:0;gap:0}
+ .header .nav .icon-btn{width:35px;min-width:35px;height:44px}
 }

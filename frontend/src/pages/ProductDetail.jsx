@@ -1,3 +1,6 @@
+import {measure} from '../analytics.js';
+import {useSettings} from '../context/SettingsContext.jsx';
+import {productTitle,productDescription,fit} from '../seo/public.js';
 import Reviews, { Rating } from '../components/Reviews.jsx';
 import Delivery from '../components/Delivery.jsx';
 import { remember, Heart } from '../components/Saved.jsx';
@@ -21,6 +24,8 @@ import { FLAGS, DEFAULT_CARE, typeInfo } from '../utils/jewellery.js';
 
 export default function ProductDetail() {
   const { slug } = useParams();
+  const {payments,profile}=useSettings();
+  const booking=payments && !payments.razorpay && !payments.manualUpi;
   const navigate = useNavigate();
   const { add } = useCart();
   const toast = useToast();
@@ -34,7 +39,7 @@ export default function ProductDetail() {
     [p?.category]
   );
 
-  useEffect(() => { if (p?.id) remember(p.id); }, [p?.id]);
+  useEffect(() => { if(p?.id){remember(p.id);measure('view_item',[p]);} }, [p?.id]);
   useEffect(() => { setZoom(false); setQty(1); setActive(0); }, [slug]);
 
   // SEO: product ka title, description, share photo aur Google ke liye Product schema
@@ -42,9 +47,7 @@ export default function ProductDetail() {
     p
       ? {
           // Custom SEO title/description from the admin win; otherwise generate them
-          title: p.seoTitle || `${p.name}${p.material ? ` – ${p.material}` : ''}`,
-          description: p.seoDescription
-            || `${stripMarkdown(p.description).slice(0, 200) || `${p.name} by ${SITE.name}.`} ${p.purity ? `${p.purity}. ` : ''}Price ${rupee(p.price)}.`,
+          title: productTitle(p),description:productDescription(p),
           path: `/product/${p.slug}`,
           image: p.image,
           type: 'product',
@@ -85,19 +88,21 @@ export default function ProductDetail() {
         ['Colour', d.colours?.join(', ')],
         ['Size', d.size], ['Dimensions', d.dimensions],
         ['Closure', d.closure],
-        ['Weight', weight],
+        ['Weight', d.verifiedFacts&&weight],
         ['Includes', d.setIncludes],
+        ['Wrist range',d.adjustableRange],
+        ['Brand',d.verifiedBrand&&d.brand],
         ['Availability', availability],
       ]
     : [
         ['Material', p.material],
-        ['Purity', p.purity],
-        ['Weight', weight],
+        ['Purity', d.verifiedFacts&&p.purity],
+        ['Weight', d.verifiedFacts&&weight],
         ['Availability', availability],
       ]
   ).filter(([, v]) => v);
   const sizes = d.family && related.data?.filter(r => r.details?.family === d.family && r.details.size);
-  const flags = isArtificial ? FLAGS.filter(f => d[f.id]) : [];
+  const flags = isArtificial && d.verifiedFacts ? FLAGS.filter(f => d[f.id]) : [];
 
   const addToCart = () => { add(p, qty); toast(`${p.name} has been added to your cart`, 'success'); };
   const buyNow = () => { add(p, qty); navigate('/checkout'); };
@@ -112,7 +117,7 @@ export default function ProductDetail() {
         <div className="pdp">
           <div className="gallery">
             <button className="zoom-photo" aria-label="Zoom product photo" onClick={() => setZoom(true)}>
-            <ProductImage src={(p.images?.length ? p.images : [p.image])[active] || p.image} alt={`${p.name}${p.material ? ` – ${p.material}` : ''} | ${SITE.name}`} className="pdp-img" width={1000} priority />
+            <ProductImage src={(p.images?.length ? p.images : [p.image])[active] || p.image} alt={p.details?.alts?.[active]||(!active && p.details?.imageAlt)||`${p.name}${p.material ? ` – ${p.material}` : ''} | ${SITE.name}`} className="pdp-img" width={1000} priority />
             <span>Zoom +</span></button>
             {zoom && <dialog className="lightbox" ref={el => { if (el && !el.open) el.showModal(); }} onClose={() => setZoom(false)}>
               <button className="btn btn-gold" onClick={() => setZoom(false)}>Close</button>
@@ -123,7 +128,7 @@ export default function ProductDetail() {
               <div className="gallery-thumbs">
                 {p.images.map((src, i) => (
                   <button key={src} className={i === active ? 'active' : ''} onClick={() => setActive(i)} aria-label={`Photo ${i + 1}`}>
-                    <ProductImage src={src} alt={`${p.name} — view ${i + 1}`} width={160} />
+                    <ProductImage src={src} alt={d.alts?.[i]||`${p.name} — view ${i + 1}`} width={160} />
                   </button>
                 ))}
               </div>
@@ -136,11 +141,28 @@ export default function ProductDetail() {
             <a href="#reviews"><Rating product={p} />Read or write a review &darr;</a>
             <div className="pdp-price">
               {rupee(p.price)}
-              {p.mrp > p.price && <><del>{rupee(p.mrp)}</del><span className="off">{off}% OFF</span></>}
+              {p.details?.verifiedMrp && p.mrp > p.price && <><del>{rupee(p.mrp)}</del><span className="off">{off}% OFF</span></>}
             </div>
             <p className="muted-sm">Price shown for this design. Personalised pieces are quoted separately.</p>
-            <CustomisePiece key={p.id} product={p} />
+            <p>{[d.setIncludes,d.colours?.join(' / '),d.size,d.adjustableRange].filter(Boolean).join(' · ')}</p>
+            {outOfStock&&<Link className="text-link" state={{restock:p.name}} to="/contact">Request a restock update</Link>}
 
+                        <Delivery price={p.price * qty} />
+            {!outOfStock && (
+              <div className="pdp-actions">
+                <QtyControl value={qty} onChange={v => setQty(Math.max(1, Math.min(v, max)))} max={max} />
+                <button className="btn btn-outline" onClick={addToCart}>Add to Cart</button>
+                <button className="btn btn-gold" onClick={buyNow}>{booking?'Request booking':'Review checkout'}</button>
+              </div>
+            )}
+
+<CustomisePiece key={p.id} product={p} /><div className="trust-note">
+              {(d.shipping||profile?.dispatch) && <p>{d.shipping||profile.dispatch}</p>}
+              <p>{booking?'Review your details and send a request. We call to confirm stock and payment. No payment is taken with the request.':'Review delivery details and the final total before payment.'}</p>
+              <p>{d.returns||profile?.standardReturns||'Check return eligibility before ordering.'} <Link className="text-link" to="/policies#returns">Return policy</Link></p>
+              <Link className="text-link" to="/custom-jewellery">Discuss a different design</Link>
+            </div>
+            {d.collection&&<p>{d.collection}</p>}<p><Link to="/size-guide">Size guide</Link> · <Link to="/jewellery-care">Jewellery care</Link></p>
             {p.description && <RichText className="pdp-desc" text={p.description} />}
 
             {flags.length > 0 && (
@@ -163,23 +185,14 @@ export default function ProductDetail() {
               <Link key={r.id} aria-current={r.id === p.id ? 'page' : undefined} to={'/product/' + r.slug}>{r.details.size}</Link>
               : <del key={r.id}>{r.details.size} sold out</del>)}</div>}
             <details className="care"><summary>Size guide</summary>
-              Measure the inside diameter of a well-fitting ring or bangle in millimetres, excluding the metal rim. Compare it with the listed dimensions or send us your measurement.
+              {p.category==='bracelets'?fit:'Compare your measurements with the listed dimensions or ask us for help before ordering.'}
             </details>
             <p><a className="text-link" href={sizeHelp(p.name) || '/#contact'}>Ask about size</a> &middot; <Link className="text-link" to="/policies#returns">Returns</Link></p>
-            <Delivery price={p.price * qty} />
-            {!outOfStock && (
-              <div className="pdp-actions">
-                <QtyControl value={qty} onChange={v => setQty(Math.max(1, Math.min(v, max)))} max={max} />
-                <button className="btn btn-outline" onClick={addToCart}>Add to Cart</button>
-                <button className="btn btn-gold" onClick={buyNow}>Buy Now</button>
-              </div>
-            )}
-
             <button className="text-link share-piece" onClick={async () => {
               try {
-                if (navigator.share) await navigator.share({ title: p.name, url: location.href });
+                if (navigator.share) await navigator.share({ title: p.name, url: SITE.url+'/product/'+p.slug });
                 else {
-                  await navigator.clipboard.writeText(location.href);
+                  await navigator.clipboard.writeText(SITE.url+'/product/'+p.slug);
                   toast('Product link copied', 'success');
                 }
               } catch (err) {

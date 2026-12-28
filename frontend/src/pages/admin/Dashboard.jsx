@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client.js';
@@ -23,7 +24,7 @@ export default function Dashboard() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Dashboard</h1><p className="muted-sm">Your store at a glance</p></div>
+        <div><h1>Dashboard</h1><p className="muted-sm">Your store at a glance</p><Link to="/admin/content">Business details and policies</Link></div>
       </div>
 
       <div className="kpis">

@@ -1,3 +1,4 @@
+import {useEffect,useRef} from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart, MAX_QTY } from '../context/CartContext.jsx';
 import ProductImage from './ProductImage.jsx';
@@ -8,12 +9,28 @@ export default function CartDrawer() {
   const { items, subtotal, setQty, remove, drawerOpen, closeDrawer } = useCart();
   const navigate = useNavigate();
 
+  const panel=useRef(null);
+  useEffect(()=>{
+    if(!drawerOpen)return;
+    const previous=document.activeElement;
+    panel.current?.querySelector('button')?.focus();
+    function keyboard(e){
+      if(e.key==='Escape')closeDrawer();
+      if(e.key!=='Tab')return;
+      const items=panel.current.querySelectorAll('button:not([disabled]),a[href]');
+      const first=items[0],last=items[items.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }
+    document.addEventListener('keydown',keyboard);
+    return ()=>{document.removeEventListener('keydown',keyboard);previous?.focus();};
+  },[drawerOpen]);
   const go = path => { closeDrawer(); navigate(path); };
 
   return (
     <>
       <div className={`overlay ${drawerOpen ? 'show' : ''}`} onClick={closeDrawer} />
-      <aside className={`cart ${drawerOpen ? 'open' : ''}`} aria-hidden={!drawerOpen}>
+      <aside role="dialog" aria-modal="true" aria-label="Your cart" ref={panel} inert={drawerOpen?undefined:""} className={`cart ${drawerOpen ? 'open' : ''}`} aria-hidden={!drawerOpen}>
         <div className="cart-head">
           <h3>Your Cart</h3>
           <button className="icon-btn" onClick={closeDrawer} aria-label="Close">✕</button>

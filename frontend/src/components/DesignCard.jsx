@@ -1,3 +1,5 @@
+import {useCart} from '../context/CartContext.jsx';
+import {measure} from '../analytics.js';
 import { Rating } from './Reviews.jsx';
 import { useSlides } from '../hooks/useSlides.js';
 import { useRef, useState } from 'react';
@@ -8,6 +10,7 @@ import { rupee } from '../utils/format.js';
 
 export default function DesignCard({ product, order }) {
   const [index, setIndex] = useState(0);
+  const {add,openDrawer}=useCart();
   const touch = useRef(null);
   const photos = product.images?.length ? product.images : [product.image];
   const path = '/product/' + product.slug;
@@ -36,12 +39,12 @@ export default function DesignCard({ product, order }) {
     <div className="design-shell">
       <div className="design-media">
         <div className="design-frame" onTouchStart={e=>{touch.current=e.touches[0];}} onTouchEnd={swipe}>
-          <Link to={path}>
+          <Link onClick={()=>measure('select_item',[product])} to={path}>
             <ProductImage key={photos[current]} src={photos[current]} alt={product.name + ', photo ' + (current+1)} width={1000} />
           </Link>
           <Heart product={product} />
-          {photos.length>1 && <button className="frame-number" {...slides.controls} aria-label={(slides.paused ? 'Play' : 'Pause') + ' photos of ' + product.name}>
-            <span aria-hidden="true">{slides.paused ? <>&#9654;</> : <>&#10074;&#10074;</>}</span> {current+1} / {photos.length}
+          {photos.length>1 && <button className="frame-number" {...slides.controls} title={slides.paused?"Play photos":"Pause photos"}>
+            <span aria-hidden="true">{slides.paused ? <>&#9654;</> : <>&#10074;&#10074;</>}</span> {current+1} / {photos.length}<span className="reader-only">{slides.paused?' Play photos':' Pause photos'}</span>
           </button>}
         </div>
         {photos.length>1 && <div className="design-reel" role="group" aria-label={product.name + ' photos'}>
@@ -51,8 +54,8 @@ export default function DesignCard({ product, order }) {
         </div>}
       </div>
       <div className="design-info">
-        <h3><Link to={path}>{product.name}</Link></h3>
-        <Rating product={product} />
+        <h3><Link onClick={()=>measure('select_item',[product])} to={path}>{product.name}</Link></h3>
+        <small>{[product.material,product.details?.colours?.join(" / ")].filter(Boolean).join(" · ")}</small><Rating product={product} />
         <div className="design-actions">
           <div><small>{product.stock > 0 ? 'As shown' : 'Sold out'}</small><strong>{rupee(product.price)}</strong></div>
           <Link to={path+'#customise'}>Customise <span aria-hidden="true">&#8599;</span></Link>

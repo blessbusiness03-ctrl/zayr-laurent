@@ -18,8 +18,8 @@
 .sig-copy { position:relative; z-index:1; padding-left:5%; text-align:left }
 .sig-kicker { display:flex; gap:15px; align-items:center; font-size:clamp(.65rem,.78cqw,.82rem); letter-spacing:.25em; text-transform:uppercase; color:#e8c994 }
 .sig-kicker::before { content:''; width:36px; height:1px; background:var(--golden) }
-.signature h1 { font:500 clamp(3rem,5.2cqw,6rem)/1.08 'Playfair Display',Georgia,serif; letter-spacing:-.053em; margin:26px 0; color:inherit; text-wrap:balance; overflow-wrap:anywhere; animation:sig-reveal .85s both }
-.signature h1 em { display:block; font:italic 400 .73em/1.15 'Cormorant Garamond',Georgia,serif; letter-spacing:-.032em; margin-top:8px; color:#e7d2f1 }
+.signature h2 { font:500 clamp(3rem,5.2cqw,6rem)/1.08 'Playfair Display',Georgia,serif; letter-spacing:-.053em; margin:26px 0; color:inherit; text-wrap:balance; overflow-wrap:anywhere; animation:sig-reveal .85s both }
+.signature h2 em { display:block; font:italic 400 .73em/1.15 'Cormorant Garamond',Georgia,serif; letter-spacing:-.032em; margin-top:8px; color:#e7d2f1 }
 .sig-description { max-width:39ch; line-height:1.8; color:#e3dce3; font-size:clamp(.94rem,1.11cqw,1.16rem); animation:sig-reveal .8s .08s both }
 .sig-price { font:500 clamp(1.65rem,2.1cqw,2.4rem) 'Playfair Display',Georgia,serif; margin:25px 0 9px; font-variant-numeric:lining-nums }
 .sig-support { font-size:.84rem; color:#c6bccd; line-height:1.7; max-width:44ch }
@@ -85,8 +85,8 @@ body:has(.sig-full) .header { visibility:hidden }
  .sig-kicker,.sig-actions { justify-content:center }
  .sig-kicker { font-size:.59rem }
  .sig-kicker::before { display:none }
- .signature h1 { font-size:clamp(2.4rem,9cqw,3.1rem); margin:10px 0 12px }
- .signature h1 em { margin-top:4px }
+ .signature h2 { font-size:clamp(2.4rem,9cqw,3.1rem); margin:10px 0 12px }
+ .signature h2 em { margin-top:4px }
  .sig-price { margin:10px 0 4px; font-size:1.5rem }
  .sig-description,.sig-support { margin-inline:auto; font-size:.79rem; line-height:1.55 }
  .sig-support { font-size:.73rem }
@@ -131,3 +131,70 @@ body:has(.sig-full) .header { visibility:hidden }
  .sig-secondary { background:linear-gradient(#d4af75,#d4af75) left bottom/0% 1px no-repeat }
  .sig-secondary:hover { background-size:100% 1px }
 }
+
+.signature .sig-photo.img-wrap img{object-fit:contain;animation:none;mask-image:none;border-radius:14px}
+@media(pointer:coarse){
+ .signature .sig-copy h2,.signature .sig-description,.signature .sig-actions{animation:none}
+ .signature .sig-dust{display:none}
+ .signature::before{animation:none}
+}
+
+/* Product-specific studio light */
+.signature {background:var(--base)}
+.signature::before {
+ background:radial-gradient(ellipse 41% 23% at 72% 82%,color-mix(in srgb,var(--rim) 46%,transparent),transparent 85%),
+ radial-gradient(ellipse 50% 69% at 69% 42%,color-mix(in srgb,var(--rim) 42%,var(--tone)),var(--tone) 44%,transparent 100%),
+ linear-gradient(165deg,var(--base) 34%,color-mix(in srgb,var(--tone) 45%,var(--base)) 76%,var(--base));
+}
+.sig-orbit {position:absolute;pointer-events:none;inset:9% 16% 55% -6%;border:1px solid color-mix(in srgb,var(--rim) 55%,transparent);border-bottom-color:transparent;transform:rotate(-18deg);border-radius:50%;box-shadow:inset 0 1px 4px #ffcd931c}
+.sig-orbit::after {content:'';position:absolute;left:49%;top:-2px;width:12px;height:3px;border-radius:100%;background:white;box-shadow:0 0 6px 2px var(--rim),0 0 22px 6px var(--rim)}
+.signature h2 em,.signature .sig-compare {color:var(--accent)}
+.sig-set {font:italic 500 clamp(1.15rem,2.1cqw,2.35rem)/1.25 'Cormorant Garamond',Georgia,serif;margin:0 0 10px}
+.signature .sig-primary,.signature .sig-secondary {text-transform:none;letter-spacing:.01em;font-size:clamp(.76rem,1.05cqw,1rem)}
+.signature .sig-primary {background:linear-gradient(110deg,#ffe4b6,color-mix(in srgb,var(--rim) 40%,#ffdfa6));font-weight:600}
+.signature .sig-secondary {border:0;text-decoration:underline;text-underline-offset:6px}
+.signature .sig-support {color:#f1dedc}
+.signature .sig-tools button,.signature .sig-nav button {background:color-mix(in srgb,var(--base) 65%,transparent);border-color:#ffe7cc60}
+@container (min-width:851px) {
+ .sig-inner {grid-template-columns:39% 61%;width:94%}
+ .signature h2 {font:500 clamp(4rem,7.3cqw,8rem)/.97 'Cormorant Garamond',Georgia,serif;margin:22px 0}
+ .signature h2 em {font-size:1.08em;line-height:.95;margin:0}
+ .sig-price {font-size:clamp(2rem,3.2cqw,4rem);margin-top:18px}
+ .sig-copy {padding-left:4%}
+ .sig-support {max-width:36ch}
+}
+@container (max-width:850px) {
+ .signature h2 em {display:inline;font-size:1em}
+ .sig-orbit {inset:10% 5% 55% 4%}
+ .sig-set {font-size:1.22rem}
+}
+body:has(.signature) .header {background:#170d18;color:#fff6ef;border-bottom:1px solid #e8bd826e}
+body:has(.signature[data-palette=red]) .header {background:linear-gradient(110deg,#150811,#37111c,#190812)}
+body:has(.signature[data-palette=gold]) .header {background:linear-gradient(110deg,#150d07,#392112,#170f08)}
+body:has(.signature) .header :is(.logo-text b,.logo-text small,.icon-btn,.hamburger) {color:#fff5ea}
+body:has(.signature) .header .logo-mark {color:#efc683}
+@media(min-width:1000px){body:has(.signature) .header .menu a {color:#fff5ea}}
+body:has(.signature) .header .hamburger span {background:currentColor}
+.signature[data-palette=gold] .sig-view:not(.sig-full) .sig-photo.img-wrap {
+  width:auto;height:auto;aspect-ratio:1;max-width:100%;max-height:100%;margin:auto;
+  mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%);
+}
+.signature[data-palette=gold] .sig-object:has(.sig-photo) {container-type:size}
+.signature[data-palette=gold] .sig-view:not(.sig-full) .sig-photo.img-wrap {width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+.signature .has-model .sig-canvas {animation-duration:.35s}
+
+/* Satin highlights across the display surface */
+.signature::after {
+ background:
+ radial-gradient(ellipse 26% 40% at var(--lamp,70% 38%),#fff4d91c,transparent),
+ radial-gradient(ellipse 35% 1.3% at 71% 80%,#fff2ce44,transparent),
+ radial-gradient(ellipse 5% 17% at 54% 83%,#ffddab26,transparent),
+ radial-gradient(ellipse 9% 19% at 88% 84%,#fff0db21,transparent);
+}
+.signature .sig-primary {
+ background:linear-gradient(115deg,#ffd590,#fff1cd 40%,#ffe1a6 60%,var(--rim));
+ box-shadow:inset 0 1px 1px #fff9,0 4px 24px #ffc37222;
+}
+.signature h2 em {text-shadow:0 1px 22px color-mix(in srgb,var(--accent) 19%,transparent)}
+.signature[data-palette=gold] .sig-view:not(.sig-full) .sig-photo img {filter:brightness(1.09) saturate(1.06)}
+.sig-orbit {border-top-color:var(--rim)}

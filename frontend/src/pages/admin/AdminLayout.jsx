@@ -8,6 +8,9 @@ import { useSEO } from '../../seo/useSEO.js';
 import '../../styles/admin.css';
 
 const NAV = [
+  {to:'/admin/approvals',label:'Product approvals',icon:'A'},
+  {to:'/admin/seo',label:'SEO manager',icon:'S'},
+  {to:'/admin/content',label:'Website content',icon:'C'},
   { to: '/admin/payments', label: 'Payments', icon: '₹' },
   { to: '/admin', label: 'Dashboard', icon: '◈', end: true },
   { to: '/admin/orders', label: 'Orders', icon: '▤' },

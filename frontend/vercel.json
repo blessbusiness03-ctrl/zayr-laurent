@@ -5,6 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://api.zayrlaurent.in/api/:path*" },
+    { "source": "/sitemap-:page.xml", "destination": "https://api.zayrlaurent.in/sitemap-:page.xml" },
     { "source": "/sitemap.xml", "destination": "https://api.zayrlaurent.in/sitemap.xml" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],

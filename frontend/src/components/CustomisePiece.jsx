@@ -1,3 +1,4 @@
+import {measure} from '../analytics.js';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '../api/client.js';
@@ -35,7 +36,7 @@ export default function CustomisePiece({ product, design, onRemove }) {
           fields.get('reference') && 'Reference: ' + fields.get('reference')
         ].filter(Boolean).join('\n'),
       });
-      setSent(true);
+      measure('custom_quote_request');setSent(true);
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
@@ -55,6 +56,12 @@ export default function CustomisePiece({ product, design, onRemove }) {
           <label>Mobile number<input name="phone" className="input" type="tel" autoComplete="tel-national" inputMode="numeric" pattern="[6-9][0-9]{9}" placeholder="10-digit number" required /></label>
         </div>
         {error && <p role="alert">{error}</p>}
+        <details><summary>Keep this design note on this device</summary><p>Only the text of your design request is saved. Avoid personal details.</p>
+        {['Save note','Restore note','Clear note'].map((label,i)=><button className="text-link" key={label} type="button" onClick={()=>{
+          try{const k='zl-design-'+(product?.id||'custom');
+          if(i===0)localStorage.setItem(k,note);else if(i===1)setNote(localStorage.getItem(k)||note);else localStorage.removeItem(k);
+          }catch{setError('Device storage is unavailable.');}
+        }}>{label} </button>)}</details>
         <button className="btn btn-gold" disabled={busy}>{busy ? 'Sending…' : 'Request a custom quote'}</button>
       </form>}
   </>;

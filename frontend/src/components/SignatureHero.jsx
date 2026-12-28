@@ -1,15 +1,23 @@
+﻿import {Heart} from './Saved.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { rupee } from '../utils/format.js';
 import SignatureViewer from './SignatureViewer.jsx';
 import '../styles/signature.css';
 
-const themes={red:'#621835',gold:'#624023',silver:'#253655',green:'#0d463a',pink:'#753e50',plum:'#34203f'};
+const themes={
+  red:['#912338','#210913','#ffd0cb','#ffc19b',/crimson|ruby|red|burgundy|maroon/],
+  gold:['#995e22','#231306','#ffebbc','#ffdb93',/gold|champagne|amber/],
+  silver:['#354861','#09101d','#cfedff','#bbe2ff',/silver|ice blue|sapphire/],
+  green:['#135343','#041713','#bcecd8','#a3ffd8',/emerald|green|jade/],
+  pink:['#843d59','#210d1b','#ffc7df','#ffabd4',/pink|rose|blush/],
+  plum:['#49235a','#120918','#e7d2f1','#dbadff',/plum|violet|amethyst/]
+};
 function theme(p) {
   const key=p.details?.hero?.theme;
-  if(Object.hasOwn(themes,key))return themes[key];
-  const text=[p.name,...(p.details?.colours||[])].join(' ').toLowerCase();
-  return Object.entries(themes).find(([name])=>text.includes(name))?.[1] || themes.plum;
+  if(Object.hasOwn(themes,key))return key;
+  const text=[p.name,p.details?.colours].join(' ').toLowerCase();
+  return Object.keys(themes).find(name=>themes[name][4].test(text)) || 'plum';
 }
 function approved(products){
   const live=products.filter(p=>p.status==='active' && p.image);
@@ -23,6 +31,8 @@ export default function SignatureHero({ products, study='' }) {
   const [paused,setPaused]=useState(false);
   const [picture,setPicture]=useState(null);
   const [photoMode,setPhotoMode]=useState(false);
+  const [forceModel,force]=useState(false);
+  const [modelVisible,setModelVisible]=useState(false);
   const [explore,setExplore]=useState(false);
   const [focus,setFocus]=useState(false);
   const [visible,setVisible]=useState(false);
@@ -39,15 +49,15 @@ export default function SignatureHero({ products, study='' }) {
   const product=sku||item;
   const photo=product?.images?.[picture??(sku?0:choice?.photo??config.photo??0)] || product?.image;
   const draft=study && !choice && !config.model && item?.slug==='crimson-royale-8-piece-collection';
-  const model=draft?study:choice ? choice.model || sku?.details?.hero?.model : config.model;
+  const model=config.mobile==='photo' && matchMedia('(max-width:600px)').matches ? null : draft?study:choice ? choice.model || sku?.details?.hero?.model : config.model;
   const motion=!reduced && config.animate!==false;
-  const play=motion && visible && !paused && !panel && !explore && !focus;
+  const play=config.autoplay!==false && motion && visible && !paused && !panel && !explore && !focus;
   const count=list.length;
   function change(step){
     if(count<2 || leaving || explore)return;
     function advance(){
       setIndex((position+step+count)%count);
-      setPicture(null);setPhotoMode(false);setPanel(false);setVariant(-1);setLeaving(0);
+      force(false);setPicture(null);setPhotoMode(false);setPanel(false);setVariant(-1);setLeaving(0);
     }
     if(!motion)return advance();
     setLeaving(step);exit.current=setTimeout(advance,320);
@@ -69,21 +79,25 @@ export default function SignatureHero({ products, study='' }) {
     return ()=>clearTimeout(timer);
   },[play,position,count,leaving]);
   const title=item?.name.split(/\s+(?=\d+[- ]piece\b)/i);
+  const palette=theme(product||{});
+  const [tone,base,accent,rim]=themes[palette];
+  const words=title?.[0].trim().split(/\s+/) || [];
+  const split=words.length===2 && words[1]==='Royale';
   const path='/product/'+product?.slug;
   const description=config.copy || (item?.slug==='crimson-royale-8-piece-collection'
-    ? 'An expression of timeless elegance, beautifully crafted for your most unforgettable moments.'
+    ? 'Explore the red and clear bead details, then compare the set with the original photographs.'
     : [item?.details?.setIncludes, item?.details?.size, item?.material].filter(Boolean).join(' · ') || 'Discover the details of this design.');
   const quote=choice&&!sku;
-  const personalise=<Link className="sig-primary" state={{signatureRequest:choice?.label}} to={path+'#customise'}
+  const personalise=<Link className="sig-primary" state={{signatureRequest:choice?.label}} to={choice?path+'#customise':config.destination==='details'?path:config.destination==='quote'?'/custom-jewellery':path+'#customise'}
     onPointerMove={e=>{
       if(!motion||e.pointerType!=='mouse')return;
       const r=e.currentTarget.getBoundingClientRect();
       e.currentTarget.style.translate=(e.clientX-r.left-r.width/2)*.04+'px '+(e.clientY-r.top-r.height/2)*.1+'px';
     }} onPointerLeave={e=>{e.currentTarget.style.translate='';}}>
-    {choice?'Request this design':'Customise this design'}</Link>;
+    {choice?'Request this design':config.cta||(config.destination==='details'?'View design':'Customise this design')}</Link>;
   return <section ref={root} className={'signature'+(!motion?' no-motion':'')+(!visible||paused?' still':'')}
     onFocus={e=>setFocus(!!e.target.closest('.sig-copy,.sig-stage'))} onBlur={()=>setFocus(false)}
-    style={{'--tone':theme(product||{}),'--way':leaving || 1}}
+    data-palette={palette} style={{'--tone':tone,'--base':base,'--accent':accent,'--rim':rim,'--way':leaving || 1}}
     onPointerMove={e=>{
       if(!motion||e.pointerType!=='mouse')return;
       const r=root.current.getBoundingClientRect();
@@ -94,30 +108,32 @@ export default function SignatureHero({ products, study='' }) {
         <i key={i} style={{left:(i*37%99)+'%',top:(i*59%98)+'%',animationDelay:-i*.91+'s'}}/>)}</div>
       <div className={'sig-inner'+(leaving?' departing':'')} key={item.id}>
         <div className="sig-copy">
-          <div className="sig-kicker">The signature collection</div>
-          <h1>{title[0]}{title[1] && <em>{title.slice(1).join(' ')}</em>}</h1>
-          <p className="sig-description">{description}</p>
+          <div className="sig-kicker">The signature collection <Heart product={product}/></div>
+          <h2>{split?<>{words[0]} <em>{words[1]}</em></>:title[0]}</h2>
+          {title[1] && <p className="sig-set">{title.slice(1).join(' ')}</p>}
+          {(!title[1] || config.copy) && <p className="sig-description">{description}</p>}
           <div className="sig-price" aria-live="polite">{quote?'Request a Quote':rupee(product.price)}{product.stock<1?' / Sold out':''}</div>
           <p className="sig-support">{quote?'We will confirm the price for your selection.':'Price as shown. Personalise your colours, size and finish for a custom quote.'}</p>
           {panel && <div className="sig-options">
             <p>Choose a combination</p>
-            {[{label:'As shown'},...options].map((o,i)=><button key={i} aria-pressed={variant===i-1} onClick={()=>{setExplore(false);setPicture(null);setPhotoMode(false);setVariant(i-1);}}>
+            {[{label:'As shown'},...options].map((o,i)=><button key={i} aria-pressed={variant===i-1} onClick={()=>{setExplore(false);force(false);setPicture(null);setPhotoMode(false);setVariant(i-1);}}>
               {o.color && <i style={{backgroundColor:o.color}}/>}{o.label}</button>)}
           </div>}
           <div className="sig-actions">
             {options.length&&!panel?<button className="sig-primary" onClick={()=>setPanel(true)}>Customise this design</button>:personalise}
-            <Link className="sig-secondary" to={path}>View collection</Link>
+            <Link className="sig-secondary" to={path}>View set &#8599;</Link>
           </div>
         </div>
         <div className="sig-stage">
-          <SignatureViewer key={product.id+'-'+variant+'-'+model+photoMode} product={product} model={photoMode?null:model} photo={photo}
-            motion={motion} paused={paused||!visible} speed={config.speed??1} change={change} onExplore={setExplore}/>
-          {model && !explore && <button className="sig-compare" onClick={()=>{setPaused(true);setPhotoMode(!photoMode);}}>{photoMode?'Back to model':'Original photo'}</button>}
-          {(!model||photoMode) && !explore && !choice && product.images?.length>1 && <div className="sig-photos">
+          <span className="sig-orbit" aria-hidden="true" />
+          <SignatureViewer key={product.id+'-'+variant+'-'+model+photoMode} product={product} forceModel={forceModel} onReady={setModelVisible} model={photoMode?null:model} photo={photo}
+            motion={motion} paused={paused||!visible} intensity={config.intensity??1} speed={config.speed??1} change={change} onExplore={setExplore}/>
+          {model && (modelVisible||photoMode) && !explore && <button className="sig-compare" onClick={()=>{setPaused(true);force(photoMode);setPhotoMode(!photoMode);}}>{photoMode?'Back to model':'Original photo'}</button>}
+          {(!model||!modelVisible||photoMode) && !explore && !choice && product.images?.length>1 && <div className="sig-photos">
             {product.images.map((src,i)=><button key={src} aria-label={'View photo '+(i+1)} aria-pressed={src===photo}
               onClick={()=>{setPicture(i);setPaused(true);}} />)}
           </div>}
-          {draft && !photoMode && <small className="study-label">Approximate 3D view &middot; See original photo for details</small>}
+          {draft && modelVisible && model && !photoMode && <small className="study-label">Approximate 3D view &middot; See original photo for details</small>}
         </div>
       </div>
       <div className="sig-nav">
@@ -130,6 +146,8 @@ export default function SignatureHero({ products, study='' }) {
         </>}
         {motion && <button aria-label={paused?'Play motion':'Pause motion'} onClick={()=>setPaused(!paused)}>{paused?'Play':'Pause'}</button>}
       </div>
-    </> : <div className="sig-empty"><h1>Custom jewellery</h1><a href="#customise">Request a custom design</a></div>}
+    </> : <div className="sig-empty"><h2>Custom jewellery</h2><a href="#customise">Request a custom design</a></div>}
   </section>;
 }
+
+

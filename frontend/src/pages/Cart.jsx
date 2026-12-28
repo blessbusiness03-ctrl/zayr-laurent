@@ -1,3 +1,5 @@
+import {measure} from '../analytics.js';
+import {useEffect} from 'react';
 import { Link } from 'react-router-dom';
 import { useCart, MAX_QTY } from '../context/CartContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
@@ -11,6 +13,7 @@ export default function Cart() {
   useSEO({ title: 'Shopping Cart', noindex: true });
   const { items, subtotal, setQty, remove } = useCart();
   const settings = useSettings();
+  useEffect(()=>{if(items.length)measure('view_cart',items);},[]);
   const totals = estimateTotals(subtotal, settings);
   const toFree = settings.freeShippingMin - subtotal;
 
@@ -30,7 +33,8 @@ export default function Cart() {
         <div className="section-head"><h2>Shopping Cart</h2></div>
         <div className="checkout-grid">
           <div className="panel">
-            {toFree > 0 && (
+            {settings.payments && settings.freeShippingMin>0 && <progress aria-label="Free shipping progress" style={{width:"100%"}} max={settings.freeShippingMin} value={Math.min(subtotal,settings.freeShippingMin)}/>}
+            {settings.payments && toFree > 0 && (
               <p className="notice">Add just <strong>{rupee(toFree)}</strong> more to enjoy <strong>Complimentary Shipping</strong>.</p>
             )}
             {items.map(i => (

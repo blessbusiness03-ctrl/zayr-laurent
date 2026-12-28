@@ -8,7 +8,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:5000',
+      '/api':process.env.ZL_REVIEW==='1'?{target:'http://127.0.0.1:4200',changeOrigin:true,configure(proxy){proxy.on('proxyReq',req=>req.setHeader('origin','http://127.0.0.1:4200'));}}:'http://localhost:5000',
     },
   },
 });

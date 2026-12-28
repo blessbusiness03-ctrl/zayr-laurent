@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 export function Loader({ text = 'Loading…' }) {
-  return <div className="state"><span className="spinner" />{text}</div>;
+  return <div className="state" role="status"><span className="spinner" />{text}</div>;
 }
 
 export function ErrorBox({ error, onRetry }) {

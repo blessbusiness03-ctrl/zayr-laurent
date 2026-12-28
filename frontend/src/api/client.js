@@ -11,7 +11,7 @@ async function request(path, { method = 'GET', body, adminKey } = {}) {
 
   let res;
   try {
-    res = await fetch(`${BASE}${path}`, {
+    res = await fetch((adminKey?'/api':BASE)+path, {
       ...(method === 'GET' && typeof AbortSignal !== 'undefined' && AbortSignal.timeout && { signal: AbortSignal.timeout(30000) }),
       method,
       headers,
@@ -39,6 +39,13 @@ const qs = params => {
 const enc = encodeURIComponent;
 
 async function catalogue(path, list = true) {
+  if(typeof document!=='undefined'){
+    const el=document.getElementById('catalogue-data');
+    if(el&&path!=='/products/categories'){
+      el.remove();
+      try{const snapshot=JSON.parse(el.textContent);if(snapshot.path===path)return snapshot.data;}catch{}
+    }
+  }
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const data = await request(path);
@@ -51,22 +58,36 @@ async function catalogue(path, list = true) {
   }
 }
 
+let nextCategories;
+function categories(){
+  if(!nextCategories)nextCategories=catalogue('/products/categories').finally(()=>{nextCategories=null;});
+  return nextCategories;
+}
 export const api = {
+  guides:()=>request('/guides'),
   settings: () => request('/settings'),
   products: (params = {}) => catalogue(`/products${qs(params)}`),
-  categories: () => catalogue('/products/categories'),
+  categories: () => categories(),
   product: slug => catalogue(`/products/${enc(slug)}`, false),
   createOrder: payload => request('/orders', { method: 'POST', body: payload }),
   payment: (id, checkoutToken) => request(`/orders/${enc(id)}/payment`, { method: 'POST', body: { checkoutToken } }),
   verifyPayment: (id, checkoutToken, payment) => request(`/orders/${enc(id)}/verify`, { method: 'POST', body: { checkoutToken, ...payment } }),
   submitUpi: (id, checkoutToken, reference) => request(`/orders/${enc(id)}/upi-reference`, { method: 'POST', body: { checkoutToken, reference } }),
-  trackOrder: (id, phone) => request(`/orders/${enc(id)}${qs({ phone })}`),
+  trackOrder: (id, phone) => request(`/orders/${enc(id)}/track`,{method:"POST",body:{phone}}),
+  feedback:(id,body)=>request('/products/reviews/'+enc(id)+'/feedback',{method:'POST',body}),
   rate: (id,body) => request('/products/'+enc(id)+'/reviews',{method:'POST',body}),
   sendEnquiry: payload => request('/enquiries', { method: 'POST', body: payload }),
 
   admin: {
     reviews: adminKey => request('/admin/reviews',{adminKey}),
-    publish: (adminKey,id,approved) => request('/admin/reviews/'+enc(id),{adminKey,method:'PATCH',body:{approved}}),
+    publish: (adminKey,id,approved,response) => request('/admin/reviews/'+enc(id),{adminKey,method:'PATCH',body:{approved,response}}),
+    guides:adminKey=>request('/admin/guides',{adminKey}),
+    guide:(adminKey,body)=>request('/admin/guides',{adminKey,body,method:'POST'}),
+    importDraft:(adminKey,body)=>request('/admin/uploads/import',{method:'POST',adminKey,body}),
+    merchant:adminKey=>request('/admin/merchant-preview',{adminKey}),
+    workflow:adminKey=>request('/admin/products/workflow/history',{adminKey}),
+    decide:(adminKey,id,body)=>request('/admin/products/'+enc(id)+'/decision',{adminKey,body,method:'POST'}),
+    saveProfile: (adminKey,body) => request('/admin/profile',{method:'PUT',adminKey,body}),
     stats: key => request('/admin/stats', { adminKey: key }),
 
     orders: (key, params = {}) => request(`/admin/orders${qs(params)}`, { adminKey: key }),

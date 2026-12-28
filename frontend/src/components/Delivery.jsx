@@ -19,6 +19,7 @@ export default function Delivery({ price }) {
   const area = delivery(checked);
   const totals = estimateTotals(price, settings);
   return <div className="delivery">
+    {settings.payments && <div className="cost-preview"><strong>Estimated total {rupee(totals.total)}</strong><br/>Items {rupee(price)} &middot; GST {rupee(totals.gst)} &middot; Shipping {rupee(totals.shipping)}<br/><small>For this selection. Checkout uses your full bag.</small></div>}
     <label>Delivery PIN code<input className="input" inputMode="numeric" maxLength={6} value={pin}
       onChange={e => { setPin(e.target.value); setChecked(''); }} /></label>
     <button className="btn btn-outline" onClick={() => setChecked(pin || ' ')}>Check</button>

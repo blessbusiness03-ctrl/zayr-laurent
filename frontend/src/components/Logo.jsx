@@ -1,3 +1,4 @@
+import {useSettings} from '../context/SettingsContext.jsx';
 import { Link } from 'react-router-dom';
 
 export function LogoMark({ className = 'logo-mark' }) {
@@ -14,9 +15,10 @@ export function LogoMark({ className = 'logo-mark' }) {
 }
 
 export default function Logo({ onClick }) {
+  const {profile}=useSettings();
   return (
-    <Link to="/" className="logo" aria-label="Zayr Laurent home" onClick={onClick}>
-      <LogoMark />
+    <Link to="/" className="logo" aria-label="Zayr Laurent Fashion Jewellery home" onClick={onClick}>
+      {profile?.logoUrl?<img alt="" width="42" height="42" src={profile.logoUrl}/>:<LogoMark />}
       <span className="logo-text">
         <b>Zayr Laurent</b>
         <small>Fashion Jewellery</small>

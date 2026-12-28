@@ -11,7 +11,9 @@ export default function ProductImage({ src, alt, className = '', width = 800, pr
       {!failed && (
         <img
           src={imgUrl(src, width)}
-          alt={alt}
+          alt={alt} width={width} height={width}
+          srcSet={src.includes('res.cloudinary.com/') && width>320 ? [...new Set([320,480,768,width].filter(n=>n<=width))].map(n=>imgUrl(src,n)+' '+n+'w').join(', '):undefined}
+          sizes={width>320?'(max-width: 700px) 95vw, (max-width: 1300px) 50vw, 720px':undefined}
           loading={priority ? 'eager' : 'lazy'}
           fetchpriority={priority ? 'high' : undefined}
           decoding="async"

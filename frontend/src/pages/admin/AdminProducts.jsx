@@ -47,7 +47,7 @@ export default function AdminProducts() {
   const patch = async (p, changes, msg) => {
     try {
       replace(await api.admin.patchProduct(adminKey, p.id, changes));
-      if (msg) toast(msg, 'success');
+      if (msg) toast(changes.status==='draft'?msg:'Private revision saved. Open Approvals.', 'success');
       return true;
     } catch (err) {
       toast(handleError(err).message, 'error');
@@ -145,7 +145,7 @@ export default function AdminProducts() {
                     </td>
                     <td>
                       <Switch checked={p.status === 'active'}
-                        onChange={on => patch(p, { status: on ? 'active' : 'draft' }, on ? `${p.name} is now live` : `${p.name} moved to drafts`)} />
+                        onChange={on => on ? patch(p,{featured:p.featured},'Review') : window.confirm('Unpublish this product?') && patch(p,{status:'draft'},'Unpublished')} />
                     </td>
                     <td>
                       <button className={`star ${p.featured ? 'on' : ''}`} title={p.featured ? 'Remove from featured' : 'Mark as featured'}

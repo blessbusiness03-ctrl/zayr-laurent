@@ -1,3 +1,4 @@
+import {sale} from '../analytics.js';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import StatusTimeline from '../components/StatusTimeline.jsx';
@@ -23,7 +24,7 @@ export default function TrackOrder() {
     e.preventDefault();
     setError(''); setOrder(null); setLoading(true);
     try {
-      setOrder(await api.trackOrder(id.trim(), phone.trim()));
+      const result=await api.trackOrder(id.trim(),phone.trim()); setOrder(result); sale(result);
     } catch (err) {
       setError(err.message);
     } finally {

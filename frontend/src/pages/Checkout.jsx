@@ -1,5 +1,6 @@
+import {measure} from '../analytics.js';
 import { delivery } from '../components/Delivery.jsx';
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
@@ -26,6 +27,7 @@ export default function Checkout() {
   useSEO({ title: 'Checkout', noindex: true });
   const { items, subtotal, clear } = useCart();
   const settings = useSettings();
+  useEffect(()=>{if(items.length)measure('begin_checkout',items);},[]);
   const navigate = useNavigate();
 
   const [form, setForm] = useState(EMPTY);
@@ -98,6 +100,7 @@ export default function Checkout() {
         ].join('\n');
         if (message.length > 1000) throw new Error('Please shorten your notes or split this request into smaller bookings.');
         await api.sendEnquiry({ name: form.name, phone: form.phone, interest: 'Booking request', message });
+        measure('add_shipping_info',items);measure('booking_request_success',items);
         setRequested(true);
         clear();
         window.scrollTo(0, 0);
@@ -114,6 +117,7 @@ export default function Checkout() {
       });
       try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: order.id, phone: order.customer.phone })); } catch { /* ignore */ }
       const pending = { id: order.id, token };
+      measure('add_shipping_info',items);measure('add_payment_info',items);
       localStorage.setItem(PAYMENT_SESSION, JSON.stringify(pending));
       setSession(pending);
     } catch (err) {
@@ -131,6 +135,7 @@ export default function Checkout() {
 
         {error && <div role="alert" className="alert">{error}</div>}
 
+        <p className="trust-note">{requestOnly?'Review your bag and contact details. This request does not reserve stock or take payment.':'Check your address and total before continuing to payment.'} <Link className="text-link" to="/cart">Edit bag</Link></p>
         <form className="checkout-grid" onSubmit={submit}>
           <div className="panel">
             <h3 className="panel-title">Delivery Details</h3>
@@ -149,7 +154,7 @@ export default function Checkout() {
                   {STATES.map(s => <option key={s}>{s}</option>)}
                 </select>
               </label>
-              <label className="span-2">Order notes (optional)<textarea className="input" rows="2" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Gift wrap, ring size, etc." /></label>
+              <label className="span-2">Order notes or gift message (optional)<textarea className="input" rows="2" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Optional gift message or size request" /></label>
             </div>
 
             {requestOnly ? <p className="mt-20">Send a booking request. We will call to confirm stock, address and payment before placing your order.</p> : <>

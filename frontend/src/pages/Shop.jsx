@@ -1,6 +1,8 @@
+import {measure} from '../analytics.js';
+import {fit,itemList} from '../seo/public.js';
 import { useSaved } from '../components/Saved.jsx';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link,useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
 import { Loader, ErrorBox } from '../components/States.jsx';
 import { useFetch } from '../hooks/useFetch.js';
@@ -14,7 +16,7 @@ const CATEGORY_COPY = {
   ring: 'Find a little sparkle for your everyday style.',
   earring: 'Discover earrings for everyday plans and special occasions.',
   bangle: 'Bangles and kadas for the finishing touch.',
-  bracelets: 'Explore bracelets, beads, chains and charms.',
+  bracelets: fit,
   'bralette-body-chains': 'Statement jewellery for your party and festive looks.',
 };
 
@@ -52,24 +54,35 @@ export default function Shop() {
     [category, sort, q]
   );
 
+  const options=key=>[...new Set((results||[]).flatMap(p=>key==='material'?p.material:p.details?.[key]||[]).filter(Boolean))];
+  const fields=['colours','size','material','occasions'];
   const data = (results || []).filter(p => {
+    if(params.get('max')&&p.price>Number(params.get('max')))return false;
+    if(params.has('stock')&&!p.stock)return false;
+    if(params.has('adjustable')&&!/adjustable/i.test(p.details?.size))return false;
+    for(const key of fields){
+      const value=key==='material'?p.material:p.details?.[key];
+      if(params.get(key)&&![value].flat().includes(params.get(key)))return false;
+    }
+
     if (wishlist && !saved.includes(p.id)) return false;
     if (edit === 'recent') return recent.includes(p.id);
     if (edit === 'best') return p.stock > 0 && /^best ?seller$/i.test(p.tag);
-    if (edit === 'budget') return p.stock > 0 && p.price < 499;
+    if (edit === 'budget') return p.stock > 0 && p.price < 500;
     return true;
   });
+  useEffect(()=>{if(results&&q)measure('search');if(results && data.length)measure('view_item_list',data);},[results]);
   const catName = category !== 'all' ? (cats.data || []).find(c => c.id === category)?.name : null;
-  const editName = { recent: 'Recently viewed', budget: 'Under INR 499', best: 'Best sellers' }[edit];
-  const heading = typeof editName === 'string' ? editName : wishlist ? "Wishlist" : catName ? `${catName}` : 'Shop All Jewellery';
+  const editName = { recent: 'Recently viewed', budget: 'Under INR 500', best: 'Best sellers' }[edit];
+  const heading = typeof editName === 'string' ? editName : wishlist ? "Wishlist" : category==='bracelets'?'Beaded bracelets for women':catName || 'Shop Fashion Jewellery Sets';
   const path = catName ? `/shop?category=${encodeURIComponent(category)}` : '/shop';
   useSEO({
-    title: catName ? catName + ' | Fashion Jewellery' : 'Shop Fashion Jewellery',
+    title: heading,
     description: catName ? (CATEGORY_COPY[category] || 'Explore ' + catName + ' at ' + SITE.name) : SITE.description,
     path,
     image: data?.[0]?.image,
-    noindex: Boolean(q) || wishlist || Boolean(edit), // search results Google mein nahi
-    jsonLd: [breadcrumbSchema([
+    noindex: Boolean(["max","adjustable","stock",...fields].some(k=>params.has(k))||params.has("search") || q || wishlist || edit || sort || error || (category!=='all' && !catName)), // search results Google mein nahi
+    jsonLd: [...(data.length?[itemList(data)]:[]),breadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Shop', path: '/shop' },
       ...(catName ? [{ name: catName, path }] : []),
@@ -86,12 +99,18 @@ export default function Shop() {
         </div>
 
         {edit && <a className="text-link" href="/shop">All designs</a>}
+        <details className="filter-panel"><summary>Filter designs</summary><div className="manager-tools">
+          <label>Maximum price (INR)<input className="input" type="number" min="1" value={params.get('max')||''} onChange={e=>update('max',e.target.value)}/></label>
+          {fields.map(k=>options(k).length>0&&<label key={k}>{k}<select className="input" value={params.get(k)||''} onChange={e=>update(k,e.target.value)}><option value="">Any</option>{options(k).map(v=><option key={v}>{v}</option>)}</select></label>)}
+          {['stock','adjustable'].map(k=><label key={k}><input type="checkbox" checked={params.has(k)} onChange={e=>update(k,e.target.checked?'1':'')}/> {k==='stock'?'In stock':'Adjustable'}</label>)}
+          <Link className="text-link" to="/shop">Clear filters</Link>
+        </div></details>
         <div className="shop-toolbar">
           <div className="filters">
             {CATS.map(c => (
-              <button key={c.id} className={`filter ${category === c.id ? 'active' : ''}`} onClick={() => update('category', c.id)}>
+              <Link to={c.id==='all'?'/shop':'/shop?category='+encodeURIComponent(c.id)} key={c.id} className={`filter ${category === c.id ? 'active' : ''}`} onClick={e=>{e.preventDefault();update('category',c.id);}}>
                 {c.name}
-              </button>
+              </Link>
             ))}
           </div>
           <div className="shop-controls">
@@ -99,7 +118,7 @@ export default function Shop() {
             <datalist id="matches">{q && data.filter(p => p.stock > 0).slice(0,6).map(p => <option key={p.id} value={p.name} />)}</datalist>
             <select aria-label="Sort products" className="input" value={sort} onChange={e => update('sort', e.target.value)}>
               <option value="">Sort: Newest First</option>
-              <option value="price-asc">Price: Low to High</option>
+              <option value="rating">Highest rated</option><option value="popular">Most reviewed</option><option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
             </select>
           </div>

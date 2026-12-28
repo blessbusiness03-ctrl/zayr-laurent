@@ -1,128 +1,104 @@
-// Vercel Routing Middleware — sirf /product/... pages par, sirf bots ke liye.
-//
-// Kyun: WhatsApp, Facebook, Telegram jaise apps link ka preview banate waqt JavaScript nahi chalate,
-// isliye React wale title/photo unhe nahi dikhte. Ye middleware unhe product ka naam, photo, price
-// aur Google structured data seedha HTML mein de deta hai.
-// Aam customers ke liye kuch nahi badalta. Kuch bhi gadbad ho to normal page chala jaata hai.
+import {itemList,articleSchema,faq,base,homeHeading,homeTitle,intro,productTitle,productDescription,productSchema,info,fit} from './src/seo/public.js';
+import {imgUrl,rupee} from './src/utils/format.js';
 
-export const config = { matcher: '/product/:path*' };
-
-const SITE_URL = 'https://www.zayrlaurent.in';
-const SITE_NAME = 'Zayr Laurent';
-const DEFAULT_API = 'https://api.zayrlaurent.in/api';
-
-const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|whatsapp|telegram|twitter|linkedin|pinterest|discord|slack|skype|embedly|quora|vkshare|preview|lighthouse|inspectiontool/i;
-
-const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// Markdown chinh (###, **, - ) hata kar saaf text — preview aur Google ke liye
-const plain = s => String(s || '')
-  .replace(/^\s{0,3}#{1,6}\s+/gm, '')
-  .replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, '')
-  .replace(/(\*\*|__)(.+?)\1/g, '$2')
-  .replace(/\s+/g, ' ')
-  .trim();
-
-const rupee = n => '₹' + Number(n || 0).toLocaleString('en-IN');
-
-const cld = (src, t) =>
-  src && src.includes('res.cloudinary.com') && src.includes('/image/upload/')
-    ? src.replace('/image/upload/', `/image/upload/${t}/`)
-    : src;
-
-export function productHead(p) {
-  const url = `${SITE_URL}/product/${encodeURIComponent(p.slug)}`;
-  // Custom SEO title/description from the admin win; otherwise generate them
-  const title = `${p.seoTitle || `${p.name}${p.material ? ` – ${p.material}` : ''}`} | ${SITE_NAME}`;
-  const base = plain(p.description).slice(0, 5000) || `${p.name} by ${SITE_NAME}`;
-  const desc = p.seoDescription || `${base.slice(0, 130).trimEnd()}${base.length > 130 ? '…' : ''} Price ${rupee(p.price)}.`;
-  const images = (p.images?.length ? p.images : [p.image]).filter(Boolean);
-  const share = cld(images[0], 'f_jpg,q_auto,c_fill,g_auto,w_1200,h_630') || `${SITE_URL}/logo.svg`;
-  const inStock = p.stock > 0;
-
-  const schema = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      '@id': `${url}#product`,
-      name: p.name,
-      description: base,
-      image: images.map(src => cld(src, 'f_auto,q_auto,c_limit,w_1200')),
-      sku: p.sku || p.id,
-      brand: { '@type': 'Brand', name: SITE_NAME },
-      category: p.category,
-      ...(p.material ? { material: p.material } : {}),
-      offers: {
-        '@type': 'Offer',
-        url,
-        priceCurrency: 'INR',
-        price: p.price,
-        availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-        itemCondition: 'https://schema.org/NewCondition',
-        seller: { '@type': 'Organization', name: SITE_NAME },
-      },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE_URL}/shop?category=${encodeURIComponent(p.category)}` },
-        { '@type': 'ListItem', position: 3, name: p.name, item: url },
-      ],
-    },
-  ];
-
-  // JSON ke andar "</script>" na toote
-  const ld = JSON.stringify(schema).replace(/</g, '\\u003c');
-
-  return `<title>${esc(title)}</title>
-    <meta name="description" content="${esc(desc)}" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="${esc(url)}" />
-    <meta property="og:title" content="${esc(title)}" />
-    <meta property="og:description" content="${esc(desc)}" />
-    <meta property="og:url" content="${esc(url)}" />
-    <meta property="og:image" content="${esc(share)}" />
-    <meta property="og:type" content="product" />
-    <meta property="product:price:amount" content="${esc(p.price)}" />
-    <meta property="product:price:currency" content="INR" />
-    <meta property="product:availability" content="${inStock ? 'in stock' : 'out of stock'}" />
-    <meta name="twitter:title" content="${esc(title)}" />
-    <meta name="twitter:description" content="${esc(desc)}" />
-    <meta name="twitter:image" content="${esc(share)}" />
-    <script type="application/ld+json" data-seo="page">${ld}</script>`;
-}
-
-export default async function middleware(request) {
-  const ua = request.headers.get('user-agent') || '';
-  if (!BOT_RE.test(ua)) return; // aam customer → normal React page
-
-  try {
-    const url = new URL(request.url);
-    const slug = decodeURIComponent(url.pathname.split('/')[2] || '');
-    if (!slug) return;
-
-    const api = (globalThis.process?.env?.VITE_API_URL || DEFAULT_API).replace(/\/+$/, '');
-    const signal = AbortSignal.timeout(4000); // Render so raha ho to zyada intezaar nahi
-
-    const [productRes, shellRes] = await Promise.all([
-      fetch(`${api}/products/${encodeURIComponent(slug)}`, { signal }),
-      fetch(new URL('/index.html', url), { signal }),
-    ]);
-    if (!productRes.ok || !shellRes.ok) return;
-
-    const product = await productRes.json();
-    const shell = await shellRes.text();
-    if (!shell.includes('<!--seo-->')) return;
-
-    const html = shell.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, productHead(product));
-    return new Response(html, {
-      headers: {
-        'content-type': 'text/html; charset=utf-8',
-        'cache-control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=86400',
-      },
-    });
-  } catch {
-    return; // koi bhi dikkat → normal page
+// Keep /index.html outside the matcher so fetching the Vite shell never recurses.
+export const config={matcher:'/((?!api/|assets/|index\\.html|robots\\.txt|sitemap(?:-[0-9]+)?\\.xml|.*\\.(?:png|jpg|svg|ico|webp|glb|woff2)$).*)'};
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const json=x=>JSON.stringify(x).replaceAll('<','\\u003c');
+const link=(url,label)=>'<a href="'+esc(url)+'">'+esc(label)+'</a>';
+const photo=(p,priority)=>p.image?'<img width="480" height="480" style="max-width:100%;height:auto" loading="'+(priority?'eager':'lazy')+'" src="'+esc(imgUrl(p.image,768))+'" alt="'+esc(p.details?.imageAlt||p.name)+'">':'';
+const crumbs=items=>({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:base+path}))});
+const headers={'content-type':'text/html; charset=utf-8','cache-control':'no-store'};
+const failure=status=>new Response('<!doctype html><html lang="en-IN"><title>Zayr Laurent</title><meta name="robots" content="noindex"><h1>'+(status===404?'Page not found':'Store temporarily unavailable')+'</h1><a href="/">Back to Zayr Laurent</a> · <a href="/shop?search=1">Search jewellery</a> · <a href="/shop">All designs</a></html>',{status,headers:{...headers,...(status===503?{'retry-after':'60'}:{})}});
+export async function renderStore(request,getShell,getData){
+  const url=new URL(request.url);
+  const path=url.pathname.replace(/\/+$/,'')||'/';
+  const utility=/^\/(admin(?:\/.*)?|cart|checkout|track|order\/[^/]+)$/.test(path);
+  const clean=utility?path:path.toLowerCase();
+  if(clean!==url.pathname||['zayrlaurent.in','www.zayrlaurent.in'].includes(url.hostname)&&url.origin!==base){
+    const origin=['zayrlaurent.in','www.zayrlaurent.in'].includes(url.hostname)?base:url.origin;
+    return Response.redirect(origin+clean+url.search,301);
   }
+  const query=url.searchParams;
+  let seed;
+  let title=homeTitle,heading=homeHeading,desc=intro,canonical=path,body='',image=base+'/logo.svg',schema=[],product;
+  let hide=utility;
+  try{
+    if(utility){
+      title=heading='Zayr Laurent';desc='';canonical='/';
+     }else if(/^\/guides\/[a-z0-9-]+$/.test(path)){
+      const article=(await getData('/guides')).find(a=>a.published&&a.slug===path.slice(8));
+      if(!article)return failure(404);
+      heading=article.title;title=article.metaTitle||heading;desc=article.description||article.content.slice(0,155);
+      image=article.image||image;
+      body='<article>'+esc(article.content)+'</article>';schema=[articleSchema(article),crumbs([['Home','/'],[heading,path]])];
+    }else if(Object.hasOwn(info,path.slice(1))){
+      [title,desc]=info[path.slice(1)];heading=title;
+      if(path==='/guides')body=(await getData('/guides')).filter(a=>a.published).map(a=>link('/guides/'+a.slug,a.title)).join(' ');
+      if(path==='/faq')body=faq.map(([q,a])=>'<h2>'+esc(q)+'</h2><p>'+esc(a)+'</p>').join('');
+      schema=[crumbs([['Home','/'],[title,path]])];
+    }else if(/^\/product\/[a-z0-9-]+$/.test(path)){
+      const p=await getData('/products/'+path.slice(9));
+      if(!p||p.status!=='active')return failure(404);
+      canonical='/product/'+encodeURIComponent(p.slug);
+      if(path!==canonical)return Response.redirect(url.origin+canonical+url.search,301);
+      seed={path:'/products/'+p.slug,data:p};product=p;heading=p.name;title=productTitle(p);desc=productDescription(p);
+      image=p.image?new URL(p.image,base).href:image;
+      schema=[productSchema(p),crumbs([['Home','/'],['Shop','/shop'],[heading,path]])];
+      body=photo(p,true)+'<p>'+esc(rupee(p.price))+' &middot; '+(p.stock>0?'In stock':'Out of stock')+'</p><p>'+esc([p.material,p.details?.size,p.details?.setIncludes].filter(Boolean).join(' / '))+'</p>';
+    }else if(path==='/'||path==='/shop'){
+      const cat=path==='/shop'&&query.get('category');
+      const rows=await getData('/products');
+      if(!Array.isArray(rows))throw Error('Invalid catalogue');
+      const live=rows.filter(p=>p.status==='active');
+      if(!cat&&!hide&&!['q','sort','edit','saved'].some(k=>query.has(k)))seed={path:'/products',data:live.slice()};
+      const list=cat?live.filter(p=>p.category===cat):live;
+      if(path==='/')list.sort((a,b)=>Number(b.featured)-Number(a.featured)||(a.details?.hero?.rank??100)-(b.details?.hero?.rank??100));
+      if(path==='/shop'){
+        hide=['stock','max','adjustable','material','size','occasions','colours','q','search','saved','sort','edit'].some(k=>query.has(k));
+        title=heading='Shop Fashion Jewellery Sets';
+        const trail=[['Home','/'],['Shop','/shop']];
+        if(cat){
+          if(!list.length)return failure(404);
+          canonical+='?category='+encodeURIComponent(cat);
+          const cats=await getData('/products/categories');
+          const name=cats.find(c=>c.id===cat)?.name;
+          if(!name)return failure(404);
+          title=heading=cat==='bracelets'?'Beaded bracelets for women':name;
+          desc=cat==='bracelets'?fit:'Explore '+name+' at Zayr Laurent';
+          trail.push([name,canonical]);
+        }
+        schema=[...(list.length?[itemList(list)]:[]),crumbs(trail)];
+      }
+      image=list[0]?.image?new URL(list[0].image,base).href:image;
+      body=list.map((p,i)=>'<article><h2>'+link('/product/'+p.slug,p.name)+'</h2>'+photo(p,i===0)+'<p>'+esc(rupee(p.price))+'</p></article>').join('');
+      for(const cat of new Set(live.map(p=>p.category).filter(Boolean)))body+=link('/shop?category='+encodeURIComponent(cat),cat)+' ';
+    }else return failure(404);
+    const shell=await getShell();
+    if(!shell.includes('<!--seo-->')||!shell.includes('<div id="root"></div>'))throw Error('Invalid shell');
+    const full=title.endsWith('Zayr Laurent')?title:title+' | Zayr Laurent';
+    const meta=(k,v)=>'<meta '+(k.startsWith('og:')||k.startsWith('product:')?'property':'name')+'="'+k+'" content="'+esc(v)+'">';
+    const heroPhoto=(path==='/'||product)&&image!==base+'/logo.svg';
+    const preload=heroPhoto?'<link rel="preload" as="image" fetchpriority="high" href="'+esc(imgUrl(image,768))+'" '+(image.includes('res.cloudinary.com')?'imagesrcset="'+[320,480,768,product?1000:1200].map(n=>esc(imgUrl(image,n))+' '+n+'w').join(', ')+'" imagesizes="(max-width:700px) 95vw,(max-width:1300px) 50vw,720px"':'')+'>':'';
+    const snapshot=seed&&json(seed);
+    const tags=preload+(snapshot&&snapshot.length<180000?'<script id="catalogue-data" type="application/json">'+snapshot+'</script>':'')+'<title>'+esc(full)+'</title>'+meta('description',desc.length>160?desc.slice(0,157).trimEnd()+'\u2026':desc)+meta('robots',hide?'noindex, follow':'index, follow, max-image-preview:large')+
+      (hide?'':'<link rel="canonical" href="'+esc(base+canonical)+'">')+
+      ['og:','twitter:'].map(k=>meta(k+'title',full)+meta(k+'description',desc.slice(0,160))+meta(k+'image',image)+meta(k+'image:alt',full)).join('')+
+      meta('og:url',base+canonical)+meta('og:type',product?'product':'website')+
+      (product?meta('product:price:amount',product.price)+meta('product:price:currency','INR')+meta('product:availability',product.stock>0?'in stock':'out of stock'):'')+
+      schema.map(o=>'<script type="application/ld+json" data-seo="page">'+json(o)+'</script>').join('');
+    const nav=[['/','Zayr Laurent'],['/shop','Shop'],['/custom-jewellery','Custom designs'],['/about','About'],['/contact','Contact'],['/policies','Policies'],['/guides','Guides'],['/faq','FAQs']].map(a=>link(...a)).join(' &middot; ');
+    const content=utility?'':'<main class="container section"><nav>'+nav+'</nav><h1>'+esc(heading)+'</h1><p>'+esc(desc)+'</p>'+body+'</main>';
+    return new Response(shell.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/,()=>tags).replace('<div id="root"></div>',()=>'<div id="root">'+content+'</div>'),{headers});
+  }catch(error){return failure(error.status===404?404:503);}
+}
+export default function middleware(request){
+  const origin=new URL(request.url);
+  const api=new URL(globalThis.process?.env?.VITE_API_URL||'https://api.zayrlaurent.in/api',origin).href.replace(/\/$/,'');
+  async function read(url){
+    const res=await fetch(url,{signal:AbortSignal.timeout(7500),cache:'no-store'});
+    if(!res.ok)throw Object.assign(Error('Store unavailable'),{status:res.status});
+    return res;
+  }
+  return renderStore(request,async()=> (await read(new URL('/index.html',origin))).text(),async path=>(await read(api+path)).json());
 }

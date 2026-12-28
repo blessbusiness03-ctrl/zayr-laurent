@@ -268,3 +268,12 @@ a.kpi:hover { border-color: var(--gold); transform: translateY(-2px); }
   .thumb-tools { opacity: 1; }
   .form-footer { flex-direction: column; }
 }
+
+.manager,.manager .card{min-width:0;overflow-wrap:anywhere}
+.manager .card,.manager-tools{margin:1rem 0}
+.manager-tools{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.manager-tools .input{max-width:18rem}
+.admin-shell details>summary{cursor:pointer;font-weight:600;padding:.75rem 0}
+.manager h2{font-size:1.4rem}
+.admin-shell .card label{display:block;margin:.6rem 0}
+.admin-side nav{overflow-y:auto}

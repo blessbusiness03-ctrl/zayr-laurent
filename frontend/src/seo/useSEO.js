@@ -1,7 +1,5 @@
 import { useEffect } from 'react';
 import { SITE, absUrl } from './site.js';
-import { imgUrl } from '../utils/format.js';
-import { stripMarkdown } from '../utils/richText.jsx';
 
 // Har page apna title, description, canonical, share-preview tags aur structured data
 // is hook se set karta hai. index.html mein inke default tags pehle se hain — yahan wahi update hote hain.
@@ -42,9 +40,7 @@ function setJsonLd(items) {
 // Share photo: Cloudinary ho to 1200×630 crop; warna jaisa hai
 const shareImage = src => {
   if (!src) return SITE.defaultImage;
-  if (src.includes('res.cloudinary.com') && src.includes('/image/upload/')) {
-    return src.replace('/image/upload/', '/image/upload/f_jpg,q_auto,c_fill,g_auto,w_1200,h_630/');
-  }
+
   return absUrl(src);
 };
 
@@ -72,6 +68,8 @@ export function applySEO({
   setMeta('property', 'og:title', t);
   setMeta('property', 'og:description', desc);
   setMeta('property', 'og:url', url);
+  setMeta('property','og:image:alt',t);
+  setMeta('name','twitter:image:alt',t);
   setMeta('property', 'og:image', img);
   setMeta('property', 'og:type', type);
   setMeta('name', 'twitter:title', t);
@@ -106,45 +104,4 @@ export const breadcrumbSchema = items => ({
   })),
 });
 
-export const storeSchema = () => {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'JewelryStore',
-    '@id': `${SITE.url}/#store`,
-    name: SITE.name,
-    legalName: SITE.legalName,
-    url: `${SITE.url}/`,
-    logo: absUrl(SITE.logo),
-    image: SITE.defaultImage,
-    description: SITE.description,
-    currenciesAccepted: 'INR',
-  };
-};
-
-export const productSchema = p => {
-  const url = absUrl(`/product/${p.slug}`);
-  const images = (p.images?.length ? p.images : [p.image]).filter(Boolean).map(src => imgUrl(src, 1200));
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': `${url}#product`,
-    name: p.name,
-    description: stripMarkdown(p.description).slice(0, 5000) || `${p.name} — ${p.material}`,
-    image: images,
-    sku: p.sku || p.id,
-    brand: { '@type': 'Brand', name: SITE.name },
-    category: p.category,
-    material: p.material || undefined,
-    color: p.details?.colours?.length ? p.details.colours.join(', ') : undefined,
-    ...(p.weight ? { weight: { '@type': 'QuantitativeValue', value: parseFloat(p.weight) || undefined, unitCode: 'GRM' } } : {}),
-    offers: {
-      '@type': 'Offer',
-      url,
-      priceCurrency: 'INR',
-      price: p.price,
-      availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      itemCondition: 'https://schema.org/NewCondition',
-      seller: { '@type': 'Organization', name: SITE.name },
-    },
-  };
-};
+export {productSchema} from "./public.js";

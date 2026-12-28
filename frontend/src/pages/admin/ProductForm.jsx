@@ -1,3 +1,7 @@
+import {useSettings} from '../../context/SettingsContext.jsx';
+import {estimateTotals} from '../../utils/format.js';
+import {suggestions} from './Manager.jsx';
+import {productTitle,productDescription} from '../../seo/public.js';
 import HeroEditor from '../../components/admin/HeroEditor.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -21,26 +25,27 @@ import {
 const EMPTY = {
   name: '', slug: '', sku: '', category: '', tag: '',
   material: '', purity: '', weight: '', description: '',
-  price: '', mrp: '', stock: '1',
+  price: '', mrp: '', stock: '',
   images: [], featured: false, status: 'active',
   jewelleryType: 'artificial', // new products default to artificial
   details: {},
   seoTitle: '', seoDescription: '',
 };
 
-const TAG_SUGGESTIONS = ['New', 'Bestseller', 'Bridal', 'Trending', 'Limited'];
-const MATERIAL_SUGGESTIONS = ['22K Gold', '18K Gold', '18K White Gold', '18K Rose Gold', '22K Kundan', 'Sterling Silver', 'Platinum'];
-const PURITY_SUGGESTIONS = ['916 BIS Hallmark', '750 BIS Hallmark', 'IGI Certified', 'GIA Certified', '925 Silver'];
+const TAG_SUGGESTIONS = ['Bridal','Gift','Everyday'];
+const MATERIAL_SUGGESTIONS = ['Alloy','Gold-tone','Silver-tone','Glass'];
+const PURITY_SUGGESTIONS = [];
 
 const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 
 // Convert a product from the server into form shape (numbers → text)
 const toForm = p => ({
+  revision:p.revision,
   ...EMPTY,
   ...p,
   price: String(p.price ?? ''),
   mrp: p.mrp ? String(p.mrp) : '',
-  stock: String(p.stock ?? 0),
+  stock: String(p.stock ?? ''),
   images: p.images || [],
   jewelleryType: p.jewelleryType || 'fine',
   details: p.details || {},
@@ -49,6 +54,7 @@ const toForm = p => ({
 });
 
 export default function ProductForm() {
+  const pricing=useSettings();
   const { id } = useParams();
   const isNew = !id;
   const navigate = useNavigate();
@@ -112,16 +118,13 @@ export default function ProductForm() {
   const descWords = useMemo(() => countWords(form.description), [form.description]);
   // What Google will show when the SEO fields are left blank (same rules as the product page)
   const autoMaterial = isArtificial ? artificialMaterial(d) : form.material;
-  const autoSeoTitle = form.name ? `${form.name}${autoMaterial ? ` – ${autoMaterial}` : ''}` : 'Product name';
-  const autoSeoDescription = useMemo(
-    () => stripMarkdown(form.description).slice(0, 200) || 'Add a description to generate this automatically.',
-    [form.description]
-  );
+  const autoSeoTitle=productTitle({...form,seoTitle:''})||'Product name';
+  const autoSeoDescription=productDescription({...form,seoDescription:''});
 
   // Form validation — the server validates again
   function check(status) {
     const errs = [];
-    if (form.name.trim().length < 2) errs.push('Enter a product name');
+    if ((form.name||'').trim().length < 2) errs.push('Enter a product name');
     if (!form.category) errs.push('Select a category');
     if (!Number.isInteger(price) || price < 1) errs.push('Enter a valid price');
     if (form.mrp && (!Number.isInteger(mrp) || mrp <= price)) errs.push('MRP must be higher than the selling price (or leave it blank)');
@@ -132,22 +135,21 @@ export default function ProductForm() {
   }
 
   async function save({ status = form.status, andNew = false } = {}) {
-    const errs = check(status);
+    const errs = status==='draft'?[]:check(status);
     setErrors(errs);
     if (errs.length) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
 
-    if (status==='active' && form.details?.hero && !window.confirm('Approve the product, hero artwork and available combinations for publication?')) return;
     const payload = {
       ...form,
       status,
-      price,
+      price:form.price===''?null:price,
       mrp: form.mrp ? mrp : null,
-      stock: Number(form.stock),
+      stock: form.stock===''?null:Number(form.stock),
       // Artificial: "material" is generated (e.g. "Gold Plated Brass"), no purity
       // Fine: clear the artificial details
       ...(isArtificial
         ? { material: artificialMaterial(d), purity: '' }
-        : { details: { hero: d.hero } }),
+        : { details: d }),
     };
     setSaving(true);
     try {
@@ -157,13 +159,13 @@ export default function ProductForm() {
       const f = toForm(saved);
       setInitial(f);
       setForm(f);
-      toast(isNew ? `"${saved.name}" created ✓` : 'Changes saved ✓', 'success');
+      toast('Private revision saved. Review it in Approvals.', 'success');
       if (andNew) {
         const fresh = { ...EMPTY, category: saved.category };
         setForm(fresh); setInitial(fresh); setSlugTouched(false);
         navigate('/admin/products/new', { replace: true });
         window.scrollTo(0, 0);
-      } else if (isNew) {
+      } else if(status==='active'){navigate('/admin/approvals');} else if (isNew) {
         navigate(`/admin/products/${saved.id}`, { replace: true });
       }
     } catch (err) {
@@ -206,7 +208,7 @@ export default function ProductForm() {
           )}
           <button type="button" className="btn btn-outline btn-sm-pad" disabled={saving} onClick={() => save({ status: 'draft' })}>Save as Draft</button>
           <button type="submit" className="btn btn-gold btn-sm-pad" disabled={saving}>
-            {saving ? 'Saving…' : form.status === 'active' ? (isNew ? 'Publish' : 'Save') : 'Save'}
+            {saving ? 'Saving…' : form.status === 'active' ? 'Send for review' : 'Save draft'}
           </button>
         </div>
       </div>
@@ -245,6 +247,18 @@ export default function ProductForm() {
           </section>
 
           <section className="card">
+            <details className="care"><summary>Listing suggestions</summary>
+ <p>Check facts before using these suggestions. Manual edits are preserved unless you replace a field.</p>
+ {Object.entries(suggestions({...form,material:isArtificial?autoMaterial:form.material})).map(([key,val])=><div key={key}><b>{key}</b><p>{val}</p><button type="button" className="btn-sm" onClick={()=>{
+ const nested=['imageAlt','tags'].includes(key);
+ if((nested?d[key]:form[key])&&!window.confirm('Replace '+key+'?'))return;
+ if(nested)setDetail(key,val);else set(key,val);
+ }}>Use suggestion</button></div>)}</details>
+            <label>Cover photo description<input className="input" value={d.imageAlt||''} maxLength={160} onChange={e=>setDetail('imageAlt',e.target.value)}/></label>
+            {/(aeterna luscinia|hallmark|hypoallergenic|pure gold|since 2001)/i.test([form.description,form.seoTitle,form.seoDescription].join(' '))&&<p role="alert">Confirm brand, material and historical claims before publishing.</p>}
+            {['collection','brand','adjustableRange','shortDescription','tags','keywords','shipping','returns','googleCategory'].map(k=><label key={k}>{k}<input className="input" value={d[k]||''} onChange={e=>setDetail(k,e.target.value)}/></label>)}
+            {form.images.map((url,i)=><label key={url}>Photo {i+1} alt text<input className="input" maxLength={160} value={d.alts?.[i]||''} onChange={e=>{const a=[...(d.alts||[])];a[i]=e.target.value;setDetail('alts',a);}}/></label>)}
+            {Object.entries({verifiedFacts:'I verified the specifications, claims and image permissions',verifiedMrp:'Reference price verified',verifiedBrand:'Brand verified',gift:'Gift packaging enquiries available',feedEligible:'Eligible for merchant feed after separate approval'}).map(([k,label])=><label key={k}><input type="checkbox" checked={!!d[k]} onChange={e=>setDetail(k,e.target.checked)}/> {label}</label>)}
             <HeroEditor form={form} update={change=>setForm(f=>({...f,details:{...f.details,hero:change(f.details?.hero||{})}}))}/>
             <h3 className="card-title">Price &amp; Stock</h3>
             <div className="grid-3">
@@ -262,7 +276,7 @@ export default function ProductForm() {
               <p className="hint">
                 Customer sees: <b>{rupee(price)}</b>
                 {off > 0 && <> <s>{rupee(mrp)}</s> <span className="ok">{off}% OFF</span></>}
-                {' '}· GST (3%) at checkout: {rupee(Math.round(price * 0.03))}
+                {' '}· Estimated GST: {pricing.payments?rupee(estimateTotals(price,pricing).gst):'Loading'}
               </p>
             )}
           </section>
@@ -409,7 +423,7 @@ export default function ProductForm() {
           <section className="card">
             <h3 className="card-title">Visibility</h3>
             <Switch checked={form.status === 'active'} onChange={on => set('status', on ? 'active' : 'draft')}
-              label={form.status === 'active' ? 'Live — visible in store' : 'Draft — hidden'} />
+              label={form.status === 'active' ? 'Prepare for review' : 'Draft — hidden'} />
             <Switch checked={form.featured} onChange={v => set('featured', v)} label="Featured — show on home page" />
           </section>
 

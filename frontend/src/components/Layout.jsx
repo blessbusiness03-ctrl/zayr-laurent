@@ -1,3 +1,5 @@
+import {measure} from '../analytics.js';
+import {Support} from './Support.jsx';
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header.jsx';
@@ -7,6 +9,7 @@ import CartDrawer from './CartDrawer.jsx';
 export default function Layout() {
   const { pathname, hash } = useLocation();
 
+  useEffect(()=>{if(!pathname.startsWith('/order/'))measure('page_view');},[pathname]);
   // Naye page par upar se shuru karein (#section link ho to wahan scroll karein)
   useEffect(() => {
     if (hash) {
@@ -24,7 +27,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <CartDrawer />
+      <Support/><CartDrawer />
     </>
   );
 }

@@ -38,6 +38,11 @@ export default function HeroEditor({form,update}){
   }
   return <details className="card hero-editor"><summary>Signature hero settings</summary>
     <p>Featured designs appear first. Use a lower position to show a piece earlier. Upload only assets approved for this product.</p>
+    <label>Button text<input className="input" maxLength={60} value={h.cta||''} onChange={e=>patch({cta:e.target.value})}/></label>
+    <label>Button destination<select className="input" value={h.destination||'customise'} onChange={e=>patch({destination:e.target.value})}><option value="customise">Customise product</option><option value="details">Product details</option><option value="quote">New quote</option></select></label>
+    <label>Rotation range<input type="range" min="0" max="1.5" step=".1" value={h.intensity??1} onChange={e=>patch({intensity:+e.target.value})}/></label>
+    <label><input type="checkbox" checked={h.autoplay!==false} onChange={e=>patch({autoplay:e.target.checked})}/> Automatic slide changes</label>
+    <label><input type="checkbox" checked={h.mobile==='photo'} onChange={e=>patch({mobile:e.target.checked?'photo':'standard'})}/> Use original photo on small screens</label>
     <label>Campaign copy<textarea className="input" maxLength={220} value={h.copy||''} onChange={e=>patch({copy:e.target.value})}/></label>
     <ModelField url={h.model} onChange={model=>patch({model})}/>
     {photo(h.photo,photo=>patch({photo}))}

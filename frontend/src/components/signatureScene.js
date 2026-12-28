@@ -1,4 +1,4 @@
-import * as T from 'three';
+﻿import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -19,7 +19,7 @@ function release(scene) {
 export function mount(canvas, url, state, ready, fail) {
   const renderer = new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
   renderer.toneMapping=T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=.82;
+  renderer.toneMappingExposure=1.12;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(31,1,.01,60);
   const pivot=new T.Group();
   scene.add(pivot);
@@ -33,8 +33,8 @@ export function mount(canvas, url, state, ready, fail) {
   controls.maxDistance=12;
   controls.enabled=false;
   canvas.style.touchAction='pan-y';
-  const key=new T.DirectionalLight(0xffeed5,1.45);
-  const rim=new T.DirectionalLight(0xe1cdff,1.8);
+  const key=new T.DirectionalLight(0xfff4e7,2.05);
+  const rim=new T.DirectionalLight(getComputedStyle(canvas).getPropertyValue('--rim').trim() || '#e1cdff',2.35);
   rim.position.set(-4,4,-3);
   scene.add(key,rim);
   let frame, env, visible=false, loaded=false, disposed=false, started=0, last=0, idle=0, interacting=false;
@@ -78,6 +78,7 @@ export function mount(canvas, url, state, ready, fail) {
   canvas.addEventListener('webglcontextlost',fail,opts);
   function draw(now){
     if(!started) started=now;
+    if(!interacting&&last&&now-last<(innerWidth<760?31:15)){wake();return;}
     const delta=Math.min(.05,(now-last)/1000);
     last=now;
     const s=state.current;
@@ -88,8 +89,8 @@ export function mount(canvas, url, state, ready, fail) {
     const active=animated && !interacting && now>idle;
     const a=now*.00045*s.speed;
     if(!interacting){
-      pivot.rotation.y+=((active?.19*Math.sin(a)+s.x*.16:0)-pivot.rotation.y)*.075;
-      pivot.rotation.x+=((active?.09*Math.cos(a)+s.y*.1:0)-pivot.rotation.x)*.075;
+      pivot.rotation.y+=((active?.19*(s.intensity??1)*Math.sin(a)+s.x*.16:0)-pivot.rotation.y)*.075;
+      pivot.rotation.x+=((active?.09*(s.intensity??1)*Math.cos(a)+s.y*.1:0)-pivot.rotation.x)*.075;
     }
     pivot.position.y=active?.024*Math.sin(a*1.5):0;
     pivot.rotation.z=-.17*ease;
@@ -141,3 +142,5 @@ export function mount(canvas, url, state, ready, fail) {
     }
   };
 }
+
+

@@ -32,7 +32,7 @@ function Concept({ onChoose, selected }) {
     <div className="container atelier-grid">
       <div className="intro">
         <p className="kicker">Sample bracelet / 3D concept</p>
-        <h1>Design your<br/><em>bracelet.</em></h1>
+        <h2>Design your<br/><em>bracelet.</em></h2>
         <p>{fallback ? 'Pick a colour and finish for a custom quote.' : 'Turn the bracelet, change the stones and choose a finish.'}</p>
       </div>
       <div className="display-case">
@@ -114,7 +114,7 @@ export default function Studio({ products, selected, onChoose }) {
     <button className="return-gallery" onClick={()=>setConcept(false)}> &larr; Back to our jewellery</button>
     <Concept selected={selected} onChoose={onChoose} />
   </>;
-  if (!item) return <section className="atelier gallery-wait"><h1>Custom jewellery</h1>
+  if (!item) return <section className="atelier gallery-wait"><h2>Custom jewellery</h2>
     <a href="#customise">Request a design</a></section>;
   const path = '/product/' + item.slug;
   const title = item.name.split(/\s+(?=\d+[- ]piece\b)/i);
@@ -127,7 +127,7 @@ export default function Studio({ products, selected, onChoose }) {
       <div className="hero-story">
         <p className="hero-label">Custom jewellery</p>
         <div className="hero-description" key={item.id} aria-live={slides.paused?'polite':'off'}>
-          <h1>{title[0]}{title[1] && <em>{title[1]}</em>}</h1>
+          <h2>{title[0]}{title[1] && <em>{title[1]}</em>}</h2>
           <p><strong>{rupee(item.price)}</strong> {item.stock < 1 ? 'Sold out' : 'As shown'}</p>
         </div>
         <p className="hero-note">Choose your colours, size and finish for a personalised quote.</p>

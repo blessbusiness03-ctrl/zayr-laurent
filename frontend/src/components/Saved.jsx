@@ -1,3 +1,4 @@
+import {measure} from '../analytics.js';
 import { useSyncExternalStore } from 'react';
 
 function subscribe(fn) {
@@ -32,6 +33,6 @@ export function Heart({ product }) {
   return <button type="button" className="save-design" aria-label={'Save ' + product.name} aria-pressed={active}
     onClick={() => {
       if (!write('zl-wishlist', active ? saved.filter(i => i !== product.id) : [...saved, product.id]))
-        window.alert('Enable browser storage to save designs.');
+        window.alert('Enable browser storage to save designs.');else if(!active)measure('add_to_wishlist',[product]);
     }}>{active ? <>&#9829;</> : <>&#9825;</>}</button>;
 }
