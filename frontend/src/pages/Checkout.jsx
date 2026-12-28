@@ -1,4 +1,5 @@
 import {measure} from '../analytics.js';
+import { updateAddress } from '../utils/address.js';
 import { delivery } from '../components/Delivery.jsx';
 import { useState,useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -16,10 +17,12 @@ const PAYMENT_SESSION = 'zl-payment-session';
 const CHECKOUT_TOKEN = 'zl-checkout-token';
 
 const STATES = [
+  'Andaman and Nicobar Islands', 'Arunachal Pradesh', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu',
+  'Ladakh', 'Lakshadweep', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Puducherry', 'Sikkim', 'Tripura',
   'Andhra Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
   'Jammu & Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Odisha', 'Punjab',
-  'Rajasthan', 'Tamil Nadu', 'Telangana', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Other',
-];
+  'Rajasthan', 'Tamil Nadu', 'Telangana', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+].sort().concat('Other');
 
 const EMPTY = { name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '' };
 
@@ -62,8 +65,7 @@ export default function Checkout() {
 
   const set = k => e => {
     const value = e.target.value;
-    const area = k === 'pincode' && delivery(value);
-    setForm(f => ({ ...f, [k]: value, city: area?.city || f.city, state: area?.state || f.state }));
+    setForm(f => updateAddress(f, k, value, delivery));
   };
   const totals = estimateTotals(subtotal, settings);
 
@@ -149,7 +151,7 @@ export default function Checkout() {
               <label>PIN code*<input className="input" value={form.pincode} onChange={set('pincode')} required inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} autoComplete="postal-code" /></label>
               <label>City*<input className="input" value={form.city} onChange={set('city')} required autoComplete="address-level2" /></label>
               <label>State*
-                <select className="input" value={form.state} onChange={set('state')} required>
+                <select className="input" autoComplete="address-level1" value={form.state} onChange={set('state')} required>
                   <option value="">Select</option>
                   {STATES.map(s => <option key={s}>{s}</option>)}
                 </select>
