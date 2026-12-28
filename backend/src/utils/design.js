@@ -18,8 +18,9 @@ export function quote(product,design){
  const piece=design.piece===undefined?'Bracelet':design.piece;
  if(!['Bracelet','Earrings','Bangles'].includes(piece))return null;
  const allowed=['id','piece','finish'];
- const parts=[piece==='Bangles'?'Custom plain bangles (pair)':product.sku+' / '+piece,design.finish];
- if(piece!=='Bangles'){
+ const beaded=piece==='Bangles'&&design.crystal!==undefined;
+ const parts=[beaded?'Custom crystal bangles (4, two clear)':piece==='Bangles'?'Custom plain bangles (pair)':product.sku+' / '+piece,design.finish];
+ if(piece!=='Bangles'||beaded){
    allowed.push('crystal');
    if(!h.crystals.includes(design.crystal))return null;
    parts.push(design.crystal);

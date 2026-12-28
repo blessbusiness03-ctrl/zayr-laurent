@@ -104,7 +104,41 @@ function earring(x,y,z){
 const solo=process.argv.includes('--bracelet');
 const earrings=process.argv.includes('--earrings');
 const bangles=process.argv.includes('--bangles');
-if(earrings){
+const beaded=process.argv.includes('--beaded');
+if(beaded){
+  const bead=new T.SphereGeometry(1,12,8).toNonIndexed();
+  bead.computeVertexNormals();
+  const clasp=new T.TorusGeometry(5,1.35,8,24,5.6);
+  function strand(x,y,z,material,turn,dx,dy){
+    const point=a=>[x+97*Math.sin(a),y+56*Math.cos(a),z-79*Math.cos(a)];
+    const n=46;
+    for(let i=1;i<n;i++){
+      const a=turn+i*TAU/n;
+      add(bead,material,...point(a),6.8,6.8,6.8,a,i*.53,0);
+      add(ball,silver,...point(a+Math.PI/n),1.7);
+    }
+    const [cx,cy,cz]=point(turn);
+    const tilt=Math.atan2(-56*Math.sin(turn),97*Math.cos(turn));
+    for(const sign of [-1,1])add(loop,silver,...point(turn+sign*.075),3.9,3,3,.3,0,tilt);
+    add(clasp,silver,cx,cy,cz,1.17,.84,1,0,0,tilt);
+    add(ball,silver,cx+2,cy+3,cz+2,2.6,1.5,1.5,0,0,tilt);
+    const links=Math.ceil(Math.hypot(dx,dy)/4.4);
+    for(let j=0;j<links;j++){
+      const t=j/links;
+      add(loop,silver,cx+dx*t,cy+dy*t,cz+9*t,1.8,3,2,0,j%2?.98:0,Math.atan2(dx,-dy));
+    }
+    const fx=cx+dx,fy=cy+dy,fz=cz+9;
+    for(let j=0;j<5;j++){
+      const a=j*TAU/5;
+      add(jewel,clear,fx+Math.sin(a)*7,fy+Math.cos(a)*7,fz,4.3,5.4,4.2,.3,j,-a);
+    }
+    add(ball,silver,fx,fy,fz+3,2.6);
+  }
+  strand(-77,69,-36,clear,.05,34,-32);
+  strand(-86,-1,-12,ruby,-.1,-28,-28);
+  strand(62,43,12,ruby,1.35,31,-34);
+  strand(43,-48,36,clear,1.48,37,-74);
+}else if(earrings){
   earring(-98,0,0);
   earring(98,0,0);
 }else if(bangles){
@@ -138,5 +172,5 @@ for(const {g,m,matrices} of groups.values()){
 }
 const glb=await new GLTFExporter().parseAsync(scene,{binary:true});
 mkdirSync('preview-assets',{recursive:true});
-writeFileSync(earrings?'preview-assets/earrings.glb':bangles?'preview-assets/bangles.glb':solo?'preview-assets/bracelet.glb':'preview-assets/crimson-study.glb',Buffer.from(glb));
+writeFileSync(beaded?'preview-assets/beaded.glb':earrings?'preview-assets/earrings.glb':bangles?'preview-assets/bangles.glb':solo?'preview-assets/bracelet.glb':'preview-assets/crimson-study.glb',Buffer.from(glb));
 console.log(glb.byteLength,'bytes');

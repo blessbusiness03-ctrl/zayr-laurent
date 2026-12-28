@@ -1,3 +1,4 @@
+import beadedModel from '../../preview-assets/beaded.glb?url';
 import {useState,useRef,useEffect} from 'react';
 import {Link} from 'react-router-dom';
 import {useFetch} from '../hooks/useFetch.js';
@@ -14,7 +15,7 @@ import '../styles/signature.css';
 const gems={'Crimson Red':'#bd0624','Champagne Gold':'#e6a050','Rose Pink':'#ea7198','Crystal Clear':'#f9fbff','Emerald Green':'#04885a','Sapphire Blue':'#295ada'};
 const metals={Silver:'#faf6f1',Gold:'#ffca61','Rose Gold':'#ffa288'};
 const models={Bracelet:viewerModel,Earrings:earringsModel,Bangles:banglesModel};
-const summary=d=>[d.piece,d.crystal,d.finish,d.size&&d.size+' cm wrist',d.diameter&&d.diameter+' mm inner diameter'].filter(Boolean).join(' / ');
+const summary=d=>[d.piece==='Bangles'?(d.crystal?'Crystal bangles (4)':'Plain bangles (2)'):d.piece,d.crystal,d.finish,d.size&&d.size+' cm wrist',d.diameter&&d.diameter+' mm inner diameter'].filter(Boolean).join(' / ');
 function useRotation(){
  const [pause,toggle]=useState(()=>matchMedia('(prefers-reduced-motion:reduce)').matches);
  useEffect(()=>{
@@ -54,6 +55,7 @@ function Workshop({p,crystal,finish,min,max,h}){
  const [design,change]=useState({id:p.id,piece:'Bracelet',crystal:crystal[0],finish:finish[0],size:Math.min(max,Math.max(min,16))});
  const {piece}=design;
  const bangle=piece==='Bangles';
+ const plain=bangle&&!design.crystal;
  const wrist=piece==='Bracelet';
  const [pause,button]=useRotation();
  const [photo,switchPhoto]=useState(false),[ready,setReady]=useState(false);
@@ -62,13 +64,13 @@ function Workshop({p,crystal,finish,min,max,h}){
  const key='zl-studio.1.'+p.id;
  function acceptable(d){
    if(!d||d.id!==p.id||!finish.includes(d.finish))return false;
-   if(d.piece==='Bangles')return d.diameter===undefined||(Number.isFinite(d.diameter)&&d.diameter>0&&d.diameter<1000);
+   if(d.piece==='Bangles')return (!d.crystal||crystal.includes(d.crystal))&&(d.diameter===undefined||(Number.isFinite(d.diameter)&&d.diameter>0&&d.diameter<1000));
    return crystal.includes(d.crystal)&&(d.piece==='Earrings'||(d.piece==='Bracelet'&&d.size>=min&&d.size<=max&&Number.isInteger(d.size*2)));
  }
  function selectPiece(next){
    if(next===piece)return;
    const item={id:p.id,piece:next,finish:design.finish};
-   if(next!=='Bangles')item.crystal=design.crystal||crystal[0];
+   item.crystal=next==='Bangles'?crystal[0]:design.crystal||crystal[0];
    if(next==='Bracelet')item.size=Math.min(max,Math.max(min,16));
    change(item);switchPhoto(false);setReady(false);edit(-1);ask(false);say('');
  }
@@ -99,17 +101,22 @@ function Workshop({p,crystal,finish,min,max,h}){
      {Object.keys(models).map(name=><button type="button" key={name} aria-pressed={piece===name} onClick={()=>selectPiece(name)}>{name}</button>)}
    </div>
    <div className="crystal-area" style={colours({details:{colours:[design.crystal||design.finish]}})}>
-    <small>{bangle?'CUSTOM DESIGN / PLAIN BANGLES':'CRIMSON ROYALE / AL-CR-008'}</small>
-    <SignatureViewer key={piece+photo} product={{...p,name:bangle?'Plain bangles':p.name+' / '+piece,details:{...p.details,setIncludes:bangle?'Pair of plain bangles':piece==='Earrings'?'Pair of crystal earrings':'Crystal bracelet'},material:design.finish+' finish'}} photo={bangle?null:p.image} model={photo?null:models[piece]}
+    <small>{plain?'CUSTOM DESIGN / PLAIN BANGLES':'CRIMSON ROYALE / AL-CR-008'}</small>
+    <SignatureViewer key={piece+photo+plain} product={{...p,name:plain?'Plain bangles':p.name+' / '+piece,details:{...p.details,setIncludes:bangle?(plain?'Pair of plain bangles':'Four single-row crystal bangles'):piece==='Earrings'?'Pair of crystal earrings':'Crystal bracelet'},material:design.finish+' finish'}} photo={plain?null:p.image} model={photo?null:bangle&&!plain?beadedModel:models[piece]}
        motion={h.animate!==false} speed={h.speed??1} paused={pause} capture={capture} onReady={setReady}
        gem={gems[design.crystal]} metal={metals[design.finish]}/>
     {!photo&&h.animate!==false&&button}
-    {!bangle&&<button onClick={()=>switchPhoto(!photo)}>{photo?'Back to 3D':'Original photo'}</button>}
+    {!plain&&<button onClick={()=>switchPhoto(!photo)}>{photo?'Back to 3D':'Original photo'}</button>}
     <p>{photo?'Original set. Custom options are not shown.':'Approximate 3D '+piece.toLowerCase()+' preview. Drag to rotate.'}</p>
    </div>
    <div className="work-options">
     <h2>Design your {piece.toLowerCase()}</h2>
-    {Object.entries(bangle?{finish}:{crystal,finish}).map(([field,list])=><fieldset key={field}>
+    {bangle&&<div className="product-views" role="group" aria-label="Bangle style">
+      <button type="button" aria-pressed={!plain} onClick={()=>{if(plain){switchPhoto(false);update({crystal:crystal[0]})}}}>Crystal set (4)</button>
+      <button type="button" aria-pressed={plain} onClick={()=>{if(!plain){switchPhoto(false);update({crystal:undefined})}}}>Plain pair (2)</button>
+    </div>}
+    {bangle&&!plain&&<p>Two in your chosen colour and two clear, with single rows of beads, clasps and flower charms.</p>}
+    {Object.entries(plain?{finish}:{crystal,finish}).map(([field,list])=><fieldset key={field}>
       <legend>{field==='crystal'?'Crystal':'Metal finish'} &middot; {design[field]}</legend>
       {list.map(label=><button key={label} title={label} aria-label={label} aria-pressed={design[field]===label} style={{'--stone':(field==='crystal'?gems:metals)[label]}} onClick={()=>{switchPhoto(false);update({[field]:label})}}/>)}
     </fieldset>)}

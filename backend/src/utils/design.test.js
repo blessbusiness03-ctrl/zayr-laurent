@@ -12,7 +12,8 @@ test('only server-configured quote fee and choices are accepted',()=>{
  const earrings={piece:'Earrings',crystal:'Emerald Green',finish:'Gold'};
  const bangles={piece:'Bangles',diameter:62.5,finish:'Silver'};
  assert.match(quote(product,earrings),/Earrings/);
+ assert.match(quote(product,{...bangles,crystal:'Emerald Green'}),/crystal bangles.*Emerald Green/);
  assert.match(quote(product,bangles),/62.5 mm inner diameter/);
  assert.match(quote(product,{piece:'Bangles',finish:'Gold'}),/Price on request/);
- for(const d of [{...earrings,size:14},{...bangles,diameter:-1},{...bangles,crystal:'Emerald Green'},{...bangles,price:100},{...earrings,piece:'Other'}])assert.equal(quote(product,d),null);
+ for(const d of [{...earrings,size:14},{...bangles,diameter:-1},{...bangles,crystal:'Unknown'},{...bangles,price:100},{...earrings,piece:'Other'}])assert.equal(quote(product,d),null);
 });
