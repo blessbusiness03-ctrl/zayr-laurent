@@ -1,3 +1,4 @@
+import CrystalStudio from '../components/CrystalStudio.jsx';
 ﻿import {Link,useParams} from 'react-router-dom';
 import {Contact} from './Home.jsx';
 import {Business} from '../components/Business.jsx';
@@ -24,6 +25,7 @@ export default function Information({page}){
  jsonLd:[breadcrumbSchema([{name:'Home',path:'/'},{name:title,path}]),...(article?[articleSchema(article)]:[])]});
  if(slug&&!article)return <section className="container section">{guides.loading?'Loading guide...':<Link to="/guides">Browse available guides</Link>}</section>;
  if(page==='custom-jewellery')return <section className="quote-page">
+   <CrystalStudio/>
    <div className="quote-layout">
      <div className="quote-story">
        <div className="quote-photo" role="img" aria-label="Crimson and clear crystal bracelet with a floral charm"/>

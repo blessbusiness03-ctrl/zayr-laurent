@@ -8,8 +8,8 @@ globalThis.FileReader = class {
 const scene=new T.Scene();
 const silver=new T.MeshStandardMaterial({name:'Silver',color:0xf4eee7,metalness:1,roughness:.21});
 const antique=new T.MeshStandardMaterial({name:'Oxidised silver',color:0x50494b,metalness:.92,roughness:.44});
-const ruby=new T.MeshPhysicalMaterial({name:'Red crystal',color:0xa30019,metalness:.37,roughness:.065,transmission:.10,ior:1.68,clearcoat:.72});
-const clear=new T.MeshPhysicalMaterial({name:'Clear crystal',color:0x909090,metalness:0,roughness:.045,transparent:true,opacity:.24,ior:1.7,clearcoat:.6});
+const ruby=new T.MeshPhysicalMaterial({name:'Red crystal',color:0xb60721,metalness:.13,roughness:.065,transmission:.10,ior:1.68,clearcoat:.72});
+const clear=new T.MeshPhysicalMaterial({name:'Clear crystal',color:0xfff7f3,metalness:0,roughness:.045,transparent:true,opacity:.64,transmission:.28,ior:1.7,clearcoat:.6});
 const ball=new T.SphereGeometry(1,10,7);
 const jewel=new T.IcosahedronGeometry(1,1);
 jewel.computeVertexNormals();
@@ -42,7 +42,7 @@ function flower(x,y,z,m){
   add(ball,silver,x,y,z+3,3.1);
 }
 function bracelet(cx,cy,z,thick,m,side){
-  const n=thick?48:52, r=thick?98:87;
+  const n=thick?43:52, r=thick?98:87;
   const tilt=thick?.73:.63;
   const point=(a,dr=0,dh=0)=>[cx+(r+dr)*Math.sin(a),cy-(r+dr)*Math.cos(a)*Math.cos(tilt)+dh*Math.sin(tilt),z+(r+dr)*Math.cos(a)*Math.sin(tilt)+dh*Math.cos(tilt)];
   for(let i=1;i<n;i++){
@@ -60,6 +60,7 @@ function bracelet(cx,cy,z,thick,m,side){
   const [x,y,h]=point(0);
   add(loop,silver,x-7,y,h,5,4,4);
   add(loop,silver,x+4,y,h,8,4,6);
+  add(ball,silver,x+10,y,h,4,3,2);
   add(ball,silver,x+6,y+4,h,3,1.6,2);
   if(thick){
     for(const [offset,length] of [[-8,98],[11,86]]){

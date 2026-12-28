@@ -42,7 +42,7 @@ export default function DesignCard({ product, order }) {
       <div className={'zl-artwork '+art} role="img" aria-label={product.name+' styled showcase'} />
       <strong>{rupee(product.price)}</strong><h3>{product.name.split(/\s+(?=\d+-Piece)/i)[0]}</h3>
       <span>{product.stock?product.name.split(/\s+(?=\d+-Piece)/i)[1]:'Sold out'}</span>
-    </Link><Heart product={product}/>
+    </Link><Heart product={product}/>{product.sku==="AL-CR-008"&&product.details?.hero?.enable3D!==false&&<Link className="studio-card" to="/custom-jewellery#studio">Try in 3D</Link>}
   </article>;
   return <article className="design-card" {...slides.region} onPointerMove={tilt}>
     <div className="design-shell">

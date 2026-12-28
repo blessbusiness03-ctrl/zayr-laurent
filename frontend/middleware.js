@@ -20,7 +20,7 @@ export async function renderStore(request,getShell,getData){
     return Response.redirect(origin+clean+url.search,301);
   }
   const query=url.searchParams;
-  let seed;
+  let seed,braceletPoster=false;
   let title=homeTitle,heading=homeHeading,desc=intro,canonical=path,body='',image=base+'/logo.svg',schema=[],product;
   let hide=utility;
   try{
@@ -70,6 +70,11 @@ export async function renderStore(request,getShell,getData){
         }
         schema=[...(list.length?[itemList(list)]:[]),crumbs(trail)];
       }
+      if(path==='/'){
+        const first=list.find(p=>p.image&&p.details?.hero?.showHero!==false);
+        const settings=first?.details?.hero;
+        braceletPoster=first?.sku==='AL-CR-008'&&!settings?.model&&settings?.enable3D!==false&&settings?.mobile!=='photo';
+      }
       image=list[0]?.image?new URL(list[0].image,base).href:image;
       body=list.map((p,i)=>'<article><h2>'+link('/product/'+p.slug,p.name)+'</h2>'+photo(p,i===0)+'<p>'+esc(rupee(p.price))+'</p></article>').join('');
       for(const cat of new Set(live.map(p=>p.category).filter(Boolean)))body+=link('/shop?category='+encodeURIComponent(cat),cat)+' ';
@@ -79,7 +84,7 @@ export async function renderStore(request,getShell,getData){
     const full=title.endsWith('Zayr Laurent')?title:title+' | Zayr Laurent';
     const meta=(k,v)=>'<meta '+(k.startsWith('og:')||k.startsWith('product:')?'property':'name')+'="'+k+'" content="'+esc(v)+'">';
     const heroPhoto=(path==='/'||product)&&image!==base+'/logo.svg';
-    const preload=heroPhoto?'<link rel="preload" as="image" fetchpriority="high" href="'+esc(imgUrl(image,768))+'" '+(image.includes('res.cloudinary.com')?'imagesrcset="'+[320,480,768,product?1000:1200].map(n=>esc(imgUrl(image,n))+' '+n+'w').join(', ')+'" imagesizes="(max-width:700px) 95vw,(max-width:1300px) 50vw,720px"':'')+'>':'';
+    const preload=braceletPoster?'<link rel="preload" as="image" fetchpriority="high" href="/crystal-poster.webp">':heroPhoto?'<link rel="preload" as="image" fetchpriority="high" href="'+esc(imgUrl(image,768))+'" '+(image.includes('res.cloudinary.com')?'imagesrcset="'+[320,480,768,product?1000:1200].map(n=>esc(imgUrl(image,n))+' '+n+'w').join(', ')+'" imagesizes="(max-width:700px) 95vw,(max-width:1300px) 50vw,720px"':'')+'>':'';
     const snapshot=seed&&json(seed);
     const tags=preload+(snapshot&&snapshot.length<180000?'<script id="catalogue-data" type="application/json">'+snapshot+'</script>':'')+'<title>'+esc(full)+'</title>'+meta('description',desc.length>160?desc.slice(0,157).trimEnd()+'\u2026':desc)+meta('robots',hide?'noindex, follow':'index, follow, max-image-preview:large')+
       (hide?'':'<link rel="canonical" href="'+esc(base+canonical)+'">')+

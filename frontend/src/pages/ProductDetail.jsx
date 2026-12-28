@@ -1,3 +1,4 @@
+import {ProductViews} from '../components/CrystalStudio.jsx';
 import Macro from '../components/Macro.jsx';
 import {colours} from '../utils/palette.js';
 import {measure} from '../analytics.js';
@@ -117,12 +118,11 @@ export default function ProductDetail() {
         </nav>
 
         <div className="pdp" style={colours(p)}>
-          <div className="gallery">
+          <div className="gallery"><ProductViews key={p.id} p={p}>
             <button className="zoom-photo" aria-label="Zoom product photo" onClick={() => setZoom(true)}>
             <ProductImage product={p} src={(p.images?.length ? p.images : [p.image])[active] || p.image} alt={p.details?.alts?.[active]||(!active && p.details?.imageAlt)||`${p.name}${p.material ? ` – ${p.material}` : ''} | ${SITE.name}`} className="pdp-img" width={1000} priority />
             <span>Explore details +</span></button>
             {zoom && <Macro src={p.images?.[active] || p.image} name={p.name} close={()=>setZoom(false)}/>}
-            {/^https:\/\//.test(d.video || '') && <video controls playsInline preload="none" width="100%" src={d.video} />}
             {p.images?.length > 1 && (
               <div className="gallery-thumbs">
                 {p.images.map((src, i) => (
@@ -132,8 +132,7 @@ export default function ProductDetail() {
                 ))}
               </div>
             )}
-          </div>
-
+          </ProductViews></div>
           <div className="pdp-info">
             {p.tag && <span className="pill">{p.tag}</span>}
             <div className="design-title"><h1>{p.name}</h1><Heart product={p} /></div>

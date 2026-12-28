@@ -1,0 +1,76 @@
+
+.crystal-view .sig-canvas{touch-action:pan-y;cursor:grab;outline-offset:-3px}
+.crystal-view.sig-full .sig-canvas{touch-action:none}
+.crystal-view .sig-canvas:active{cursor:grabbing}
+.crystal-view .sig-tools{gap:6px;z-index:1}
+.crystal-view .sig-tools button,.crystal-area button,.studio-open{color:#fff6e5;min-height:40px;border:1px solid #ffe6cb55;background:#230f1e88;border-radius:24px;padding:8px 14px;font-size:.78rem;cursor:pointer}
+.signature .crystal-view .sig-object{height:clamp(310px,43vw,58svh)}
+.signature .studio-open{order:4;margin-top:16px}
+.signature .sig-stage .view-switch{margin-top:9px}
+.signature .sig-inner{padding-bottom:94px}
+.crystal-view.sig-full{position:fixed;inset:0;display:grid;align-content:center;z-index:505;background:radial-gradient(ellipse,var(--tone,#722133),#130913 78%)}
+.crystal-view.sig-full .sig-object{height:80dvh}
+body:has(.sig-full) .header{visibility:hidden}
+@media(max-width:850px){
+ .signature .crystal-view .sig-object{height:clamp(226px,36svh,420px)}
+ .signature .sig-inner{padding-bottom:16px}
+ .signature .sig-stage .view-switch{position:static;transform:none}
+ .crystal-view .sig-tools button{min-width:36px;padding:7px 10px}
+ .signature .sig-kicker{margin-top:5px}
+}
+.workshop{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;max-width:1200px;margin:0 auto 48px;scroll-margin-top:90px}
+.workshop>*{min-width:0}
+.crystal-area{border-radius:20px;color:white;text-align:center;padding:22px 10px;background:radial-gradient(ellipse at 55% 38%,var(--tone),var(--base) 82%)}
+.crystal-area .sig-object{height:clamp(280px,40vw,490px)}
+.crystal-area>button{margin:10px 4px}
+.crystal-area>small{font-size:.69rem;letter-spacing:.17em;color:#ffdfb3}
+.crystal-area p{font-size:.76rem;line-height:1.6;color:#fff4ea;margin:8px auto;max-width:46ch}
+.work-options,.studio-compare article{background:#fffdf9;border:1px solid #e6c9ab;padding:clamp(14px,2vw,34px);border-radius:20px}
+.workshop h2{font:600 clamp(2rem,3vw,3rem)/1.05 'Cormorant Garamond',Georgia,serif;color:#470f1f;margin-bottom:18px}
+.workshop fieldset{border:0;padding:0;margin:16px 0}
+.workshop legend,.work-options label{font-size:.85rem;font-weight:600}
+.work-options fieldset button{width:39px;height:39px;padding:0;margin:9px 7px 3px 3px;border-radius:50%;border:2px solid white;background:radial-gradient(circle at 32% 22%,white,transparent 19%),repeating-conic-gradient(from 45deg,#fff4 0 20deg,#0001 20deg 40deg),radial-gradient(var(--stone),var(--stone) 35%,#351619);box-shadow:0 3px 7px #26071129}
+.work-options fieldset button[aria-pressed=true]{outline:2px solid #822544;outline-offset:2px}
+.work-options input[type=range]{width:100%;accent-color:#761633;margin:15px 0}
+.work-options input[type=number]{border:1px solid #cda985;padding:6px;border-radius:6px;width:84px}
+.work-options a,.studio-card{font-size:.82rem;text-decoration:underline}
+.work-options>button,.product-views button,.studio-compare button{background:white;border:1px solid #bc937d;color:#531325;border-radius:20px;padding:10px 12px;margin:4px 4px 4px 0;font-size:.77rem;cursor:pointer}
+.work-options button:disabled{opacity:.5}
+.workshop p{font-size:.85rem;margin:12px 0}
+.work-options .primary-quote,.product-views button[aria-pressed=true]{color:white;background:#4e1125}
+.studio-compare{grid-column:1/-1}
+.studio-compare>div{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));overflow:auto;gap:14px}
+.studio-compare img{width:100%;border-radius:12px}
+.studio-compare .chosen{border:2px solid #6c1631}
+.product-views{display:flex;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.studio-card{display:block;margin:8px}
+.crystal-area .sig-full .sig-object{height:74dvh}
+@media(max-width:850px){.workshop{grid-template-columns:100%}.crystal-area .sig-object{height:clamp(210px,36svh,355px)}}
+@media(max-width:400px){.quote-page .workshop .crystal-view .sig-tools button{padding:6px 8px;font-size:.68rem}}
+
+.signature .crystal-view.sig-full .sig-object,.crystal-area .crystal-view.sig-full .sig-object{height:76dvh}
+.signature .sig-stage:has(.crystal-view) .sig-orbit{opacity:.55}
+.signature .crystal-view .sig-tools{min-height:42px}
+.crystal-view .sig-tools button:focus-visible,.crystal-view canvas:focus-visible{outline:2px solid #ffd695}
+@media(min-width:851px){
+ .signature:not([data-art]) .sig-inner{padding-block:18px 72px;min-height:calc(100svh - 76px)}
+ .signature:not([data-art]) .sig-copy h2{font-size:clamp(3.8rem,min(7vw,11svh),7.5rem);margin:14px 0}
+ .signature:not([data-art]) .sig-support{margin-top:10px}
+ .signature:not([data-art]) .sig-actions{margin-top:14px}
+ .signature:not([data-art]) .sig-price{margin-top:8px}
+ .signature:not([data-art]) .sig-nav{bottom:2%}
+}
+
+.crystal-view .load-3d{position:absolute;bottom:52px;padding:5px 12px;border-radius:24px;background:#200a17cc;color:white}
+.signature .sig-view .sig-photo img{object-fit:contain;animation:none}
+.signature:not([data-art]) .sig-copy h2{animation:none}
+.signature .sig-stage .sig-view{gap:6px}
+@media (max-width:850px){.signature:not([data-art]) .sig-inner{padding-top:0}.signature .sig-stage .sig-object{min-height:210px}}
+
+.signature .crystal-view .sig-object .sig-photo.img-wrap{width:100%;height:100%;mask-image:none}
+.signature .crystal-view .sig-photo.img-wrap img{object-fit:contain}
+.crystal-area .sig-tools button{color:#fffaf3}
+
+.signature .sig-nav{max-width:94%;justify-content:center}
+@media(max-width:480px){.signature .sig-nav{gap:6px}.signature .sig-nav button{padding-inline:9px}.signature .sig-progress{width:44px}}
+.crystal-view .sig-photo{touch-action:pan-y pinch-zoom}

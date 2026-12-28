@@ -28,7 +28,7 @@ export default function HeroEditor({form,update}){
   const h=form.details?.hero||{};
   const [width,setWidth]=useState(0);
   const options=h.options||[];
-  const item={...form,id:form.id||'preview',status:'active',image:form.images[0]};
+  const item={...form,details:{...form.details,hero:{...h,showHero:true}},id:form.id||'preview',status:'active',image:form.images[0]};
   const patch=values=>update(old=>({...old,...values}));
   const amend=(i,values)=>update(old=>({...old,options:old.options.map((o,j)=>i===j?{...o,...values}:o)}));
   function photo(value,onChange){
@@ -38,9 +38,16 @@ export default function HeroEditor({form,update}){
   }
   return <details className="card hero-editor"><summary>Signature hero settings</summary>
     <p>Featured designs appear first. Use a lower position to show a piece earlier. Upload only assets approved for this product.</p>
+    <fieldset><legend>3D presentation</legend>
+    {['enable3D','showHero'].map(k=><label key={k}><input type="checkbox" checked={h[k]!==false} onChange={e=>patch({[k]:e.target.checked})}/>{k==='enable3D'?' Enable 3D':' Show on homepage'}</label>)}
+    {[[ 'angle','Starting angle',0,360,1,0],['scale','Model scale',.5,1.1,.05,1],['minSize','Minimum wrist (cm)',12,24,.5,12],['maxSize','Maximum wrist (cm)',12,24,.5,24]].map(([k,label,min,max,step,v])=><label key={k}>{label} &middot; {h[k]??v}<input type="range" min={min} max={max} step={step} value={h[k]??v} onChange={e=>patch({[k]:Number(e.target.value)})}/></label>)}
+    <p>Studio options for AL-CR-008. Leave fee blank for a manual quote.</p>
+    <label>Customisation fee (INR)<input className="input" type="number" min="0" max="100000" value={h.customFee??''} onChange={e=>patch({customFee:e.target.value===''?null:Number(e.target.value)})}/></label>
+    {Object.entries({crystals:['Crimson Red','Champagne Gold','Rose Pink','Crystal Clear','Emerald Green','Sapphire Blue'],finishes:['Silver','Gold','Rose Gold']}).map(([k,list])=><div key={k}>{list.map(v=><label key={v}><input type="checkbox" checked={(h[k]||list).includes(v)} onChange={e=>patch({[k]:e.target.checked?[...h[k],v]:(h[k]||list).filter(i=>i!==v)})}/> {v}</label>)}</div>)}
+    </fieldset>
     <label>Button text<input className="input" maxLength={60} value={h.cta||''} onChange={e=>patch({cta:e.target.value})}/></label>
     <label>Button destination<select className="input" value={h.destination||'customise'} onChange={e=>patch({destination:e.target.value})}><option value="customise">Customise product</option><option value="details">Product details</option><option value="quote">New quote</option></select></label>
-    <label>Rotation range<input type="range" min="0" max="1.5" step=".1" value={h.intensity??1} onChange={e=>patch({intensity:+e.target.value})}/></label>
+    <label>Lighting intensity<input type="range" min="0" max="1.5" step=".1" value={h.intensity??1} onChange={e=>patch({intensity:+e.target.value})}/></label>
     <label><input type="checkbox" checked={h.autoplay!==false} onChange={e=>patch({autoplay:e.target.checked})}/> Automatic slide changes</label>
     <label><input type="checkbox" checked={h.mobile==='photo'} onChange={e=>patch({mobile:e.target.checked?'photo':'standard'})}/> Use original photo on small screens</label>
     <label>Campaign copy<textarea className="input" maxLength={220} value={h.copy||''} onChange={e=>patch({copy:e.target.value})}/></label>

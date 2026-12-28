@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '../api/client.js';
 
-export default function CustomisePiece({ product, design, onRemove }) {
+export default function CustomisePiece({ product, design, onRemove, configuration }) {
   const panel = useRef(null);
   const { hash, key, state } = useLocation();
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function CustomisePiece({ product, design, onRemove }) {
     setBusy(true); setError('');
     try {
       await api.sendEnquiry({
-        name: fields.get('name'), phone: fields.get('phone'), interest: 'Jewellery customisation',
+        design:configuration, name: fields.get('name'), phone: fields.get('phone'), interest: 'Jewellery customisation',
         message: [
           product ? product.name + ' (ID ' + product.id + ')' : design ? 'Bracelet preview: ' + design : 'Original design',
           note.trim(),

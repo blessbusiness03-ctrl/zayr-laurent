@@ -1,3 +1,4 @@
+import {options as studioOptions} from './design.js';
 // Keep the viewer self-contained. No external textures or remote buffer requests.
 export function checkModel(buffer, extension) {
   const binary = extension === 'glb';
@@ -27,7 +28,10 @@ export function cleanHero(data,errors) {
     label:text(o?.label,90),color:/^#[a-f0-9]{6}$/i.test(o?.color)?o.color:'#ffffff',
     sku:text(o?.sku,40).toUpperCase(),photo:Math.floor(number(o?.photo,7)),model:model(o?.model)
   })).filter(o=>o.label):[];
+  const studio=studioOptions(data);
+  if(studio.minSize>studio.maxSize)errors.push('Minimum wrist size cannot exceed maximum.');
   return {
+    ...studio,
     cta:text(data.cta,60),destination:['details','quote','customise'].includes(data.destination)?data.destination:'customise',mobile:data.mobile==='photo'?'photo':'standard',intensity:number(data.intensity??1,1.5),autoplay:data.autoplay!==false,
     model:model(data.model),copy:text(data.copy,220),options,
     photo:Math.floor(number(data.photo,7)),rank:Math.floor(number(data.rank??100,999)),
