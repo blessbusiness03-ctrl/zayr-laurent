@@ -88,3 +88,49 @@ CREATE TABLE IF NOT EXISTS product_reviews (
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (product_id, order_id)
 );
+
+CREATE TABLE IF NOT EXISTS storefront_profile (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  profile jsonb NOT NULL DEFAULT '{}'::jsonb
+);
+
+-- Only remember URLs that were actually public. Resolving via id prevents chains.
+CREATE TABLE IF NOT EXISTS product_slug_history(
+  slug text PRIMARY KEY,
+  product_id text NOT NULL REFERENCES products(id) ON DELETE CASCADE
+);
+CREATE OR REPLACE FUNCTION remember_product_slug() RETURNS trigger AS $$
+BEGIN
+  IF EXISTS(SELECT 1 FROM product_slug_history WHERE slug=NEW.slug AND product_id<>NEW.id) THEN
+    RAISE EXCEPTION 'This address belongs to another design' USING ERRCODE='23505';
+  END IF;
+  IF TG_OP='UPDATE' AND OLD.status='active' AND OLD.slug<>NEW.slug THEN
+    INSERT INTO product_slug_history(slug,product_id) VALUES(OLD.slug,OLD.id) ON CONFLICT DO NOTHING;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS product_slug_change ON products;
+CREATE TRIGGER product_slug_change BEFORE INSERT OR UPDATE OF slug ON products
+FOR EACH ROW EXECUTE FUNCTION remember_product_slug();
+
+CREATE TABLE IF NOT EXISTS catalogue_revisions (
+  revision bigserial PRIMARY KEY, product_id text NOT NULL, payload jsonb NOT NULL,
+  state text NOT NULL, actor text NOT NULL DEFAULT 'store-owner', action text NOT NULL,
+  recorded_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS revision_product_idx ON catalogue_revisions(product_id,revision DESC);
+CREATE TABLE IF NOT EXISTS guide_versions (
+  slug text NOT NULL, title text NOT NULL, payload jsonb NOT NULL, published boolean NOT NULL DEFAULT false,
+  updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(slug,published)
+);
+CREATE TABLE IF NOT EXISTS media_vault (
+ id text PRIMARY KEY, mime text NOT NULL, content bytea NOT NULL, created_at timestamptz DEFAULT now()
+);
+ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS response text NOT NULL DEFAULT '';
+ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS media text NOT NULL DEFAULT '';
+ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS permission boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS review_feedback(
+ review_id text REFERENCES product_reviews(id) ON DELETE CASCADE, voter text NOT NULL,
+ action text NOT NULL CHECK(action IN ('helpful','report')), PRIMARY KEY(review_id,voter,action)
+);

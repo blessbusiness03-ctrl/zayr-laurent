@@ -71,3 +71,26 @@ export function enquiryFromRow(r) {
 
 // LIKE search mein % aur _ ko normal akshar maano
 export const likeTerm = q => `%${String(q).toLowerCase().replace(/[\\%_]/g, '\\$&')}%`;
+
+// Public presentation only. Do not mutate the owner's source record.
+export function publicProduct(row){
+ const p=productFromRow(row);
+ const d=p.details;
+ const suspect=/aeterna luscinia|\b(?:pure gold|real gold|certified diamonds?|bis hallmarked|since 2001|hypoallergenic|skin.friendly|waterproof|handmade|nickel.free|anti.tarnish)\b/i;
+ if(!d.verifiedFacts){
+   if(suspect.test(p.description)){
+     const copy={
+      'golden-royale-2-piece-bracelet-set':'Wear the two gold-tone bracelets together or one on each wrist. Compare the bead detail and fastening in the original photos. Share your wrist measurement if you need a different fit.',
+      'crimson-royale-8-piece-collection':'Pair the red and clear floral bracelets with the matching earrings, or wear the slim strands separately. Check the original photographs for the colour and spacing of the beads.'
+     };
+     p.description=copy[p.slug]||[p.name,d.setIncludes,d.size].filter(Boolean).join(' · ');
+   }
+   for(const key of ['seoTitle','seoDescription','tag','purity'])if(suspect.test(p[key]))p[key]='';
+   p.weight='';
+   p.details={...d};
+   if(suspect.test(d.care))p.details.care='Store pieces separately and wipe gently with a soft, dry cloth.';
+   for(const key of ['antiTarnish','nickelFree','hypoallergenic','waterproof','skinFriendly','handmade'])delete p.details[key];
+ }
+ if(!d.verifiedMrp)p.mrp=null;
+ return p;
+}

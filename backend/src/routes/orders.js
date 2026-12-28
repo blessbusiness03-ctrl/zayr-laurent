@@ -158,9 +158,10 @@ router.post('/:id/upi-reference', ah(async (req, res) => {
 }));
 
 // GET /api/orders/:id?phone=98xxxxxxxx — order track (phone match hona zaroori)
-router.get('/:id', ah(async (req, res) => {
+const track = ah(async (req, res) => {
+  res.set('Cache-Control','no-store');
   const id = String(req.params.id).trim().toUpperCase();
-  const phone = normalizePhone(req.query.phone);
+  const phone = normalizePhone(req.method==='POST'?req.body?.phone:req.query.phone);
   const { rows } = await query('SELECT * FROM orders WHERE id = $1', [id]);
   const order = rows[0] && orderFromRow(rows[0]);
 
@@ -168,6 +169,8 @@ router.get('/:id', ah(async (req, res) => {
     return res.status(404).json({ error: 'We could not find an order with this Order ID and mobile number.' });
   }
   res.json(publicOrder(order));
-}));
+});
+router.post('/:id/track',track);
+router.get('/:id',track);
 
 export default router;

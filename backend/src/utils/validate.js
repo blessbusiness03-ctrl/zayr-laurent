@@ -78,13 +78,13 @@ function cleanImages(list, errors, max = MAX_IMAGES) {
   if (!Array.isArray(list)) { errors.push('The image list is invalid.'); return []; }
   const imgs = [...new Set(list.map(str).filter(Boolean))];
   if (imgs.length > max) errors.push(`Up to ${max} photos are allowed.`);
-  if (imgs.some(u => !IMAGE_RE.test(u))) errors.push('Photo links must start with https://');
+  if (imgs.some(u => !IMAGE_RE.test(u) && !/^\/api\/media\/[a-f0-9-]+$/.test(u))) errors.push('Photo links must start with https://');
   return imgs.slice(0, max);
 }
 
 // ---------- Jewellery details (artificial ke liye) ----------
 export const JEWELLERY_TYPES = ['artificial', 'fine'];
-const DETAIL_TEXT = { baseMetal: 60, plating: 60, size: 80, family: 80, dimensions: 120, video: 500, closure: 60, setIncludes: 160, warranty: 100, care: 1500 };
+const DETAIL_TEXT = { imageAlt:160, brand:80, collection:100, adjustableRange:80, shortDescription:300, tags:240, keywords:240, shipping:300, returns:300, googleCategory:120, baseMetal: 60, plating: 60, size: 80, family: 80, dimensions: 120, video: 500, closure: 60, setIncludes: 160, warranty: 100, care: 1500 };
 const DETAIL_LIST = { stones: 12, colours: 12, occasions: 8 };
 const DETAIL_FLAGS = ['antiTarnish', 'nickelFree', 'hypoallergenic', 'adjustable', 'waterResistant'];
 
@@ -93,6 +93,8 @@ function cleanDetails(d, errors) {
   if (d === undefined || d === null) return {};
   if (typeof d !== 'object' || Array.isArray(d)) { errors.push('Jewellery details are in an invalid format.'); return {}; }
   const out = {};
+  for(const key of ['verifiedFacts','verifiedMrp','verifiedBrand','feedEligible','gift','customisable'])if(d[key]===true)out[key]=true;
+  if(Array.isArray(d.alts))out.alts=d.alts.slice(0,8).map(x=>str(x).slice(0,160));
   if (d.hero) out.hero = cleanHero(d.hero, errors);
   for (const [k, max] of Object.entries(DETAIL_TEXT)) {
     const v = str(d[k]);

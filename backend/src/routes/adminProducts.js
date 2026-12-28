@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { query } from '../db.js';
+import { query, tx } from '../db.js';
 import { productFromRow, likeTerm } from '../models.js';
 import { validateProduct, validateProductPatch } from '../utils/validate.js';
 import { slugify, uniqueSlug } from '../utils/slug.js';
@@ -66,53 +66,118 @@ router.get('/', ah(async (req, res) => {
   res.json(rows.map(productFromRow));
 }));
 
-// GET /api/admin/products/:id
-router.get('/:id', ah(async (req, res) => {
-  res.json(await getProduct(req.params.id));
+// Owner-only private revisions. No field of the submitted draft reaches products until approval.
+const latest="SELECT DISTINCT ON (product_id) * FROM catalogue_revisions ORDER BY product_id,revision DESC";
+async function current(db,id){
+  return (await db.query('SELECT * FROM catalogue_revisions WHERE product_id=$1 ORDER BY revision DESC LIMIT 1',[id])).rows[0];
+}
+async function record(db,id,payload,state,action){
+  return (await db.query('INSERT INTO catalogue_revisions(product_id,payload,state,action) VALUES($1,$2,$3,$4) RETURNING *',[id,JSON.stringify(payload),state,action])).rows[0];
+}
+function issues(p){
+  const missing=validateProduct({...p,status:'active'}).errors;
+  if(p.images?.some(u=>{try{return !['https:'].includes(new URL(u,'https://www.zayrlaurent.in').protocol);}catch{return true;}}))missing.push('Correct the image URL.');
+  if(!p.material?.trim())missing.push('Add the material.');
+  if(!p.description?.trim())missing.push('Add a product description.');
+  if(!p.details?.setIncludes?.trim())missing.push('Confirm package contents.');
+  if(!p.details?.verifiedFacts)missing.push('Verify product facts, claims and photos.');
+  if(p.mrp&&!p.details?.verifiedMrp)missing.push('Verify the reference price or remove it.');
+  if(/aeterna luscinia/i.test([p.name,p.description,p.seoTitle,p.seoDescription].join(' '))&&!p.details?.collection)missing.push('Correct the maker or explain the collection relationship.');
+  if(/\b(?:bis hallmarked|pure gold|certified diamonds?|since 2001)\b/i.test([p.name,p.description,p.seoTitle,p.seoDescription].join(' ')))missing.push('Remove fine jewellery or historical claims.');
+  if(p.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug))missing.push('Use a valid product address.');
+  return missing;
+}
+function draft(row){return {...row.payload,id:row.product_id,status:'draft',revision:row.revision,state:row.state};}
+async function stage(db,id,body,action='save'){
+  const {value}=validateProduct({...body,status:'draft'});
+  const payload={...value,price:Number.isFinite(value.price)?value.price:null,stock:Number.isFinite(value.stock)?value.stock:null};
+  if(!payload.slug)payload.slug=slugify(payload.name);
+  if(!payload.name && !payload.images.length)throw new HttpError(400,'Add a working name or an image.');
+  if(value.images.some(url=>!/^https:\/\/[^\s"<>]+$|^\/api\/media\/[a-f0-9-]+$/.test(url)))throw new HttpError(400,'Invalid image address.');
+  return record(db,id,payload,issues(payload).length?'needs-details':'ready-for-review',action);
+}
+async function lock(db,id){
+  await db.query('SELECT pg_advisory_xact_lock(hashtext($1))',[id]);
+}
+router.get('/workflow/history',ah(async(req,res)=>{
+  const rows=(await query(latest)).rows;
+  const history=(await query('SELECT revision,product_id,actor,state,action,recorded_at FROM catalogue_revisions ORDER BY revision DESC LIMIT 200')).rows;
+  res.json({entries:rows.map(r=>({...draft(r),issues:issues(r.payload)})),history});
 }));
-
-// POST /api/admin/products — naya product
-router.post('/', ah(async (req, res) => {
-  const { errors, value } = validateProduct(req.body);
-  if (errors.length) throw new HttpError(400, errors[0], errors);
-  const data = await prepare(value);
-
-  const placeholders = COLS.map((_, i) => `$${i + 2}`).join(', ');
-  const { rows } = await query(
-    `INSERT INTO products (id, ${COLS.join(', ')}) VALUES ($1, ${placeholders}) RETURNING *`,
-    [newProductId(), ...colValues(data)]
-  );
-  res.status(201).json(productFromRow(rows[0]));
+router.get('/:id',ah(async(req,res)=>{
+  const rev=await current({query},req.params.id);
+  res.json(rev&&!['published','unpublished'].includes(rev.state)?draft(rev):await getProduct(req.params.id));
 }));
-
-// PUT /api/admin/products/:id — poora product update
-router.put('/:id', ah(async (req, res) => {
-  await getProduct(req.params.id); // 404 agar nahi hai
-  const { errors, value } = validateProduct(req.body);
-  if (errors.length) throw new HttpError(400, errors[0], errors);
-  const data = await prepare(value, req.params.id);
-
-  const sets = COLS.map((c, i) => `${c} = $${i + 2}`).join(', ');
-  const { rows } = await query(
-    `UPDATE products SET ${sets}, updated_at = now() WHERE id = $1 RETURNING *`,
-    [req.params.id, ...colValues(data)]
-  );
-  res.json(productFromRow(rows[0]));
+router.post('/',ah(async(req,res)=>{
+  const id=newProductId();
+  const row=await tx(db=>stage(db,id,req.body,'create'));
+  res.status(201).json(draft(row));
 }));
-
-// PATCH /api/admin/products/:id — list page se jaldi badlaav (price, stock, status, featured)
-router.patch('/:id', ah(async (req, res) => {
-  const current = await getProduct(req.params.id);
-  const { errors, value } = validateProductPatch(req.body, current);
-  if (errors.length) throw new HttpError(400, errors[0], errors);
-
-  const keys = Object.keys(value); // sirf price, mrp, stock, status, featured ho sakte hain
-  const sets = keys.map((k, i) => `${k} = $${i + 2}`).join(', ');
-  const { rows } = await query(
-    `UPDATE products SET ${sets}, updated_at = now() WHERE id = $1 RETURNING *`,
-    [req.params.id, ...keys.map(k => value[k])]
-  );
-  res.json(productFromRow(rows[0]));
+router.put('/:id',ah(async(req,res)=>{
+  const id=req.params.id;
+  res.json(draft(await tx(async db=>{
+    await lock(db,id);
+    const prev=await current(db,id);
+    if(!prev&&!(await db.query('SELECT id FROM products WHERE id=$1',[id])).rowCount)throw new HttpError(404,'Product not found.');
+    if(req.body.revision && prev && String(prev.revision)!==String(req.body.revision))throw new HttpError(409,'Reload the latest revision before editing.');
+    return stage(db,id,req.body);
+  })));
+}));
+router.patch('/:id',ah(async(req,res)=>{
+  const id=req.params.id;
+  const result=await tx(async db=>{
+    await lock(db,id);
+    const rev=await current(db,id);
+    const row=(await db.query('SELECT * FROM products WHERE id=$1 FOR UPDATE',[id])).rows[0];
+    if(!row)throw new HttpError(404,'Product not found.');
+    const item=productFromRow(row);
+    if(req.body.status==='active')throw new HttpError(409,'Use the approvals screen to review and publish.');
+    if(req.body.status==='draft'){
+      await db.query("UPDATE products SET status='draft',updated_at=now() WHERE id=$1",[id]);
+      await record(db,id,item,'unpublished','unpublish');
+      return {...item,status:'draft'};
+    }
+    const {errors,value}=validateProductPatch(req.body,item);
+    if(errors.length)throw new HttpError(400,errors[0]);
+    const source=rev&&['needs-details','ready-for-review'].includes(rev.state)?rev.payload:item;
+    await stage(db,id,{...source,...value},'quick edit');
+    return {...item,pending:true};
+  });
+  res.json(result);
+}));
+router.post('/:id/decision',ah(async(req,res)=>{
+  const {revision,action,target}=req.body;
+  const id=req.params.id;
+  const result=await tx(async db=>{
+    await lock(db,id);
+    const prev=await current(db,id);
+    if(!prev||String(prev.revision)!==String(revision))throw new HttpError(409,'Already changed. Refresh the review.');
+    if(action==='restore'){
+      const row=(await db.query('SELECT payload FROM catalogue_revisions WHERE product_id=$1 AND revision=$2',[id,target||revision])).rows[0];
+      if(!row)throw new HttpError(404,'No such version.');
+      return stage(db,id,row.payload,'restore');
+    }
+    if(!['needs-details','ready-for-review'].includes(prev.state))throw new HttpError(409,'Restore this version before editing.');
+    if(action==='reject')return record(db,id,prev.payload,'rejected','reject');
+    if(action!=='approve-publish')throw new HttpError(400,'Choose an owner action.');
+    const errors=issues(prev.payload);
+    if(errors.length)throw new HttpError(400,errors.join(' '));
+    const p=validateProduct({...prev.payload,status:'active'}).value;
+    const old=(await db.query('SELECT * FROM products WHERE id=$1 FOR UPDATE',[id])).rows[0];
+    if(old)await record(db,id,productFromRow(old),'archived','before replacement');
+    if(!(await db.query('SELECT id FROM categories WHERE id=$1',[p.category])).rowCount)throw new HttpError(400,'Unknown category.');
+    if(!p.slug||['categories','reviews'].includes(p.slug)||(await db.query('SELECT id FROM products WHERE (slug=$1 OR id=$1) AND id<>$2',[p.slug,id])).rowCount)throw new HttpError(409,'Use a unique product URL.');
+    const references=[...p.images,p.details?.hero?.model,...(p.details?.hero?.options||[]).map(x=>x.model)].filter(u=>u?.startsWith('/api/media/'));
+    for(const url of references){
+      const file=(await db.query('SELECT mime FROM media_vault WHERE id=$1',[url.slice(11)])).rows[0];
+      if(!file||!file.mime.startsWith(p.images.includes(url)?'image/':'model/'))throw new HttpError(400,'A private file is missing or has the wrong format.');
+    }
+    await record(db,id,p,'approved','approve');
+    const fields=COLS.map((_,i)=>'$'+(i+2)).join(',');
+    await db.query('INSERT INTO products (id,'+COLS.join(',')+') VALUES ($1,'+fields+') ON CONFLICT(id) DO UPDATE SET '+COLS.map(c=>c+'=EXCLUDED.'+c).join(',')+', updated_at=now()',[id,...colValues(p)]);
+    return record(db,id,p,'published','publish');
+  });
+  res.json(draft(result));
 }));
 
 // POST /api/admin/products/:id/duplicate — copy banakar Draft mein rakhta hai

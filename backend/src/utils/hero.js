@@ -17,6 +17,7 @@ export function cleanHero(data,errors) {
   function text(v,n){return typeof v==='string'?v.trim().slice(0,n):'';}
   function number(v,max){return Math.min(max,Math.max(0,Number(v)||0));}
   function model(url){
+    if(typeof url==='string' && /^\/api\/media\/[a-f0-9-]+$/.test(url))return url;
     if(!url)return '';
     if(typeof url==='string' && /^https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/raw\/upload\/[a-zA-Z0-9_./-]+\.gl(tf|b)$/i.test(url))return url;
     errors.push('Use a model uploaded through the hero editor.');
@@ -27,6 +28,7 @@ export function cleanHero(data,errors) {
     sku:text(o?.sku,40).toUpperCase(),photo:Math.floor(number(o?.photo,7)),model:model(o?.model)
   })).filter(o=>o.label):[];
   return {
+    cta:text(data.cta,60),destination:['details','quote','customise'].includes(data.destination)?data.destination:'customise',mobile:data.mobile==='photo'?'photo':'standard',intensity:number(data.intensity??1,1.5),autoplay:data.autoplay!==false,
     model:model(data.model),copy:text(data.copy,220),options,
     photo:Math.floor(number(data.photo,7)),rank:Math.floor(number(data.rank??100,999)),
     speed:number(data.speed??1,2),animate:data.animate!==false,
