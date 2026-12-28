@@ -3,6 +3,8 @@ import {Link} from 'react-router-dom';
 import {useFetch} from '../hooks/useFetch.js';
 import {api} from '../api/client.js';
 import viewerModel from '../../preview-assets/bracelet.glb?url';
+import earringsModel from '../../preview-assets/earrings.glb?url';
+import banglesModel from '../../preview-assets/bangles.glb?url';
 import setModel from '../../preview-assets/crimson-study.glb?url';
 import SignatureViewer from './SignatureViewer.jsx';
 import CustomisePiece from './CustomisePiece.jsx';
@@ -11,7 +13,8 @@ import '../styles/signature.css';
 
 const gems={'Crimson Red':'#bd0624','Champagne Gold':'#e6a050','Rose Pink':'#ea7198','Crystal Clear':'#f9fbff','Emerald Green':'#04885a','Sapphire Blue':'#295ada'};
 const metals={Silver:'#faf6f1',Gold:'#ffca61','Rose Gold':'#ffa288'};
-const summary=d=>[d.crystal,d.finish,d.size+' cm'].join(' / ');
+const models={Bracelet:viewerModel,Earrings:earringsModel,Bangles:banglesModel};
+const summary=d=>[d.piece,d.crystal,d.finish,d.size&&d.size+' cm wrist',d.diameter&&d.diameter+' mm inner diameter'].filter(Boolean).join(' / ');
 function useRotation(){
  const [pause,toggle]=useState(()=>matchMedia('(prefers-reduced-motion:reduce)').matches);
  useEffect(()=>{
@@ -34,7 +37,7 @@ export function ProductViews({p,children}){
  {mode==='Video'?<video controls playsInline src={p.details.video} width="100%"/>:mode==='Original photos'?children:
  <div className="crystal-area"><SignatureViewer product={p} photo={p.image} model={model} motion={h.animate!==false} paused={pause} speed={h.speed??1}/>
  {h.animate!==false&&button}<p>3D visualisation &middot; Check original photos for details.</p></div>}
- {model&&p.sku==='AL-CR-008'&&<Link className="text-link" to="/custom-jewellery#studio">Personalise a crystal bracelet</Link>}
+ {model&&p.sku==='AL-CR-008'&&<Link className="text-link" to="/custom-jewellery#studio">Design your jewellery</Link>}
  </>;
 }
 export default function CrystalStudio(){
@@ -43,19 +46,34 @@ export default function CrystalStudio(){
  const h=p?.details?.hero||{};
  const crystal=h.crystals||Object.keys(gems),finish=h.finishes||Object.keys(metals);
  const min=h.minSize??12,max=h.maxSize??24;
- if(products.error)return <button onClick={products.reload}>Retry bracelet studio</button>;
+ if(products.error)return <button onClick={products.reload}>Retry jewellery studio</button>;
  if(!p||h.enable3D===false||!crystal.length||!finish.length||min>max)return null;
  return <Workshop {...{p,crystal,finish,min,max,h}}/>;
 }
 function Workshop({p,crystal,finish,min,max,h}){
- const [design,change]=useState({id:p.id,crystal:crystal[0],finish:finish[0],size:Math.min(max,Math.max(min,16))});
+ const [design,change]=useState({id:p.id,piece:'Bracelet',crystal:crystal[0],finish:finish[0],size:Math.min(max,Math.max(min,16))});
+ const {piece}=design;
+ const bangle=piece==='Bangles';
+ const wrist=piece==='Bracelet';
  const [pause,button]=useRotation();
  const [photo,switchPhoto]=useState(false),[ready,setReady]=useState(false);
  const [message,say]=useState(''),[editing,edit]=useState(-1),[request,ask]=useState(false);
  const capture=useRef(null),container=useRef(null);
  const key='zl-studio.1.'+p.id;
+ function acceptable(d){
+   if(!d||d.id!==p.id||!finish.includes(d.finish))return false;
+   if(d.piece==='Bangles')return d.diameter===undefined||(Number.isFinite(d.diameter)&&d.diameter>0&&d.diameter<1000);
+   return crystal.includes(d.crystal)&&(d.piece==='Earrings'||(d.piece==='Bracelet'&&d.size>=min&&d.size<=max&&Number.isInteger(d.size*2)));
+ }
+ function selectPiece(next){
+   if(next===piece)return;
+   const item={id:p.id,piece:next,finish:design.finish};
+   if(next!=='Bangles')item.crystal=design.crystal||crystal[0];
+   if(next==='Bracelet')item.size=Math.min(max,Math.max(min,16));
+   change(item);switchPhoto(false);setReady(false);edit(-1);ask(false);say('');
+ }
  const [saved,save]=useState(()=>{
-   try{return JSON.parse(localStorage.getItem(key)||'[]').filter(d=>d.id===p.id&&crystal.includes(d.crystal)&&finish.includes(d.finish)&&d.size>=min&&d.size<=max&&d.image?.startsWith('data:image/jpeg;base64,')).slice(0,3)}
+   try{return JSON.parse(localStorage.getItem(key)||'[]').map(d=>({piece:'Bracelet',...d})).filter(d=>acceptable(d)&&d.image?.startsWith('data:image/jpeg;base64,')).slice(0,3)}
    catch{return []}
  });
  useEffect(()=>{if(location.hash==='#studio')container.current.scrollIntoView({block:'start'});else if(location.hash==='#quote-form')document.getElementById('quote-form')?.scrollIntoView()},[]);
@@ -71,31 +89,37 @@ function Workshop({p,crystal,finish,min,max,h}){
    next[editing<0?next.length:editing]={...design,image};
    persist(next);
  }
- const valid=design.size>=min&&design.size<=max&&Number.isInteger(design.size*2);
+ const valid=acceptable(design);
  function download(image){
    if(!image)return;
    const link=document.createElement('a');link.download='Zayr-Laurent-design.jpg';link.href=image;link.click();
  }
  return <section ref={container} id="studio" className="workshop">
-   <div className="crystal-area" style={colours({details:{colours:[design.crystal]}})}>
-    <small>CRIMSON ROYALE / AL-CR-008</small>
-    <SignatureViewer key={String(photo)} product={p} photo={p.image} model={photo?null:viewerModel}
+   <div className="piece-picker" role="group" aria-label="Jewellery type">
+     {Object.keys(models).map(name=><button type="button" key={name} aria-pressed={piece===name} onClick={()=>selectPiece(name)}>{name}</button>)}
+   </div>
+   <div className="crystal-area" style={colours({details:{colours:[design.crystal||design.finish]}})}>
+    <small>{bangle?'CUSTOM DESIGN / PLAIN BANGLES':'CRIMSON ROYALE / AL-CR-008'}</small>
+    <SignatureViewer key={piece+photo} product={{...p,name:bangle?'Plain bangles':p.name+' / '+piece,details:{...p.details,setIncludes:bangle?'Pair of plain bangles':piece==='Earrings'?'Pair of crystal earrings':'Crystal bracelet'},material:design.finish+' finish'}} photo={bangle?null:p.image} model={photo?null:models[piece]}
        motion={h.animate!==false} speed={h.speed??1} paused={pause} capture={capture} onReady={setReady}
        gem={gems[design.crystal]} metal={metals[design.finish]}/>
     {!photo&&h.animate!==false&&button}
-    <button onClick={()=>switchPhoto(!photo)}>{photo?'Back to 3D':'Original photo'}</button>
-    <p>{photo?'Original set \u00b7 Custom options are not shown.':'Approximate 3D bracelet \u00b7 Drag to rotate. Wrist size is for your quote only.'}</p>
+    {!bangle&&<button onClick={()=>switchPhoto(!photo)}>{photo?'Back to 3D':'Original photo'}</button>}
+    <p>{photo?'Original set. Custom options are not shown.':'Approximate 3D '+piece.toLowerCase()+' preview. Drag to rotate.'}</p>
    </div>
    <div className="work-options">
-    <h2>Design your bracelet</h2>
-    {Object.entries({crystal,finish}).map(([field,list])=><fieldset key={field}>
+    <h2>Design your {piece.toLowerCase()}</h2>
+    {Object.entries(bangle?{finish}:{crystal,finish}).map(([field,list])=><fieldset key={field}>
       <legend>{field==='crystal'?'Crystal':'Metal finish'} &middot; {design[field]}</legend>
       {list.map(label=><button key={label} title={label} aria-label={label} aria-pressed={design[field]===label} style={{'--stone':(field==='crystal'?gems:metals)[label]}} onClick={()=>{switchPhoto(false);update({[field]:label})}}/>)}
     </fieldset>)}
-    <label>Wrist size (cm) <input aria-label="Wrist size in centimetres" type="number" min={min} max={max} step=".5" value={design.size} onChange={e=>update({size:e.target.value===''?'':Number(e.target.value)})}/></label>
+    {wrist&&<><label>Wrist size (cm) <input aria-label="Wrist size in centimetres" type="number" min={min} max={max} step=".5" value={design.size} onChange={e=>update({size:e.target.value===''?'':Number(e.target.value)})}/></label>
     <input aria-label="Wrist size slider" type="range" min={min} max={max} step=".5" value={design.size||min} onChange={e=>update({size:Number(e.target.value)})}/>
-    <Link to="/size-guide">How to measure your wrist</Link>
-    <p>{valid?(h.customFee==null?'Custom price confirmed by quote.':'Customisation fee INR '+h.customFee+' \u00b7 Final price by quote.'):'Choose '+min+' to '+max+' cm in half-centimetre steps.'}</p>
+    <Link to="/size-guide">How to measure your wrist</Link></>}
+    {bangle&&<><label>Inner diameter (mm, optional) <input type="number" step="any" value={design.diameter??''} onChange={e=>update({diameter:e.target.value===''?undefined:Number(e.target.value)})}/></label>
+      <p>Measure straight across the inside of a bangle that fits, through the centre. Leave blank if unsure.</p></>}
+    {piece==='Earrings'&&<p>Matching pair with crystal drops. Add any length or hook preferences to your quote.</p>}
+    <p>{valid?(!wrist||h.customFee==null?'Custom price confirmed by quote.':'Customisation fee INR '+h.customFee+' \u00b7 Final price by quote.'):bangle?'Enter a positive diameter in millimetres.':'Choose '+min+' to '+max+' cm in half-centimetre steps.'}</p>
     <button disabled={!valid||!ready||photo||(editing<0&&saved.length===3)} onClick={store}>{editing>=0?'Update design':'Save my design'}</button>
     <button disabled={!ready||photo} onClick={()=>download(capture.current?.())}>Download image</button>
     <button disabled={!valid} className="primary-quote" onClick={()=>ask(true)}>Request custom quote</button>

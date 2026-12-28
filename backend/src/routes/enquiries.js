@@ -19,7 +19,7 @@ router.post('/', ah(async (req, res) => {
     const summary=quote(rows[0],d);
     if(!summary)throw new HttpError(400,'These options are unavailable. Refresh the studio.');
     value.message=summary+'\n'+value.message;
-    value.interest='3D bracelet quote';
+    value.interest='3D '+(d.piece||'Bracelet').toLowerCase()+' quote';
   }
   await query(
     'INSERT INTO enquiries (id, name, phone, interest, message) VALUES ($1,$2,$3,$4,$5)',

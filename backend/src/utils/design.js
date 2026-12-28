@@ -14,8 +14,29 @@ export function options(input={}){
 }
 export function quote(product,design){
  const h=options(product?.details?.hero);
- if(!product || product.sku!=='AL-CR-008'||!h.enable3D||!h.crystals.includes(design.crystal)||
-    !h.finishes.includes(design.finish)||typeof design.size!=='number'||!Number.isInteger(design.size*2)||
-    design.size<h.minSize||design.size>h.maxSize||Object.keys(design).some(k=>!['id','crystal','finish','size'].includes(k)))return null;
- return [product.sku,design.crystal,design.finish,design.size+' cm wrist',h.customFee===null?'Price on request':'Customisation fee INR '+h.customFee].join(' | ');
+ if(!product||product.sku!=='AL-CR-008'||!h.enable3D||!design||!h.finishes.includes(design.finish))return null;
+ const piece=design.piece===undefined?'Bracelet':design.piece;
+ if(!['Bracelet','Earrings','Bangles'].includes(piece))return null;
+ const allowed=['id','piece','finish'];
+ const parts=[piece==='Bangles'?'Custom plain bangles (pair)':product.sku+' / '+piece,design.finish];
+ if(piece!=='Bangles'){
+   allowed.push('crystal');
+   if(!h.crystals.includes(design.crystal))return null;
+   parts.push(design.crystal);
+ }
+ if(piece==='Bracelet'){
+   allowed.push('size');
+   if(typeof design.size!=='number'||!Number.isInteger(design.size*2)||design.size<h.minSize||design.size>h.maxSize)return null;
+   parts.push(design.size+' cm wrist');
+ }
+ if(piece==='Bangles'){
+   allowed.push('diameter');
+   if(design.diameter!==undefined){
+     if(typeof design.diameter!=='number'||!Number.isFinite(design.diameter)||design.diameter<=0||design.diameter>=1000)return null;
+     parts.push(design.diameter+' mm inner diameter');
+   }
+ }
+ if(Object.keys(design).some(key=>!allowed.includes(key)))return null;
+ parts.push(piece!=='Bracelet'||h.customFee===null?'Price on request':'Customisation fee INR '+h.customFee);
+ return parts.join(' | ');
 }

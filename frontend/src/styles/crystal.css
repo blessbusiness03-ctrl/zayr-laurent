@@ -74,3 +74,9 @@ body:has(.sig-full) .header{visibility:hidden}
 .signature .sig-nav{max-width:94%;justify-content:center}
 @media(max-width:480px){.signature .sig-nav{gap:6px}.signature .sig-nav button{padding-inline:9px}.signature .sig-progress{width:44px}}
 .crystal-view .sig-photo{touch-action:pan-y pinch-zoom}
+
+.piece-picker{grid-column:1/-1;display:flex;justify-self:center;max-width:100%;padding:4px;gap:3px;background:#fffaf5;border:1px solid #e1c7b1;border-radius:32px}
+.piece-picker button{flex:1;background:transparent;color:#55172b;border:none;cursor:pointer;padding:11px clamp(10px,3vw,38px);border-radius:28px;font:500 clamp(.74rem,2vw,.92rem) Poppins,Arial,sans-serif}
+.piece-picker button[aria-pressed=true]{background:linear-gradient(110deg,#300b1c,#7e1f3c);color:#fff4da}
+.piece-picker button:focus-visible{outline:2px solid #a35f24;outline-offset:2px}
+@media(max-width:380px){.piece-picker button{padding-inline:7px}}

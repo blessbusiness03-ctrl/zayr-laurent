@@ -30,7 +30,7 @@ export default function CustomisePiece({ product, design, onRemove, configuratio
       await api.sendEnquiry({
         design:configuration, name: fields.get('name'), phone: fields.get('phone'), interest: 'Jewellery customisation',
         message: [
-          product ? product.name + ' (ID ' + product.id + ')' : design ? 'Bracelet preview: ' + design : 'Original design',
+          product ? product.name + ' (ID ' + product.id + ')' : design ? 'Design preview: ' + design : 'Original design',
           note.trim(),
           fields.get('budget') && 'Budget: INR ' + fields.get('budget'),
           fields.get('reference') && 'Reference: ' + fields.get('reference')
@@ -43,10 +43,10 @@ export default function CustomisePiece({ product, design, onRemove, configuratio
   const content = <>
     {sent ? <p role="status">Request received{product && <span> for {product.name}</span>}. We’ll contact you to confirm what’s possible, the price and delivery time before you order.</p> :
       <form onSubmit={submit}>
-        {design && <p className="design-selection">Bracelet &middot; {design} <button type="button" onClick={onRemove}>Remove</button></p>}
-        <label>{design ? 'Size and extra details (optional)' : 'Your customisation request'}
+        {design && <p className="design-selection">{configuration?'Design':'Bracelet'} &middot; {design} <button type="button" onClick={onRemove}>Remove</button></p>}
+        <label>{design ? 'Extra details (optional)' : 'Your customisation request'}
           <textarea className="input" rows="3" maxLength={420} value={note}
-            placeholder={design ? 'My wrist measures 16 cm.' : 'Could you make green bracelets for a 6-inch wrist?'}
+            placeholder={configuration ? 'Any additional preferences?' : design ? 'My wrist measures 16 cm.' : 'Could you make green bracelets for a 6-inch wrist?'}
             onChange={e => setNote(e.target.value)} required={!design} />
         </label>
         <div className="form-grid">

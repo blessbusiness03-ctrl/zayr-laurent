@@ -102,7 +102,25 @@ function earring(x,y,z){
   add(new T.TubeGeometry(new T.CatmullRomCurve3(hook),40,1.2,8),silver,0,0,0,1);
 }
 const solo=process.argv.includes('--bracelet');
-if(solo) bracelet(0,0,0,true,null,-1);
+const earrings=process.argv.includes('--earrings');
+const bangles=process.argv.includes('--bangles');
+if(earrings){
+  earring(-98,0,0);
+  earring(98,0,0);
+}else if(bangles){
+  // Two solid, parallel bands with rounded edges and a fine raised border.
+  const tilt=1.02, roll=-.26;
+  const band=new T.TorusGeometry(100,5.2,22,128);
+  const edge=new T.TorusGeometry(103.6,.78,8,128);
+  function ring(g,offset,depth){
+    const dy=-Math.sin(tilt)*offset;
+    add(g,silver,-dy*Math.sin(roll),dy*Math.cos(roll),offset*Math.cos(tilt),1,1,depth,tilt,0,roll);
+  }
+  for(const offset of [-17,17]){
+    ring(band,offset,1.42);
+    for(const side of [-1,1])ring(edge,offset+side*5,1);
+  }
+}else if(solo) bracelet(0,0,0,true,null,-1);
 else {
 bracelet(-137,195,-18,true,null,-1);
 bracelet(125,184,-18,true,null,1);
@@ -120,5 +138,5 @@ for(const {g,m,matrices} of groups.values()){
 }
 const glb=await new GLTFExporter().parseAsync(scene,{binary:true});
 mkdirSync('preview-assets',{recursive:true});
-writeFileSync(solo?'preview-assets/bracelet.glb':'preview-assets/crimson-study.glb',Buffer.from(glb));
+writeFileSync(earrings?'preview-assets/earrings.glb':bangles?'preview-assets/bangles.glb':solo?'preview-assets/bracelet.glb':'preview-assets/crimson-study.glb',Buffer.from(glb));
 console.log(glb.byteLength,'bytes');

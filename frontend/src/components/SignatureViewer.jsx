@@ -57,12 +57,12 @@ export default function SignatureViewer({product,model,photo,poster,paused,motio
        const [x,y]=origin.current;origin.current=null;
        if(!ready&&!full&&Math.abs(e.clientX-x)>50&&Math.abs(e.clientX-x)>Math.abs(e.clientY-y))change(e.clientX<x?1:-1)
      }}>
-     {!ready&&<ProductImage className="sig-photo" src={model && poster && status!=='failed'?poster:photo} width={1000} priority alt={model&&poster&&status!=='failed'?'Bracelet visualisation':product.name}/>}
+     {!ready&&photo&&<ProductImage className="sig-photo" src={model && poster && status!=='failed'?poster:photo} width={1000} priority alt={model&&poster&&status!=='failed'?'Bracelet visualisation':product.name}/>}
      {model&&<canvas ref={canvas} tabIndex={ready?0:-1} className="sig-canvas" aria-label={product.name+' 3D view. Drag or use arrow keys to rotate. Plus or minus to zoom. Home to reset.'}/>}
      {ready&&<button type="button" className="sig-hot" aria-label="Show piece details" aria-expanded={detail} onClick={()=>showDetail(!detail)}>i</button>}
      {detail&&ready&&<div className="sig-info">{product.details?.setIncludes||product.name}<br/>{[product.material,product.details?.size].filter(Boolean).join(' / ')}</div>}
    </div>
-   {status==='failed'&&<small role="status">3D unavailable. Showing original photo.</small>}
+   {status==='failed'&&<small role="status">{photo?'3D unavailable. Showing original photo.':'3D unavailable. You can still request a quote.'}</small>}
    {status==='loading'&&<small className="load-3d" role="status">Loading 3D...</small>}
    <div className="sig-tools">
     {ready&&<><button type="button" aria-label="Zoom out" onClick={()=>engine.current.zoom(1.16)}>&minus;</button>
