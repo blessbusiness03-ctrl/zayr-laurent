@@ -1,3 +1,4 @@
+import bracelet from '../../preview-assets/bracelet.glb?url';
 ﻿import {Heart} from './Saved.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -5,20 +6,7 @@ import { rupee } from '../utils/format.js';
 import SignatureViewer from './SignatureViewer.jsx';
 import '../styles/signature.css';
 
-const themes={
-  red:['#912338','#210913','#ffd0cb','#ffc19b',/crimson|ruby|red|burgundy|maroon/],
-  gold:['#995e22','#231306','#ffebbc','#ffdb93',/gold|champagne|amber/],
-  silver:['#354861','#09101d','#cfedff','#bbe2ff',/silver|ice blue|sapphire/],
-  green:['#135343','#041713','#bcecd8','#a3ffd8',/emerald|green|jade/],
-  pink:['#843d59','#210d1b','#ffc7df','#ffabd4',/pink|rose|blush/],
-  plum:['#49235a','#120918','#e7d2f1','#dbadff',/plum|violet|amethyst/]
-};
-function theme(p) {
-  const key=p.details?.hero?.theme;
-  if(Object.hasOwn(themes,key))return key;
-  const text=[p.name,p.details?.colours].join(' ').toLowerCase();
-  return Object.keys(themes).find(name=>themes[name][4].test(text)) || 'plum';
-}
+import {theme,colours,artwork} from '../utils/palette.js';
 function approved(products){
   const live=products.filter(p=>p.status==='active' && p.image);
 
@@ -56,7 +44,7 @@ export default function SignatureHero({ products, study='' }) {
   function change(step){
     if(count<2 || leaving || explore)return;
     function advance(){
-      setIndex((position+step+count)%count);
+      setMode("campaign");setIndex((position+step+count)%count);
       force(false);setPicture(null);setPhotoMode(false);setPanel(false);setVariant(-1);setLeaving(0);
     }
     if(!motion)return advance();
@@ -80,7 +68,9 @@ export default function SignatureHero({ products, study='' }) {
   },[play,position,count,leaving]);
   const title=item?.name.split(/\s+(?=\d+[- ]piece\b)/i);
   const palette=theme(product||{});
-  const [tone,base,accent,rim]=themes[palette];
+  const [mode,setMode]=useState('campaign');
+  const art=!choice && artwork(product);
+  const campaign=mode==='campaign' && art;
   const words=title?.[0].trim().split(/\s+/) || [];
   const split=words.length===2 && words[1]==='Royale';
   const path='/product/'+product?.slug;
@@ -97,7 +87,7 @@ export default function SignatureHero({ products, study='' }) {
     {choice?'Request this design':config.cta||(config.destination==='details'?'View design':'Customise this design')}</Link>;
   return <section ref={root} className={'signature'+(!motion?' no-motion':'')+(!visible||paused?' still':'')}
     onFocus={e=>setFocus(!!e.target.closest('.sig-copy,.sig-stage'))} onBlur={()=>setFocus(false)}
-    data-palette={palette} style={{'--tone':tone,'--base':base,'--accent':accent,'--rim':rim,'--way':leaving || 1}}
+    data-art={campaign || undefined} data-palette={palette} style={{...colours(product),'--way':leaving || 1}}
     onPointerMove={e=>{
       if(!motion||e.pointerType!=='mouse')return;
       const r=root.current.getBoundingClientRect();
@@ -108,12 +98,12 @@ export default function SignatureHero({ products, study='' }) {
         <i key={i} style={{left:(i*37%99)+'%',top:(i*59%98)+'%',animationDelay:-i*.91+'s'}}/>)}</div>
       <div className={'sig-inner'+(leaving?' departing':'')} key={item.id}>
         <div className="sig-copy">
-          <div className="sig-kicker">The signature collection <Heart product={product}/></div>
+          <div className="sig-kicker">Signature collection <Heart product={product}/></div>
           <h2>{split?<>{words[0]} <em>{words[1]}</em></>:title[0]}</h2>
-          {title[1] && <p className="sig-set">{title.slice(1).join(' ')}</p>}
+          {title[1] && <p className="sig-set">{art==='ruby'?'8-piece bracelet & earring set':title.slice(1).join(' ')}</p>}
           {(!title[1] || config.copy) && <p className="sig-description">{description}</p>}
           <div className="sig-price" aria-live="polite">{quote?'Request a Quote':rupee(product.price)}{product.stock<1?' / Sold out':''}</div>
-          <p className="sig-support">{quote?'We will confirm the price for your selection.':'Price as shown. Personalise your colours, size and finish for a custom quote.'}</p>
+          <p className="sig-support">{quote?'We will confirm the price for your selection.':'Free custom quotes \u00b7 Prepaid orders only'}</p>
           {panel && <div className="sig-options">
             <p>Choose a combination</p>
             {[{label:'As shown'},...options].map((o,i)=><button key={i} aria-pressed={variant===i-1} onClick={()=>{setExplore(false);force(false);setPicture(null);setPhotoMode(false);setVariant(i-1);}}>
@@ -126,14 +116,19 @@ export default function SignatureHero({ products, study='' }) {
         </div>
         <div className="sig-stage">
           <span className="sig-orbit" aria-hidden="true" />
-          <SignatureViewer key={product.id+'-'+variant+'-'+model+photoMode} product={product} forceModel={forceModel} onReady={setModelVisible} model={photoMode?null:model} photo={photo}
+          {campaign ? <div className="campaign" role="img" aria-label={product.name+' styled showcase'} /> : <>
+          <SignatureViewer key={product.id+'-'+variant+'-'+mode+model+photoMode} solo={mode==='bracelet'} product={product} forceModel={forceModel} onReady={setModelVisible} model={photoMode?null:mode==='bracelet'?bracelet:model} photo={photo}
             motion={motion} paused={paused||!visible} intensity={config.intensity??1} speed={config.speed??1} change={change} onExplore={setExplore}/>
-          {model && (modelVisible||photoMode) && !explore && <button className="sig-compare" onClick={()=>{setPaused(true);force(photoMode);setPhotoMode(!photoMode);}}>{photoMode?'Back to model':'Original photo'}</button>}
+          {!art && model && (modelVisible||photoMode) && !explore && <button className="sig-compare" onClick={()=>{setPaused(true);force(photoMode);setPhotoMode(!photoMode);}}>{photoMode?'Back to model':'Original photo'}</button>}
           {(!model||!modelVisible||photoMode) && !explore && !choice && product.images?.length>1 && <div className="sig-photos">
             {product.images.map((src,i)=><button key={src} aria-label={'View photo '+(i+1)} aria-pressed={src===photo}
               onClick={()=>{setPicture(i);setPaused(true);}} />)}
           </div>}
           {draft && modelVisible && model && !photoMode && <small className="study-label">Approximate 3D view &middot; See original photo for details</small>}
+        </>}
+          {art && !explore && <div className="view-switch">
+            {['campaign','original',...(model?['model']:[]),...(model && draft?['bracelet']:[])].map((m,i)=><button key={m} aria-pressed={mode===m} onClick={()=>{setMode(m);setPaused(true);setPhotoMode(m==='original');force(m==='model'||m==='bracelet');setPicture(null);}}>{['Showcase','Original photo','3D view','Bracelet'][i]}</button>)}
+          </div>}
         </div>
       </div>
       <div className="sig-nav">
@@ -149,5 +144,7 @@ export default function SignatureHero({ products, study='' }) {
     </> : <div className="sig-empty"><h2>Custom jewellery</h2><a href="#customise">Request a custom design</a></div>}
   </section>;
 }
+
+
 
 

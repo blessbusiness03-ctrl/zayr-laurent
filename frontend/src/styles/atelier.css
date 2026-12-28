@@ -1,0 +1,107 @@
+﻿body:has(.signature) .top-strip{display:none}
+body:has(.signature) .header .nav{height:clamp(58px,5vw,78px);min-height:0}
+body:has(.signature) .header .menu a{text-transform:none;letter-spacing:0;font-size:.9rem}
+body:has(.signature) .header .logo-text small{display:none}
+body:has(.signature) .header .logo-text b{font:600 1.35rem Georgia,serif}
+.signature[data-art]::before,.signature[data-art]::after,.signature[data-art] .sig-orbit,.signature[data-art] .sig-dust{display:none}
+.signature[data-art=ruby]{background:linear-gradient(110deg,#10080f,#34111f)}
+.signature[data-art=honey]{background:radial-gradient(ellipse at 72% 50%,#a56a39,#3b1b0d 52%,#110806)}
+.signature .sig-copy{display:flex;flex-direction:column;align-items:flex-start}
+.signature .sig-support{order:5;margin-top:20px;font-style:italic}
+.signature .sig-price{margin-bottom:0}
+.signature .sig-inner{width:94%;grid-template-columns:33% 67%;min-height:clamp(610px,56vw,975px);padding-block:26px 64px}
+.signature .sig-copy{padding-left:3%}
+.signature .sig-stage{min-width:0}
+.campaign{background:no-repeat;pointer-events:none}
+[data-art=ruby] .campaign{width:112%;margin-left:-10%;aspect-ratio:1120/804;background-image:url('/royale.png');background-size:143% auto;background-position:100% 44%;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 98%,transparent),linear-gradient(transparent,#000 7%,#000 92%,transparent);mask-composite:intersect}
+[data-art=honey] .campaign{width:106%;margin-left:-6%;aspect-ratio:1.66;background-image:url('/edit.png');background-size:219% auto;background-position:6.2% 64.36%;mask-image:radial-gradient(ellipse 64% 63%,black 63%,transparent 80%)}
+.view-switch{display:inline-flex;border-radius:40px;background:#1e091287;border:1px solid #ffd6c154;padding:2px}
+.view-switch button{background:none;border:0;border-radius:40px;min-height:40px;padding:0 1.3em;font-size:.77rem;color:white}
+.view-switch button[aria-pressed=true]{background:#ffdad430}
+.signature[data-art] .view-switch{position:absolute;bottom:-35px;left:50%;transform:translateX(-50%);white-space:nowrap}
+body .assurance-strip{background:#2c0918;color:#fff3e5;border-block:1px solid #ca996e;padding:20px}
+body .assurance-strip a{color:inherit}
+body .catalogue-stage{background:#fff3e6;color:#490e22;padding:40px 0}
+.catalogue-stage .edit-heading h1{font:italic 600 clamp(2rem,4.7vw,5rem)/1.1 'Cormorant Garamond',Georgia,serif;color:inherit}
+.edit-heading h1 span{display:block;font:600 .8rem Arial;letter-spacing:.28em;text-transform:uppercase;margin-bottom:8px}
+.catalogue-stage .looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.campaign-card{position:relative;color:#480b1e}
+.editorial{aspect-ratio:1.64;background:url('/edit.png') no-repeat;background-size:219% auto}
+.editorial.ruby{background-position:93.95% 64.36%}
+.editorial.honey{background-position:6.2% 64.36%}
+.campaign-card .save-design{position:absolute;top:5px;right:6px}
+.campaign-card h3{font:italic 600 clamp(1.4rem,2.3vw,3rem) 'Cormorant Garamond',Georgia,serif;margin:8px 0 0;color:inherit}
+.campaign-card strong{float:right;margin-top:9px;font:600 1.6rem Georgia}
+.bespoke{background:#200711;color:#fff4e7;display:grid;grid-template-columns:1fr 1fr;text-align:center;align-items:center}
+.bespoke::before{content:'';background:url('/edit.png') no-repeat 0 94.4%;background-size:200% auto;aspect-ratio:1.73;mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.bespoke h2{font:italic 500 clamp(2rem,5vw,6rem) 'Cormorant Garamond',Georgia,serif;color:inherit}
+.bespoke a{display:inline-block;background:#f9d8a1;color:#271209;padding:14px 28px;margin-top:20px;border-radius:3px}
+body .img-wrap[data-jewel]{background:radial-gradient(ellipse at 55% 35%,var(--rim),var(--tone) 65%,var(--base))}
+body .img-wrap[data-jewel] img{object-fit:contain;padding:5%}
+body .product:has([data-jewel]) .product-img{background:none}
+@media(max-width:850px){
+ .signature .sig-inner{min-height:auto;padding:6px 0 20px}
+ .signature .sig-copy{align-items:center;padding:0}
+ .signature .sig-support{margin-top:12px}
+ [data-art] .sig-stage .campaign{width:100%;margin:0}
+ .signature[data-art] .view-switch{position:static;transform:none}
+ .view-switch button{font-size:.7rem;padding-inline:10px}
+ body:has(.signature) .header .logo-text b{font-size:.98rem}
+ .bespoke{grid-template-columns:1fr;padding-bottom:28px}
+ .catalogue-stage .looks{grid-template-columns:1fr}
+}
+
+body .catalogue-stage :is(.browse-all,.look-links a){color:#611730;border-color:#9a5467}
+body .catalogue-stage .lookbook{padding-block:0}
+body .campaign-card .save-design{right:2.9%;top:3%;width:36px;height:36px}
+body .product .product-img .editorial{width:100%;aspect-ratio:1.64}
+body .product .product-img:has(.editorial){height:auto;aspect-ratio:1.64;display:block}
+body .products-grid:has(>.product:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+body .product:has(.editorial) .product-card-photo{background:var(--base)}
+body .products-grid .product,body .pdp .gallery{background:linear-gradient(150deg,color-mix(in srgb,var(--rim),white 70%),#fffaf3);border:1px solid color-mix(in srgb,var(--tone),transparent 80%);color:var(--base)}
+body .pdp .gallery{padding:clamp(6px,1vw,16px);border-radius:14px}
+body :is(.product,.pdp) .btn.btn-gold{background:linear-gradient(115deg,var(--base),var(--tone));color:white;border-color:var(--tone)}
+body :is(.product,.pdp) .btn.btn-outline{background:#fffaf4;color:var(--base);border-color:var(--tone)}
+body .product .product-body h4{font:600 1.45rem 'Cormorant Garamond',Georgia,serif;color:var(--base)}
+body:has(.products-grid,.pdp,.signature) main{background:#fff9f1}
+body:has(.products-grid,.pdp,.signature) .footer{background:#1c0812;color:#fff5ea}
+body:has(.products-grid,.pdp,.signature) .footer :is(a,h3,h4,p){color:#f7dcc9}
+@media(max-width:650px){
+ body .products-grid:has(>.product:nth-child(2):last-child){grid-template-columns:1fr}
+ .catalogue-stage .edit-heading{flex-wrap:wrap;gap:10px}
+}
+body .product-card-photo:has(.editorial) .save-design{top:7.5%;right:6%;transform:translate(50%,-50%);bottom:auto;width:clamp(36px,7%,54px);height:auto;aspect-ratio:1}
+body .product-card-photo:has(.editorial) .save-design:hover{transform:translate(50%,-50%) scale(1.05)}
+/* Aura */
+.signature[data-art]::after{display:block;background:radial-gradient(ellipse 30% 55% at var(--lamp,35% 45%),color-mix(in srgb,var(--rim) 12%,transparent),transparent),radial-gradient(ellipse 45% 12% at 64% 98%,color-mix(in srgb,var(--tone) 45%,transparent),transparent)}
+.signature[data-art] .sig-copy h2{text-shadow:0 3px 34px color-mix(in srgb,var(--rim) 22%,transparent)}
+.signature .view-switch{background:#170b14ab;backdrop-filter:blur(18px);box-shadow:inset 0 1px #ffffff26,0 8px 24px #0002}
+.signature .view-switch button[aria-pressed=true]{background:linear-gradient(145deg,#ffffff30,#fff1);color:var(--accent)}
+@media(max-width:480px){.signature .view-switch button{padding:0 7px;font-size:clamp(.56rem,2.7vw,.73rem)}}
+/* Glass */
+body .catalogue-stage,body main:has(.products-grid){background:radial-gradient(ellipse at 8% 38%,#f6cfac,transparent 52%),radial-gradient(ellipse at 98% 62%,#ebbac2,transparent 52%),#fff5e9}
+body .catalogue-stage .campaign-card,body .products-grid .product{
+ background:linear-gradient(132deg,#ffffffc9,#fffcf65c 61%,#ffffff94);
+ border:1px solid #fff9;box-shadow:0 14px 38px #521a3012,inset 0 1px 1px #fff;backdrop-filter:blur(16px);
+ border-radius:18px;overflow:hidden;isolation:isolate}
+body .catalogue-stage .campaign-card{padding:8px 8px 16px}
+.campaign-card .editorial{border-radius:12px}
+.campaign-card h3,.campaign-card a>span{margin-left:10px}
+.campaign-card strong{margin-right:10px}
+body .product .product-body{background:transparent}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .editorial{transition:filter .35s}
+ a:hover .editorial{filter:brightness(1.06) saturate(1.05)}
+}
+/* Macro */
+.macro{margin:auto;width:min(96vw,80dvh,940px);padding:12px;border:1px solid #fff4;border-radius:18px;background:linear-gradient(135deg,var(--tone),var(--base));color:white;box-shadow:0 30px 80px #0005}
+.macro::backdrop{background:#10070ceb;backdrop-filter:blur(9px)}
+.macro header,.macro-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px}
+.macro header strong{font:500 clamp(1rem,2vw,1.55rem) Georgia,serif}
+.macro button{border:1px solid #fff6;background:#ffffff14;border-radius:40px;color:white;padding:10px 16px;white-space:nowrap;cursor:pointer}
+.macro-frame{aspect-ratio:1;touch-action:none;overflow:hidden;border-radius:10px;cursor:grab;margin:8px 0;background:var(--base)}
+.macro-frame:active{cursor:grabbing}
+.macro-frame img{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
+.macro-tools input{min-width:0;flex:1;accent-color:var(--rim)}
+.macro-tools output{font-variant-numeric:tabular-nums}
+@media(max-height:680px){.macro{width:min(96vw,calc(100dvh - 155px))}}

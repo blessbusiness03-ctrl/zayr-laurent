@@ -1,3 +1,5 @@
+import Macro from '../components/Macro.jsx';
+import {colours} from '../utils/palette.js';
 import {measure} from '../analytics.js';
 import {useSettings} from '../context/SettingsContext.jsx';
 import {productTitle,productDescription,fit} from '../seo/public.js';
@@ -114,21 +116,18 @@ export default function ProductDetail() {
           <Link to="/">Home</Link> / <Link to={`/shop?category=${p.category}`}>Shop</Link> / <span>{p.name}</span>
         </nav>
 
-        <div className="pdp">
+        <div className="pdp" style={colours(p)}>
           <div className="gallery">
             <button className="zoom-photo" aria-label="Zoom product photo" onClick={() => setZoom(true)}>
-            <ProductImage src={(p.images?.length ? p.images : [p.image])[active] || p.image} alt={p.details?.alts?.[active]||(!active && p.details?.imageAlt)||`${p.name}${p.material ? ` – ${p.material}` : ''} | ${SITE.name}`} className="pdp-img" width={1000} priority />
-            <span>Zoom +</span></button>
-            {zoom && <dialog className="lightbox" ref={el => { if (el && !el.open) el.showModal(); }} onClose={() => setZoom(false)}>
-              <button className="btn btn-gold" onClick={() => setZoom(false)}>Close</button>
-              <img src={p.images?.[active] || p.image} alt={p.name} />
-            </dialog>}
+            <ProductImage product={p} src={(p.images?.length ? p.images : [p.image])[active] || p.image} alt={p.details?.alts?.[active]||(!active && p.details?.imageAlt)||`${p.name}${p.material ? ` – ${p.material}` : ''} | ${SITE.name}`} className="pdp-img" width={1000} priority />
+            <span>Explore details +</span></button>
+            {zoom && <Macro src={p.images?.[active] || p.image} name={p.name} close={()=>setZoom(false)}/>}
             {/^https:\/\//.test(d.video || '') && <video controls playsInline preload="none" width="100%" src={d.video} />}
             {p.images?.length > 1 && (
               <div className="gallery-thumbs">
                 {p.images.map((src, i) => (
                   <button key={src} className={i === active ? 'active' : ''} onClick={() => setActive(i)} aria-label={`Photo ${i + 1}`}>
-                    <ProductImage src={src} alt={d.alts?.[i]||`${p.name} — view ${i + 1}`} width={160} />
+                    <ProductImage product={p} src={src} alt={d.alts?.[i]||`${p.name} — view ${i + 1}`} width={160} />
                   </button>
                 ))}
               </div>

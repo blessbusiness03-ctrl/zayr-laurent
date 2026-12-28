@@ -1,3 +1,4 @@
+import {colours,artwork} from '../utils/palette.js';
 import {measure} from '../analytics.js';
 import { Rating } from './Reviews.jsx';
 import { Heart } from './Saved.jsx';
@@ -19,10 +20,10 @@ export default function ProductCard({ product: p, index = 0 }) {
   };
 
   return (
-    <article className="product" style={{ animationDelay: `${index * 0.06}s` }}>
+    <article className="product" style={{ ...colours(p), animationDelay: `${index * 0.06}s` }}>
       <div className="product-card-photo">
       <Link onClick={()=>measure('select_item',[p])} to={`/product/${p.slug}`} className="product-img">
-        <ProductImage src={p.image} alt={p.material ? `${p.name} – ${p.material}` : p.name} width={600} />
+        {artwork(p)?<div className={'editorial '+artwork(p)} role="img" aria-label={p.name+' styled showcase'} />:<ProductImage product={p} src={p.image} alt={p.material ? `${p.name} – ${p.material}` : p.name} width={600} />}
         {p.tag && <span className="product-tag">{p.tag}</span>}
         {off > 0 && <span className="product-off">-{off}%</span>}
         {outOfStock && <span className="sold-out">Sold Out</span>}

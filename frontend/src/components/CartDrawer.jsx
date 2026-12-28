@@ -45,7 +45,7 @@ export default function CartDrawer() {
           ) : (
             items.map(i => (
               <div className="cart-item" key={i.id}>
-                <ProductImage src={i.image} alt={i.name} className="thumb" />
+                <ProductImage product={i} src={i.image} alt={i.name} className="thumb" />
                 <div>
                   <Link to={`/product/${i.slug}`} onClick={closeDrawer}><h6>{i.name}{i.size && " / " + i.size}</h6></Link>
                   <div className="muted-sm">{rupee(i.price)}</div>

@@ -31,10 +31,10 @@ export default function Home() {
       : <Studio products={pieces} selected={design} onChoose={setDesign} />}
     <nav className="assurance-strip" aria-label="Store services">{[['/shop','Original photos'],['/custom-jewellery','Personalised designs'],['/track','Order tracking'],['/contact','Customer support']].map(([to,label])=><Link key={to} to={to}><span aria-hidden="true">&#10023;</span> {label}</Link>)}</nav>
     <section className="catalogue-stage" id="collections"><div className="container lookbook">
-      <div className="edit-heading"><h1>Custom Artificial Jewellery for Women</h1><Link to="/shop" className="browse-all">View all &rarr;</Link></div>
-      <p className="trust-intro">{[...new Set(live.map(p=>p.category).filter(Boolean))].map(c=><Link className="text-link" key={c} to={'/shop?category='+encodeURIComponent(c)}>Shop {c} </Link>)} &middot; Explore original photos or <Link className="text-link" to="/custom-jewellery">request a custom design</Link>.</p>
+      <div className="edit-heading"><h1><span>The edit</span>Designs to customise</h1><Link to="/shop" className="browse-all">Shop all &#8599;</Link></div>
+      
       {products.loading ? <Loader /> : products.error ? <ErrorBox error={products.error} onRetry={products.reload} /> :
-        <><h2 className="sort-title">Explore the collection</h2><div className="looks">{pieces.map((p,i) => <DesignCard order={i} key={p.id} product={p} />)}</div></>}
+        <><div className="looks">{[...pieces].reverse().map((p,i) => <DesignCard order={i} key={p.id} product={p} />)}</div></>}
       {live.length > 0 && <nav className="look-links" aria-label="More designs">
         {live.some(p => p.price < 500) && <Link to="/shop?edit=budget">Under &#8377;500</Link>}
         {live.some(p => /^best ?seller$/i.test(p.tag)) && <Link to="/shop?edit=best">Best sellers</Link>}
@@ -43,6 +43,7 @@ export default function Home() {
       </nav>}
       {!products.loading && !products.error && !pieces.length && <a href="#customise" className="text-link">Start with your own design</a>}
     </div></section>
+    <section className="bespoke"><div><h2>Make it yours.</h2><p>Choose a colour, size and finish.</p><a href="#customise">Request a free quote</a></div></section>
     <section className="container design-request" id="customise">
       <div>
         <p className="eyebrow">Personal requests</p>

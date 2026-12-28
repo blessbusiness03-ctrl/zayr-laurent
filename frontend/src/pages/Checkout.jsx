@@ -175,7 +175,7 @@ export default function Checkout() {
             <div className="mini-items">
               {items.map(i => (
                 <div className="mini-item" key={i.id}>
-                  <ProductImage src={i.image} alt={i.name} className="thumb" />
+                  <ProductImage product={i} src={i.image} alt={i.name} className="thumb" />
                   <span>{i.name}{i.size && " / " + i.size} × {i.qty}</span>
                   <span>{rupee(i.price * i.qty)}</span>
                 </div>

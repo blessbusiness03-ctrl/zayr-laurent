@@ -39,7 +39,7 @@ export default function Cart() {
             )}
             {items.map(i => (
               <div className="line" key={i.id}>
-                <ProductImage src={i.image} alt={i.name} className="thumb lg" />
+                <ProductImage product={i} src={i.image} alt={i.name} className="thumb lg" />
                 <div className="line-info">
                   <Link to={`/product/${i.slug}`}><h4>{i.name}{i.size && " / " + i.size}</h4></Link>
                   <small className="muted-sm">{i.material}</small>

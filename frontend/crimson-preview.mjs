@@ -9,7 +9,7 @@ const scene=new T.Scene();
 const silver=new T.MeshStandardMaterial({name:'Silver',color:0xf4eee7,metalness:1,roughness:.21});
 const antique=new T.MeshStandardMaterial({name:'Oxidised silver',color:0x50494b,metalness:.92,roughness:.44});
 const ruby=new T.MeshPhysicalMaterial({name:'Red crystal',color:0xa30019,metalness:.37,roughness:.065,transmission:.10,ior:1.68,clearcoat:.72});
-const clear=new T.MeshPhysicalMaterial({name:'Clear crystal',color:0xd8d1cf,metalness:.6,roughness:.04,transmission:.31,ior:1.68,clearcoat:1});
+const clear=new T.MeshPhysicalMaterial({name:'Clear crystal',color:0x909090,metalness:0,roughness:.045,transparent:true,opacity:.24,ior:1.7,clearcoat:.6});
 const ball=new T.SphereGeometry(1,10,7);
 const jewel=new T.IcosahedronGeometry(1,1);
 jewel.computeVertexNormals();
@@ -100,6 +100,9 @@ function earring(x,y,z){
   const hook=[[0,83,0],[6,96,0],[0,106,-2],[-14,108,-3],[-42,90,-7],[-60,85,-11]].map(([dx,dy,dz])=>new T.Vector3(x+dx,y+dy,z+dz));
   add(new T.TubeGeometry(new T.CatmullRomCurve3(hook),40,1.2,8),silver,0,0,0,1);
 }
+const solo=process.argv.includes('--bracelet');
+if(solo) bracelet(0,0,0,true,null,-1);
+else {
 bracelet(-137,195,-18,true,null,-1);
 bracelet(125,184,-18,true,null,1);
 bracelet(-204,-92,-125,false,clear,-1);
@@ -108,6 +111,7 @@ bracelet(-201,-174,-32,false,ruby,-1);
 bracelet(-65,-205,12,false,clear,1);
 earring(104,-128,22);
 earring(271,-128,22);
+}
 for(const {g,m,matrices} of groups.values()){
   const mesh=new T.InstancedMesh(g,m,matrices.length);
   matrices.forEach((a,i)=>mesh.setMatrixAt(i,a));
@@ -115,5 +119,5 @@ for(const {g,m,matrices} of groups.values()){
 }
 const glb=await new GLTFExporter().parseAsync(scene,{binary:true});
 mkdirSync('preview-assets',{recursive:true});
-writeFileSync('preview-assets/crimson-study.glb',Buffer.from(glb));
+writeFileSync(solo?'preview-assets/bracelet.glb':'preview-assets/crimson-study.glb',Buffer.from(glb));
 console.log(glb.byteLength,'bytes');

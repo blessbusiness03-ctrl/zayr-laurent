@@ -329,7 +329,7 @@ export default function ProductForm() {
                 </p>
 
                 <ChipSelect label="Stones / Work" options={STONES} value={d.stones || []} onChange={v => setDetail('stones', v)} placeholder="e.g. Ruby colour stone" />
-                <ChipSelect label="Colour" options={COLOURS} value={d.colours || []} onChange={v => setDetail('colours', v)} placeholder="e.g. Maroon" />
+                <ChipSelect label="Colour" options={COLOURS} value={d.colours || []} onChange={v => setDetail('colours', v)} placeholder="Maroon or #812342" /><small>The first colour sets the display background unless a hero theme is selected. Use a six-digit hex code for a custom shade.</small>
 
                 <div className="grid-3">
                   <label>Size group (same code for separate listings of each size)

@@ -1,3 +1,4 @@
+import {theme} from '../utils/palette.js';
 import {measure} from '../analytics.js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
@@ -33,7 +34,7 @@ export function CartProvider({ children }) {
         return prev.map(i => (i.id === product.id ? { ...i, stock: product.stock, qty: Math.min(i.qty + qty, limit(product)) } : i));
       }
       const { id, slug, name, price, image, material, stock } = product;
-      return [...prev, { id, slug, name, price, image, material, stock, size: product.details?.size, qty: Math.min(qty, limit(product)) }];
+      return [...prev, { id, slug, name, price, image, material, stock, palette:theme(product), shade:product.details?.hero?.theme?undefined:product.details?.colours?.[0], size: product.details?.size, qty: Math.min(qty, limit(product)) }];
     });
   }, []);
 

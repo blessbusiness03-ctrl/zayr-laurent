@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ProductImage from './ProductImage.jsx';
 
-export default function SignatureViewer({product, photo, model, motion, paused, intensity=1, speed, change, onReady, forceModel, onExplore}) {
+export default function SignatureViewer({solo,product, photo, model, motion, paused, intensity=1, speed, change, onReady, forceModel, onExplore}) {
   const host=useRef(null), canvas=useRef(null), engine=useRef(null), origin=useRef(null);
   const [activate,setActivate]=useState(()=>forceModel||!matchMedia('(pointer: coarse)').matches && !navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [status,setStatus]=useState('loading');
@@ -10,6 +10,7 @@ export default function SignatureViewer({product, photo, model, motion, paused, 
   const [detail,setDetail]=useState(false);
   const state=useRef({x:0,y:0,motion,paused,speed,explore,intensity});
   const ready=status==='ready';
+  useEffect(()=>{if(solo && ready)view(true);},[solo,ready]);
   useEffect(()=>{onReady?.(ready);return ()=>onReady?.(false);},[ready,onReady]);
   function view(next){
     origin.current=null; setExplore(next); onExplore(next);
@@ -79,7 +80,7 @@ export default function SignatureViewer({product, photo, model, motion, paused, 
     }}>
     <div className="sig-object">
       {!ready && <ProductImage className="sig-photo" src={photo} width={1200} priority alt={product.name}/>}
-      {model && activate && <canvas className="sig-canvas" ref={canvas} aria-label={product.name+' 3D model'} />}
+      {model && activate && <canvas className="sig-canvas" ref={canvas} aria-label={product.name+(solo?' single bracelet':'')+' 3D model'} />}
       {!ready && explore && <img className="sig-inspect" alt={product.name} src={photo} />}
       {ready && !explore && <button className="sig-hot" aria-label="Show piece details" aria-expanded={detail} onClick={()=>{setDetail(!detail);onExplore(!detail);}}>+</button>}
       {detail && <div className="sig-info">{product.details?.setIncludes || product.name}<br/>{[product.material,product.details?.size].filter(Boolean).join(' / ')}</div>}

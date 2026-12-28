@@ -1,3 +1,4 @@
+import {artwork,colours} from '../utils/palette.js';
 import {useCart} from '../context/CartContext.jsx';
 import {measure} from '../analytics.js';
 import { Rating } from './Reviews.jsx';
@@ -35,12 +36,20 @@ export default function DesignCard({ product, order }) {
       setIndex((current + photos.length + (dx<0 ? 1 : -1)) % photos.length);
     }
   }
+  const art=artwork(product);
+  if(art)return <article className="campaign-card" style={colours(product)}>
+    <Link to={path} onClick={()=>measure('select_item',[product])}>
+      <div className={'editorial '+art} role="img" aria-label={product.name+' styled showcase'} />
+      <strong>{rupee(product.price)}</strong><h3>{product.name.split(/\s+(?=\d+-Piece)/i)[0]}</h3>
+      <span>{product.stock?product.name.split(/\s+(?=\d+-Piece)/i)[1]:'Sold out'}</span>
+    </Link><Heart product={product}/>
+  </article>;
   return <article className="design-card" {...slides.region} onPointerMove={tilt}>
     <div className="design-shell">
       <div className="design-media">
         <div className="design-frame" onTouchStart={e=>{touch.current=e.touches[0];}} onTouchEnd={swipe}>
           <Link onClick={()=>measure('select_item',[product])} to={path}>
-            <ProductImage key={photos[current]} src={photos[current]} alt={product.name + ', photo ' + (current+1)} width={1000} />
+            <ProductImage product={product} key={photos[current]} src={photos[current]} alt={product.name + ', photo ' + (current+1)} width={1000} />
           </Link>
           <Heart product={product} />
           {photos.length>1 && <button className="frame-number" {...slides.controls} title={slides.paused?"Play photos":"Pause photos"}>
@@ -49,7 +58,7 @@ export default function DesignCard({ product, order }) {
         </div>
         {photos.length>1 && <div className="design-reel" role="group" aria-label={product.name + ' photos'}>
           {photos.map((src,i)=><button key={src+i} aria-label={'Show photo '+(i+1)} aria-pressed={current===i} onClick={()=>setIndex(i)}>
-            <ProductImage src={src} alt="" width={144} />
+            <ProductImage product={product} src={src} alt="" width={144} />
           </button>)}
         </div>}
       </div>

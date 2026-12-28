@@ -1,3 +1,4 @@
+import '../styles/atelier.css';
 import {measure} from '../analytics.js';
 import {Support} from './Support.jsx';
 import { useEffect } from 'react';
