@@ -45,8 +45,8 @@ export default function Information({page}){
      </div>
    </div>
  </section>;
- return <><section className="container section narrow studio-faq editorial">
- <Link className="eyebrow" to="/">Zayr Laurent</Link><h1>{title}</h1><p>{description}</p>
+ return <><section className="container section narrow studio-faq zl-reading">
+ <div className="reading-title"><Link className="eyebrow" to="/">Zayr Laurent</Link><h1>{title}</h1><p>{description}</p></div>
  {section&&<>
  {section==='Shipping'&&settings.payments&&<p>Standard shipping is {rupee(settings.shippingFee)} below {rupee(settings.freeShippingMin)} and free from that subtotal. Check your PIN and the final charge before confirming. <Link to="/track">Track an order</Link>.</p>}
  <Business section={section}/>
@@ -64,8 +64,8 @@ export default function Information({page}){
  <Link className="text-link" to="/custom-jewellery">Request a free custom quote</Link></>}
  {['about','contact'].includes(page)&&<Business/>}
  {page==='faq'&&<Questions/>}
- {page==='guides'&&(!article?<><h2><Link to="/size-guide">Measure your wrist</Link></h2><h2><Link to="/jewellery-care">Care and storage</Link></h2>
- {guides.data?.map(a=><h2 key={a.slug}><Link to={'/guides/'+a.slug}>{a.title}</Link></h2>)}</>:<article>
+ {page==='guides'&&(!article?<div className="guide-list"><h2><Link to="/size-guide">Measure your wrist</Link></h2><h2><Link to="/jewellery-care">Care and storage</Link></h2>
+ {guides.data?.map(a=><h2 key={a.slug}><Link to={'/guides/'+a.slug}>{a.title}</Link></h2>)}</div>:<article>
  {article.image&&<img src={article.image} alt={article.alt} width="600"/>}
  <p>{article.author} · {article.date?.slice(0,10)}</p><p style={{whiteSpace:'pre-line'}}>{article.content}</p>
  {article.related.split(',').map(x=>x.trim()).filter(x=>/^[\w-]+$/.test(x)).map(x=><p key={x}><Link to={'/product/'+x}>{x.replaceAll('-',' ')}</Link></p>)}
@@ -75,3 +75,4 @@ export default function Information({page}){
  <nav className="read-next"><Link to="/shop">Explore jewellery</Link>{page!=='contact'&&<Link to="/contact">Contact our team</Link>}<Link to="/policies">Store policies</Link></nav>
  </section>{page==='contact'&&<Contact/>}</>;
 }
+

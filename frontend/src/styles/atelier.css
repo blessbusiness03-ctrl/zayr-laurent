@@ -133,3 +133,15 @@ body .product .product-body{background:transparent}
  .quote-intro a{display:inline-block;margin-top:15px;color:#ffdaab;text-decoration:underline;text-underline-offset:4px}
  .quote-intro{padding-bottom:24px}
 }
+body main:has(.zl-reading){background:#fff8ef}
+body main .zl-reading{background:#fff8ef;color:#371422;aspect-ratio:auto;padding-block:clamp(22px,4vw,54px);max-width:920px}
+.zl-reading .reading-title{background:#340f1d;color:#fff8ee;border-radius:18px;padding:clamp(24px,4vw,48px);border:1px solid #af795b;margin-bottom:28px}
+.zl-reading .reading-title a{font:600 .7rem Arial;color:#ffdcaa;text-decoration:none;letter-spacing:.23em}
+.zl-reading .reading-title h1{font:500 clamp(2.25rem,5vw,4rem)/1.08 'Cormorant Garamond',Georgia,serif;color:#fff8ee;margin:12px 0}
+.zl-reading .reading-title p{margin:0;max-width:64ch;color:#ffebe3}
+.zl-reading .guide-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
+.zl-reading .guide-list h2{margin:0;font:600 clamp(1.35rem,2.4vw,1.85rem) 'Cormorant Garamond',Georgia,serif}
+.zl-reading .guide-list a{display:flex;align-items:center;justify-content:space-between;gap:12px;height:100%;padding:22px;background:#fffdf9;border:1px solid #e3c8ae;border-radius:12px;color:#581936;text-decoration:none}
+.zl-reading .guide-list a::after{content:'\2192';color:#935628}
+.zl-reading .guide-list a:hover{background:#ffead5}
+.zl-reading .read-next{background:transparent;border-top:1px solid #e4cdb9;color:#69213b;flex-wrap:wrap}
